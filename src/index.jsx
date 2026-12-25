@@ -8,12 +8,14 @@ import { installColorProps } from './ui/color.js'
 import { loadStrings } from './services/i18n.js'
 import { initStorage, getFromStorage } from './services/storage.js'
 import { loadSettings } from './state/settings.js'
-import { loadSavedThemes } from './ui/theme.js'
+import { isHorizon, loadSavedThemes } from './ui/theme.js'
+import { startGround } from './ui/horizon/groundClock.js'
+import { isArabic, loadArabicFace } from './ui/arabicFace.js'
 import { paceArrowKeys, registerKeys } from './utils/keys.js'
 import { isTizen, isWebOS, isXbox } from './platform.js'
 import { installGamepadKeys } from './platform/xbox/keys.js'
 import { legacy } from './ui/tier.js'
-import { measureFonts, onThemeFonts } from './ui/text.js'
+import { measureFonts, onThemeFonts, themeFacesReady } from './ui/text.js'
 import { getActivePage } from './state/pages.js'
 import { getStore } from './state/store.js'
 import * as auth from './state/auth.js'
@@ -118,6 +120,12 @@ const boot = async () => {
     console.warn('[boot] settings', e)
   }
   auth.startRestore(readSignInAhead)
+  const horizon = isHorizon()
+  if (horizon) startGround()
+  const faces = horizon ? [themeFacesReady('Jost')] : []
+  // Canvas text doesn't draw again when a face lands late, so an Arabic launch waits for its letters.
+  const arabic = loadArabicFace()
+  if (horizon && isArabic()) faces.push(arabic)
   registerKeys()
   // The Xbox controller reaches the page as gamepad key codes, made into arrows, Enter and Escape
   // before the focus manager hears them.
@@ -125,7 +133,7 @@ const boot = async () => {
   // A reload keeps the hash (webOS restarts a page that ran out of memory), and a page opened
   // straight from it has no session yet, so the app always starts over.
   if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search)
-  await measured
+  await Promise.all([measured, ...faces])
 
   installColorProps()
   // textShadow={{ color, x, y, blur }} on a <text> goes to the renderer's text node as it is
@@ -177,7 +185,7 @@ const boot = async () => {
   if (Config.rendererOptions.createImageBitmapSupport === 'auto') keepBitmapSupport(renderer.stage.txManager)
   registerDefaultShaders(renderer.stage.shManager)
   renderer.stage.renderer.textDefer = TEXT_DEFER
-  loadFonts(rendererFonts(isWebOS()))
+  loadFonts(rendererFonts(isWebOS(), horizon))
   onThemeFonts((name) => loadFonts(themeFonts(name)).catch((e) => console.warn('[boot] theme fonts', e)))
   // The renderer asks for a font launch skipped when text first uses it (scripts/patch-renderer.mjs).
   const askedFonts = {}

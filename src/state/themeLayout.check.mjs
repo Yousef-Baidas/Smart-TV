@@ -55,7 +55,7 @@ const { getAvailableThemes } = await import('../theme/themeRegistry.js')
 const { defaultSettings } = await import('../context/defaultSettings.js')
 const { detailsTree, mediaBarTree, themeTreeChanges } = await import('./themeTrees.js')
 // Settings saved before the media bar had its own switch take it from the screens switch.
-globalThis.__storage.settings = JSON.stringify({ blurScale: 25, themeScreenLayouts: true })
+globalThis.__storage.settings = JSON.stringify({ blurScale: 25, themeScreenLayouts: true, look: 'theme' })
 await settings.loadSettings()
 assert.equal(settings.get('themeMediaBarLayout'), true)
 

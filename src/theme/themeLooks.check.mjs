@@ -31,7 +31,7 @@ const { libraryChrome } = await import('../ui/components/library/libraryChrome.j
 const asked = []
 text.onThemeFonts((name) => asked.push(name))
 const use = (id) => {
-  settings.update({ visualTheme: id, customThemeId: id, focusBorderColor: '' })
+  settings.update({ look: 'theme', visualTheme: id, customThemeId: id, focusBorderColor: '' })
   return theme()
 }
 

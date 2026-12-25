@@ -2,14 +2,15 @@ import $L from '../../services/i18n.js'
 import { Index, batch, createEffect, createMemo, createSelector, createSignal, on, onCleanup, onMount } from 'solid-js'
 import { fontFor, textReady, uiFont } from '../../ui/text.js'
 import { hex } from '../../ui/color.js'
-import { shadowColor, theme } from '../../ui/theme.js'
+import { activeThemeId, shadowColor, theme } from '../../ui/theme.js'
 import { spacingFor, textWidth, themeDy, wrapLines } from '../../ui/components/account/look.js'
 import * as settings from '../../state/settings.js'
 import { getStore } from '../../state/store.js'
 import { reactive } from '../../state/reactive.js'
 import { getActiveServer } from '../../services/multiServerManager.js'
 import { moonfinPing } from '../../services/seerrApi.js'
-import { builtInFocusColor, getAvailableThemeList, isBuiltInThemeId } from '../../theme/themeRegistry.js'
+import { themePatch } from '../../state/themePick.js'
+import { getAvailableThemeList, isBuiltInThemeId } from '../../theme/themeRegistry.js'
 import { NAVBAR_STYLE_KEYS, answeredNavbarStyles, markComplete, remainingSteps, visibleSteps } from '../../utils/setupWizardGate.js'
 import { STEP_INFO, LANGUAGE_PATH, tourDescription } from '../../ui/components/account/setupSteps.js'
 import { columnScroll, listScroll } from '../../ui/components/account/setupScroll.js'
@@ -94,14 +95,10 @@ export default function SetupWizard() {
       .filter((th) => isBuiltInThemeId(th.id))
       .map((th) => ({ value: th.id, label: th.displayName, desc, theme: th }))
   })
-  const activeThemeId = () => {
-    const all = settings.all()
-    return all.customThemeId || (isBuiltInThemeId(all.visualTheme) ? all.visualTheme : 'moonfin')
-  }
   const selected = () => {
     const i = info()
     if (!i) return ''
-    return i.settingKey ? selectedFor(i.settingKey) : activeThemeId()
+    return i.settingKey ? selectedFor(i.settingKey) : activeThemeId(settings.all())
   }
   const shown = () => {
     const value = s.previewed || selected()
@@ -342,7 +339,7 @@ export default function SetupWizard() {
   // Theme is written straight away rather than held back with the rest, so the wizard restyles around you.
   const pickOption = (value) => {
     if (info().settingKey) pick(info().settingKey, value)
-    else settings.update({ visualTheme: value, customThemeId: value, focusBorderColor: builtInFocusColor(value) })
+    else settings.update(themePatch(value))
   }
   const openPicker = (key) => {
     const lists = {

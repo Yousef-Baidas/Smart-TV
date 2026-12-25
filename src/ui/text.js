@@ -39,6 +39,7 @@ const families = {
 // glyphs or the Latin ones its TTF lacks (Rajdhani has no "Ž"), draws with the face's canvas twin,
 // which takes each missing glyph from sans-serif.
 const FONT_FACES = {
+  Jost: { regular: 'jost', medium: 'jost-medium', bold: 'jost-bold' },
   ArchivoNarrow: { regular: 'archivo-narrow', medium: 'archivo-narrow-medium', bold: 'archivo-narrow-bold' },
   NeonPulseBody: { regular: 'neon-body', medium: 'neon-body', bold: 'neon-body-bold' },
   NeonPulseDisplay: { regular: 'neon-display', medium: 'neon-display', bold: 'neon-display-bold' },
@@ -155,6 +156,9 @@ export const textReady = () => {
 // A theme face is measured from its own TTF, loaded the first time the theme needs it. Neon Pulse
 // spaces its body text 0.6px, added after each character.
 const THEME_TTF = {
+  jost: 'Jost-Regular',
+  'jost-medium': 'Jost-Medium',
+  'jost-bold': 'Jost-SemiBold',
   'archivo-narrow': 'ArchivoNarrow-Regular',
   'archivo-narrow-medium': 'ArchivoNarrow-Medium',
   'archivo-narrow-bold': 'ArchivoNarrow-Bold',
@@ -165,6 +169,17 @@ const THEME_TTF = {
   'neon-display-bold': 'Orbitron-Bold',
 }
 const themeFaces = {}
+// Resolves once the theme font [name] can be measured, so a launch into it lays out once.
+export const themeFacesReady = (name) => {
+  const faces = FONT_FACES[name]
+  if (!faces) return Promise.resolve()
+  return Promise.all(
+    Object.keys(faces).map((weight) => {
+      const family = faces[weight]
+      return loadFace(family, `fonts/${THEME_TTF[family]}.ttf`).then(() => (themeFaces[family] = measureFaces[family].state))
+    }),
+  )
+}
 const loadThemeFace = (family) => {
   if (themeFaces[family]) return
   themeFaces[family] = 'loading'
@@ -267,6 +282,7 @@ export const textWidth = (text, size, weight = 'regular') => {
 // line-height shift ((Chrome's ascender - descender) - (the renderer's)) / 2. From the font files.
 const ROBOTO = { asc: 0.927734, desc: 0.244141, sdfAsc: 0.75, shift: 0.0918 }
 const FACE_METRICS = {
+  jost: { asc: 1.07, desc: 0.375, sdfAsc: 1.07, shift: 0 },
   'archivo-narrow': { asc: 1.035, desc: 0.312, sdfAsc: 1.035, shift: 0 },
   'neon-body': { asc: 0.93, desc: 0.346, sdfAsc: 0.93, shift: 0 },
   'neon-display': { asc: 1.011, desc: 0.243, sdfAsc: 1.011, shift: 0 },

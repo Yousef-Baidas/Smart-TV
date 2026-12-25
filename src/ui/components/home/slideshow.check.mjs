@@ -26,7 +26,7 @@ const settings = await import('../../../state/settings.js')
 const { setNavHandle } = await import('../../../app/focus.js')
 const { createBarContext } = await import('./barContext.js')
 const { createSlideshow } = await import('./slideshow.js')
-settings.update({ mediaBarNewReleaseBanner: false })
+settings.update({ look: 'theme', mediaBarNewReleaseBanner: false })
 
 let trailer = null
 globalThis.trailerHost = (bar, o) => {

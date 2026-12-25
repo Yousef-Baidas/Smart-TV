@@ -13,7 +13,8 @@ import { getBlockedRatings, setBlockedRatings } from '../../../services/parental
 import { checkForUpdatesDetailed } from '../../../services/versionChecker.js'
 import { api, getApiKey, getServerType, getServerUrl, getUserId } from '../../../services/jellyfinApi.js'
 import { defaultSettings } from '../../../context/defaultSettings.js'
-import { builtInFocusColor, getAvailableThemes, isBuiltInThemeId, isStoreThemeId, resolveThemeById } from '../../../theme/themeRegistry.js'
+import { getAvailableThemes, isStoreThemeId, resolveThemeById } from '../../../theme/themeRegistry.js'
+import { themePatch } from '../../../state/themePick.js'
 import { parseExternalTheme } from '../../../theme/externalTheme.js'
 import { fetchThemeStoreCatalog, fetchThemeJson } from '../../../services/themeStoreApi.js'
 import { clearAllStorage } from '../../../services/storage.js'
@@ -1137,13 +1138,9 @@ SCREENS.diagnostics = {
   },
 }
 
-// A built-in pick writes both fields, so a 3.1 app reading either one draws it, and the theme's named
-// focus color. A custom pick leaves visualTheme as the fallback and sets the focus color to follow
-// the theme.
 const selectThemeById = (id) => {
   if (!getAvailableThemes()[id]) return
-  if (isBuiltInThemeId(id)) settings.update({ visualTheme: id, customThemeId: id, focusBorderColor: builtInFocusColor(id) })
-  else settings.update({ ...(settings.get('visualTheme') ? null : { visualTheme: 'moonfin' }), customThemeId: id, focusBorderColor: '' })
+  settings.update(themePatch(id))
 }
 
 // The label a setting has on its own settings screen.

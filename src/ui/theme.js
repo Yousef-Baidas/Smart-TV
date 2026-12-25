@@ -4,6 +4,8 @@ import { resolveThemeById, isBuiltInThemeId, getAvailableThemes, getPreviewTheme
 import { isValidHexColor, relativeLuminance, contrastRatio, MIN_BUTTON_CONTRAST } from '../theme/themeSpec.js'
 import { parseExternalTheme } from '../theme/externalTheme.js'
 import { resolveOverlayColor } from '../theme/overlayColors.js'
+import { HORIZON, horizonSpec } from '../theme/horizon.js'
+import { ground } from './horizon/ground.js'
 import { applyOledMode } from '../utils/oledMode.js'
 import { getFromStorage, saveToStorage } from '../services/storage.js'
 import * as settings from '../state/settings.js'
@@ -72,9 +74,14 @@ const corners = (r) => [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft]
 const shadows = (list) =>
   (list || []).map((s) => ({ color: lc(s.color), x: s.offsetX || 0, y: s.offsetY || 0, blur: s.blurRadius || 0, spread: s.spreadRadius || 0 }))
 
+// The Horizon look is a setting of this device's own. It isn't synced, so a server that still holds the
+// look the family had before can't bring that one back, and a pick in Settings turns it off here for good.
+export const isHorizon = (s = settings.all()) => s.look === HORIZON
+
 export const activeThemeId = (s) => {
   const preview = getPreviewTheme()
   if (preview) return preview.id
+  if (isHorizon(s)) return HORIZON
   const custom = s.customThemeId
   if (custom && getAvailableThemes()[custom]) return custom
   return isBuiltInThemeId(s.visualTheme) ? s.visualTheme : 'moonfin'
@@ -85,7 +92,9 @@ let cached = null
 let catalog = 0
 
 const build = (s) => {
-  const theme = applyOledMode(resolveThemeById(activeThemeId(s)), s.oledMode)
+  const id = activeThemeId(s)
+  const horizon = id === HORIZON
+  const theme = applyOledMode(horizon ? horizonSpec(ground()) : resolveThemeById(id), s.oledMode)
   const c = theme.colors
   const b = theme.borders
   const os = (a) => lc(c.onSurface, a)
@@ -97,20 +106,21 @@ const build = (s) => {
   const navSolid = lc('#FF' + overlay.slice(1), navOpacity)
   // A previewed theme shows its own focus color, as picking it would: a built-in pick writes its
   // named color, which is the one its focus border has.
-  const ownFocus = !!getPreviewTheme()
+  const ownFocus = horizon || !!getPreviewTheme()
   const focus = isValidHexColor(s.focusBorderColor) && !ownFocus ? lc(s.focusBorderColor) : lc(b.focusBorder.color)
   const buttonInk =
     contrastRatio(c.buttonFocused, c.onButtonFocused) >= MIN_BUTTON_CONTRAST ? lc(c.onButtonFocused) : inkOn(c.buttonFocused, 0.92)
   // Label ink on a buttonActive fill laid over the page: onAccent where it reads at 3:1, else black or white.
   // Built-ins keep onAccent, since Moonfin's white on its cyan is only 2.86:1.
   const activeFill = over(c.buttonActive, over(c.background, '#FF000000'))
-  const activeReads = isBuiltInThemeId(theme.id) || contrastRatio(over(c.onAccent, activeFill), activeFill) >= MIN_BUTTON_CONTRAST
+  const activeReads = (isBuiltInThemeId(theme.id) && !horizon) || contrastRatio(over(c.onAccent, activeFill), activeFill) >= MIN_BUTTON_CONTRAST
   const activeInk = activeReads ? lc(c.onAccent) : inkOn(activeFill, 1)
   const cycle = theme.navColorCycle.map((x) => lc(x))
   return {
     id: theme.id,
     isGlass: theme.isGlass,
     isPixel: theme.isPixel,
+    ground: theme.ground || null,
     fontFamily: theme.fontFamily,
     bodyFontFamily: theme.bodyFontFamily,
     transparentNavbarSurface: theme.transparentNavbarSurface,
@@ -256,10 +266,12 @@ export const glowShadow = (s, i = 0) => ({
 // The resolved tokens for the current settings, rebuilt only when the settings object changes.
 export const theme = () => {
   const s = settings.all()
-  if (s !== cacheKey || cached === null || cached._catalog !== catalog) {
+  const light = ground()
+  if (s !== cacheKey || cached === null || cached._catalog !== catalog || cached._light !== light) {
     cacheKey = s
     cached = build(s)
     cached._catalog = catalog
+    cached._light = light
   }
   return cached
 }
@@ -329,9 +341,9 @@ export const SIDEBAR_OPEN_W = 280
 // - sideNavRoom(): 'rail' for the classic sidebar (a 78px rail down the whole left edge),
 //   'control' for Reel and Mosaic (a small control at the top left until they open), null for a
 //   top bar. Each page picks its own padding for these.
-export const navOnLeft = (s = settings.all()) => s.navbarPosition === 'left'
+export const navOnLeft = (s = settings.all()) => !isHorizon(s) && s.navbarPosition === 'left'
 export const sideNavRoom = (s = settings.all()) => {
-  if (s.navbarPosition !== 'left') return null
+  if (!navOnLeft(s)) return null
   return s.sidebarStyle === 'reel' || s.sidebarStyle === 'mosaic' ? 'control' : 'rail'
 }
 
