@@ -177,7 +177,10 @@ export default function Grid(props) {
       onDown={() => {
         if (tile()) return press('down')
         const total = items().length
-        if (!moveTo(cur() + lanes()) && Math.floor(cur() / lanes()) < Math.floor((total - 1) / lanes())) moveTo(total - 1)
+        if (!moveTo(cur() + lanes())) {
+          if (Math.floor(cur() / lanes()) >= Math.floor((total - 1) / lanes())) return false
+          moveTo(total - 1)
+        }
         return true
       }}
       onEnter={() => {

@@ -14,7 +14,6 @@ const AR = {
   More: 'المزيد',
   'Switch profile': 'تبديل الحساب',
   'Surprise me': 'فاجئني',
-  'Watch Parties': 'المشاهدة معًا',
   Calendar: 'التقويم',
   'Now Playing': 'يُعرض الآن',
   'Continue watching': 'متابعة المشاهدة',
@@ -34,18 +33,26 @@ const AR = {
   Series: 'مسلسل',
   Sunrise: 'الشروق',
   Sunset: 'الغروب',
-  clear: 'صافٍ',
-  cloud: 'غائم جزئيًا',
-  overcast: 'غائم',
-  rain: 'مطر',
-  storm: 'عاصفة رعدية',
-  snow: 'ثلج',
-  fog: 'ضباب',
-  dust: 'غبار',
-  Amman: 'عمّان',
+  clear: 'صافٍ في عمّان',
+  cloud: 'غائم جزئيًا في عمّان',
+  overcast: 'غائم في عمّان',
+  rain: 'مطر في عمّان',
+  storm: 'عاصفة رعدية في عمّان',
+  snow: 'ثلج في عمّان',
+  fog: 'ضباب في عمّان',
+  dust: 'غبار في عمّان',
   'Nothing here yet': 'لا يوجد شيء هنا بعد',
 }
-const EN = { clear: 'Clear', cloud: 'Partly cloudy', overcast: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm', snow: 'Snow', fog: 'Fog', dust: 'Dust' }
+const EN = {
+  clear: 'Clear in Amman',
+  cloud: 'Partly cloudy in Amman',
+  overcast: 'Cloudy in Amman',
+  rain: 'Rain in Amman',
+  storm: 'Thunderstorm in Amman',
+  snow: 'Snow in Amman',
+  fog: 'Fog in Amman',
+  dust: 'Dust in Amman',
+}
 const ar = () => rtl() && AR
 export const word = (key) => (ar() && AR[key]) || EN[key] || $L(key)
 
@@ -53,7 +60,7 @@ export const word = (key) => (ar() && AR[key]) || EN[key] || $L(key)
 export const clockParts = (ms) => {
   const d = new Date(ms)
   const h = d.getHours()
-  return { time: `${h % 12 || 12}:${('0' + d.getMinutes()).slice(-2)}`, half: ar() ? (h < 12 ? 'ص' : 'م') : h < 12 ? 'am' : 'pm' }
+  return { time: `${h % 12 || 12}:${('0' + d.getMinutes()).slice(-2)}`, half: ar() ? (h < 12 ? 'ص' : 'م') : h < 12 ? 'AM' : 'PM' }
 }
 export const clockText = (ms) => {
   const c = clockParts(ms)

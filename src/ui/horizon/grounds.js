@@ -23,10 +23,13 @@ const MIN = 60000
 const DARK = 31 * MIN
 const HIGH = 50 * MIN
 
-const phaseOf = (now, { rise, set }) => {
-  if (now < rise - DARK || now > set + DARK) return 'night'
-  if (now < rise + HIGH) return 'dawn'
-  return now > set - HIGH ? 'dusk' : 'day'
+export const turnsOf = ({ rise, set }) => [rise - DARK, rise + HIGH, set - HIGH, set + DARK]
+
+const phaseOf = (now, sun) => {
+  const [dawn, day, dusk, night] = turnsOf(sun)
+  if (now < dawn || now > night) return 'night'
+  if (now < day) return 'dawn'
+  return now > dusk ? 'dusk' : 'day'
 }
 
 // [kind] is the weather's, or nothing while it isn't known.

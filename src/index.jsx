@@ -10,6 +10,7 @@ import { initStorage, getFromStorage } from './services/storage.js'
 import { loadSettings } from './state/settings.js'
 import { isHorizon, loadSavedThemes } from './ui/theme.js'
 import { startGround } from './ui/horizon/groundClock.js'
+import { startLaunchStill } from './ui/horizon/launchStill.js'
 import { isArabic, loadArabicFace } from './ui/arabicFace.js'
 import { paceArrowKeys, registerKeys } from './utils/keys.js'
 import { isTizen, isWebOS, isXbox } from './platform.js'
@@ -200,6 +201,7 @@ const boot = async () => {
   window.__moonfin = { getActivePage, getStore, auth, router, renderer, activeElement }
 
   render(() => <App />)
+  startLaunchStill()
 
   // The watch party engine loads once the first screens have drawn.
   setTimeout(() => {

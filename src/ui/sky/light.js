@@ -102,16 +102,7 @@ export const toneOf = (kind, alt) => (PALE[kind] && alt >= TURN ? 'dark' : 'ligh
 export const clearAir = (kind) => kind === 'clear' || kind === 'cloud'
 export const starry = (kind, alt) => clearAir(kind) && alt < -8
 
-// White text stands on the clouds themselves, which are too bright for it on an overcast noon.
-export const SHADE = [24, 30, 38]
-export const shadeOf = (kind, alt) => (kind === 'overcast' ? 0.45 * ramp(-4, 8, alt) : 0)
-
-export const colorsOf = ({ kind, alt, ha }) => {
-  if (clearAir(kind)) return between(ha < 0 ? AM : PM, alt)
-  const c = between(AIR[kind], alt)
-  const shade = shadeOf(kind, alt)
-  return shade ? c.map((x) => (Array.isArray(x) ? mix(x, SHADE, shade) : x)) : c
-}
+export const colorsOf = ({ kind, alt, ha }) => between(clearAir(kind) ? (ha < 0 ? AM : PM) : AIR[kind], alt)
 
 // Where they stand on the 1920 x 560 picture. The sun keeps to the open middle: left in the morning,
 // right in the evening. Height grows fast near the hills and slowly near the top, so a winter noon and
@@ -156,7 +147,7 @@ export const landLook = (s, c) => {
   const dusk = LAND[kind] && !PALE[kind] ? ramp(-9, -1, alt) * ramp(9, 1, alt) : 0
   // The sun's light spills over the ridge it stands on.
   const spill = clearAir(kind) ? 0.5 * c[4] * ramp(20, 0, alt) * ramp(-9, -1, alt) : 0
-  return { a, b, f: a === b ? 0 : f, dusk, spill, low: dusk > 0.01 ? c[2] : 0, glow: dusk > 0.01 || spill > 0.01 ? c[3] : 0, x: spill > 0.01 ? p.x : 0, y: spill > 0.01 ? p.y : 0, shade: shadeOf(kind, alt) }
+  return { a, b, f: a === b ? 0 : f, dusk, spill, low: dusk > 0.01 ? c[2] : 0, glow: dusk > 0.01 || spill > 0.01 ? c[3] : 0, x: spill > 0.01 ? p.x : 0, y: spill > 0.01 ? p.y : 0 }
 }
 
 // The colors and strengths of the two banks of mist, back one first.

@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { dayTimes, moonAt, standing, sunAt } from './sun.js'
 import { KINDS, fresh, kindOf, toReading } from './reading.js'
 import { STRIPS, cloudLook, colorsOf, landLook, mistLook, sunSpot, toneOf } from './light.js'
+import { skyPictures } from './paint.js'
 import { FALLING, MISTS, drift, fall, flash, moveAll, stepOf, twinkle } from './motion.js'
 
 const MIN = 60000
@@ -20,7 +21,11 @@ near((summer.set - summer.rise) / MIN, 14 * 60 + 13, 4, 'the longest day')
 near((winter.set - winter.rise) / MIN, 10 * 60 + 4, 4, 'the shortest day')
 // Noon by the sun is 12:36 less the equation of time, on Jordan's clock.
 near((winter.rise + winter.set) / 2, utc('2026-12-21T09:34Z'), 3 * MIN, 'December noon, on the clock')
-near(sunAt(summer.rise).alt, -0.833, 0.01, 'the sun rises at the horizon')
+for (const [t, up] of [[summer.rise, 1], [winter.set, -1]]) {
+  assert.equal(t % MIN, 0, 'the sun is up or down by a whole minute')
+  assert.ok((sunAt(t).alt + 0.833) * up >= 0 && (sunAt(t - MIN).alt + 0.833) * up < 0, 'and by no earlier one')
+}
+assert.equal(dayTimes(utc('2026-12-25T09:00Z')).set, utc('2026-12-25T14:39Z'), 'sunset on the picked page')
 assert.ok(sunAt(summer.rise).ha < 0 && sunAt(summer.set).ha > 0)
 // Midnight in Amman is 21:00 UTC, where the day turns.
 assert.equal(dayTimes(utc('2026-12-21T20:59Z')).rise, winter.rise)
@@ -78,11 +83,13 @@ KINDS.forEach((kind) => {
         ;['a', 'h', 'l'].forEach((p) => pictures.add(`${STRIPS[kind]}-${p}`))
       }
       pictures.add(land.a).add(land.b)
+      skyPictures(s).forEach((name) => pictures.add(name))
       assert.ok(sunSpot(s).y > 20, 'the sun stays on the picture')
     }
   }
 })
-pictures.add('mist-a')
+Object.values(FALLING).forEach((names) => names.forEach((name) => pictures.add(name)))
+pictures.add('mist-a').add('twinkle').add('flash')
 pictures.forEach((name) => assert.ok(existsSync(new URL(`../../../public/sky/${name}.webp`, import.meta.url)), `public/sky/${name}.webp`))
 
 // Dark text goes over pale weather by day and nowhere else.
@@ -90,11 +97,6 @@ KINDS.forEach((kind) => {
   assert.equal(toneOf(kind, 30), kind === 'fog' || kind === 'snow' ? 'dark' : 'light')
   assert.equal(toneOf(kind, -20), 'light')
 })
-// An overcast noon is darkened, and its night isn't.
-const noon = { kind: 'overcast', ...standing(winter.rise + (winter.set - winter.rise) / 2) }
-const night = { kind: 'overcast', ...standing(utc('2026-12-21T21:00Z')) }
-near(landLook(noon, colorsOf(noon)).shade, 0.45, 0.001, 'overcast noon')
-assert.equal(landLook(night, colorsOf(night)).shade, 0)
 
 // A lap ends on the picture it began with, and few things move.
 KINDS.forEach((kind) => {
@@ -105,7 +107,7 @@ KINDS.forEach((kind) => {
 })
 const node = { x: 0, y: 0, alpha: 1 }
 const at = (m, t) => (moveAll([m], t), { ...node })
-const rain = fall(node, 'rainFar')
+const rain = fall(node, 'rain-far')
 near(at(rain, 239.999).y, 0, 0.01, 'the rain falls one period')
 near(at(rain, 239.999).x, -16, 0.01, 'and leans one slant')
 near(at(rain, 240).y, -112, 0.01, 'then starts over')

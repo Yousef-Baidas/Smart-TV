@@ -1,6 +1,7 @@
 import { For, Show, createMemo } from 'solid-js'
 import { hex } from '../../color.js'
 import { shadowColor, theme } from '../../theme.js'
+import { turnedArrow } from '../../horizon/mirror.js'
 import { reDy } from './faces.js'
 import { rowFont } from './rowFont.js'
 import { ROW, TOGGLE, dp } from './look.js'
@@ -159,6 +160,7 @@ export default function SettingsRow(props) {
             width={33.39}
             height={33.39}
             src="icons/settings/chevron_right.webp"
+            rotation={turnedArrow()}
             color={on() ? p().soft : p().caption}
           />
         </Show>

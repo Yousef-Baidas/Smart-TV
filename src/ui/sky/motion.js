@@ -1,6 +1,10 @@
 // What moves in the sky, as plain numbers scene.js writes to its nodes. Every mover is one object made
 // with its node, and `move` only reads it, so a step allocates nothing.
-import { FALLS, W } from './paint.js'
+
+export const W = 1920
+export const OPEN_H = 560
+// The cloud and mist pictures, which repeat across.
+export const STRIP_H = 145
 
 // Seconds for the clouds to cross one screen width.
 const DRIFT = { clear: 900, cloud: 420, overcast: 480, rain: 300, storm: 240, snow: 540, dust: 260 }
@@ -9,7 +13,15 @@ export const MISTS = {
   fog: [{ y: 210, h: 230, secs: 300 }, { y: 300, h: 300, secs: 170 }],
   dust: [{ y: 60, h: 270, secs: 75 }, { y: 250, h: 330, secs: 42 }],
 }
-export const FALLING = { rain: ['rainFar', 'rainNear'], storm: ['rainFar', 'rainNear'], snow: ['snowFar', 'snowNear'] }
+// Rain and snow in two depths. A picture (scripts/skyPictures.mjs) repeats every `period` down and
+// `slant` across, so it slides that far in `secs` and starts over. Snow also sways, `sway` px each way.
+export const FALLS = {
+  'rain-far': { period: 112, slant: 16, secs: 0.24, sway: 0 },
+  'rain-near': { period: 196, slant: 28, secs: 0.24, sway: 0 },
+  'snow-far': { period: 140, slant: 0, secs: 5.6, sway: 14, swaySecs: 6.5 },
+  'snow-near': { period: 224, slant: 0, secs: 4.2, sway: 26, swaySecs: 4.6 },
+}
+export const FALLING = { rain: ['rain-far', 'rain-near'], storm: ['rain-far', 'rain-near'], snow: ['snow-far', 'snow-near'] }
 export const FLASH_Y = -10
 
 // Ms between two steps. Slow drift moves under a pixel in a step this long, and the renderer sleeps

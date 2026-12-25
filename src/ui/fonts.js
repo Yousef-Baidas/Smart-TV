@@ -43,14 +43,16 @@ export const FONTS = [
 ]
 
 // Horizon's Latin face. Its Arabic one is in arabicFace.js, since it shares these families.
+const JOST_METRICS = { ascender: 1070, descender: -375, lineGap: 0, unitsPerEm: 1000 }
 const JOST = [
   { family: 'jost', type: 'msdf', file: 'fonts/Jost-Regular.ttf', font: 'Jost' },
   { family: 'jost-medium', type: 'msdf', file: 'fonts/Jost-Medium.ttf', font: 'Jost' },
   { family: 'jost-bold', type: 'msdf', file: 'fonts/Jost-SemiBold.ttf', font: 'Jost' },
-  { family: 'jost-web', type: 'web', file: 'fonts/Jost-Regular.ttf' },
-  { family: 'jost-medium-web', type: 'web', file: 'fonts/Jost-Medium.ttf' },
-  { family: 'jost-bold-web', type: 'web', file: 'fonts/Jost-SemiBold.ttf' },
-  { family: 'jost-light-web', type: 'web', file: 'fonts/Jost-Light.ttf' },
+  { family: 'jost-web', type: 'web', file: 'fonts/Jost-Regular.ttf', metrics: JOST_METRICS },
+  { family: 'jost-medium-web', type: 'web', file: 'fonts/Jost-Medium.ttf', metrics: JOST_METRICS },
+  { family: 'jost-bold-web', type: 'web', file: 'fonts/Jost-SemiBold.ttf', metrics: JOST_METRICS },
+  { family: 'jost-light-web', type: 'web', file: 'fonts/Jost-Light.ttf', metrics: JOST_METRICS },
+  { family: 'jost-clock-web', type: 'web', file: 'fonts/Jost-Light-Clock.otf', metrics: JOST_METRICS },
 ]
 FONTS.push(...JOST)
 
@@ -59,7 +61,7 @@ FONTS.push(...JOST)
 const forRenderer = (f) =>
   f.type === 'msdf'
     ? { type: 'msdf', fontFamily: f.family, atlasUrl: assetUrl(f.file.replace(/\.ttf$/, '.msdf.webp')), atlasDataUrl: assetUrl(f.file.replace(/\.ttf$/, '.msdf.json')) }
-    : { fontFamily: f.family, fontUrl: assetUrl(f.file) }
+    : { fontFamily: f.family, fontUrl: assetUrl(f.file), metrics: f.metrics }
 const themeAtlas = (f) => f.type === 'msdf' && !!f.font
 
 // What launch loads. The theme atlases are 10 MB of the 27 MB of textures the atlases take, so each

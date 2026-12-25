@@ -297,9 +297,9 @@ export default function Search(props) {
         contentW: Math.max(0, x - CARD_GAP),
         title: r.title,
         titleFont: fontFor(r.title, 'bold'),
-        count: ` (${r.items.length})`,
+        count: `(${r.items.length})`,
         countFont: uiFont(),
-        countX: lft + 60 + textWidth(r.title, 22, 'bold'),
+        countX: lft + 60 + textWidth(r.title, 22, 'bold') + textWidth(' ', 16),
       }
     })
   })

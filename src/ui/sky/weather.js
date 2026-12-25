@@ -56,10 +56,11 @@ const same = (a, b) => a === b || (!!a && !!b && a.at === b.at && a.kind === b.k
 const sameTimes = (a, b) => a.rise === b.rise
 const sameLook = (a, b) => a.kind === b.kind && a.at === b.at && a.rtl === b.rtl
 
-export const [weather, setWeather] = createSignal(current(clock()), { equals: same })
-export const [sunTimes, setTimes] = createSignal(dayTimes(clock()), { equals: sameTimes })
-export const [sky, setSky] = createSignal(look(), { equals: sameLook })
-export const [skyTone, setTone] = createSignal(toneOf(sky().kind, sky().alt))
+const [weather, setWeather] = createSignal(current(clock()), { equals: same })
+const [sunTimes, setTimes] = createSignal(dayTimes(clock()), { equals: sameTimes })
+const [sky, setSky] = createSignal(look(), { equals: sameLook })
+const [skyTone, setTone] = createSignal(toneOf(sky().kind, sky().alt))
+export { weather, sunTimes, sky, skyTone, setTone }
 
 const refresh = () => {
   const now = clock()

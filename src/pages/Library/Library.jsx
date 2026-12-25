@@ -16,7 +16,9 @@ import { goHome } from '../../ui/components/library/goHome.js'
 import { openNativeInput, usesNativeKeyboard } from '../../ui/components/account/nativeInput.js'
 import { toCard } from '../../ui/models.js'
 import { displayFont, displaySpacing, fontFor, hasDisplayFace, uiFont } from '../../ui/text.js'
-import { shadowColor, theme } from '../../ui/theme.js'
+import { dockRoom, shadowColor, theme } from '../../ui/theme.js'
+import { focusNav } from '../../app/focus.js'
+import { word } from '../../ui/horizon/words.js'
 import { reactive } from '../../state/reactive.js'
 import { getStore } from '../../state/store.js'
 import { router } from '../../app/router.js'
@@ -832,7 +834,7 @@ export default function Library(props) {
     const c = chromeModel()
     const containerTop = c.gridTop + (my.tabs ? 4 + 63 + 10 : 0)
     const viewTop = containerTop + 10
-    const viewH = 1080 - containerTop - 20
+    const viewH = 1080 - containerTop - 20 - dockRoom()
     const m = gridMetrics({
       imageType: f.imageType, size: f.imageSize, gridWidth: gridW, viewH, showText: f.showText,
       hasSubtitles: !!my.hasSubs, horizontal: f.horizontal,
@@ -876,8 +878,9 @@ export default function Library(props) {
   const chromeLayout = () => {
     const f = my.f
     const lib = f.lib
+    const libraryName = (lib && word(lib.Name)) || ''
     const musicTitle = f.music && MUSIC_TITLES[my.musicContent]
-    const title = my.genre || my.studio || (musicTitle ? $L(musicTitle) : '') || (lib && lib.Name) || ''
+    const title = my.genre || my.studio || (musicTitle ? $L(musicTitle) : '') || libraryName
     const face = hasDisplayFace()
     return libraryChrome({
       style: f.style,
@@ -887,8 +890,8 @@ export default function Library(props) {
       titleSpacing: displaySpacing(),
       count: my.count || 0,
       crumbs: f.isFolderView && my.stack.length ? my.stack.map((s) => ({ name: s.name, font: fontFor(s.name, 'bold') })) : null,
-      rootName: (lib && lib.Name) || '',
-      crumbFonts: [fontFor((lib && lib.Name) || '', 'bold')].concat(my.stack.map((s) => fontFor(s.name, 'bold'))),
+      rootName: libraryName,
+      crumbFonts: [fontFor(libraryName, 'bold')].concat(my.stack.map((s) => fontFor(s.name, 'bold'))),
       query: my.query,
       info: f.info,
       letters: f.showLetters,
@@ -1033,6 +1036,7 @@ export default function Library(props) {
       if (style !== 'docked') toChrome(style === 'modern' ? '@bar' : '@toolbar')
       return true
     }
+    if (dir === 'up') focusNav()
     return true
   }
   let settle = null
@@ -1395,11 +1399,10 @@ export default function Library(props) {
   }
   const onDown = () => {
     if (st.keyboard || st.panel) return true
-    if (my.zone === 'rows' && my.rowFocus < st.groupRows.length - 1) {
-      my.rowFocus++
-      st.rowsY = rowScroll(my.rowFocus)
-      focusZone()
-    }
+    if (my.zone !== 'rows' || my.rowFocus >= st.groupRows.length - 1) return false
+    my.rowFocus++
+    st.rowsY = rowScroll(my.rowFocus)
+    focusZone()
     return true
   }
   const onLeft = () => {
@@ -1569,7 +1572,7 @@ export default function Library(props) {
           </Show>
         </view>
       </view>
-      <view x={rowsX()} y={st.viewTop} width={1920 - rowsX()} height={1080 - st.viewTop} clipping>
+      <view x={rowsX()} y={st.viewTop} width={1920 - rowsX()} height={1080 - st.viewTop - dockRoom()} clipping>
         {/* Sized, so the renderer still draws its rows once it has slid far above the clip. */}
         <view y={st.rowsY} width={1920 - rowsX()} height={rowsH()} transition={{ y: { duration: 220, easing: 'ease-out' } }}>
           <For each={rows.keys()}>

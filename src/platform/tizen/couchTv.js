@@ -4,7 +4,7 @@
 /* global tizen */
 import {getServerUrl, getUserId, getServerType, userRoutes} from '@moonfin/app/src/services/jellyfinApi';
 import {withoutBlockedItems} from '../../services/parentalControls';
-import {onBrowseRefresh, watchAppVisible} from '../../state/browseCache';
+import {appHidden, onBrowseRefresh} from '../../state/browseCache';
 import * as settings from '../../state/settings';
 import {cardOf, handover, stoppedAt} from '../../utils/couchCards';
 import {onHomeReady} from '../../utils/homeReady';
@@ -14,7 +14,7 @@ import {apiRequest, getTileImageUrl} from './smarthub';
 
 const SERVICE = 'http://127.0.0.1:8787/keep';
 const PORT = 'couchtv.keep';
-const RECEIVERS = ['CouchTVApp.Watch', 'CouchTVApp.Home'];
+const WATCH = 'CouchTVApp.Watch';
 const FIELDS = 'Fields=OfficialRating&ImageTypeLimit=1&EnableImageTypes=Primary,Backdrop,Thumb';
 // Home's own rows and pictures go first, and a stop gets this long to reach the server.
 const SETTLE_MS = 1500;
@@ -30,37 +30,24 @@ const account = () => `${getServerUrl()} ${getUserId()}`;
 const allowed = () => Boolean(getUserId() && getServerUrl()) && ['jellyfin', 'emby'].indexOf(getServerType()) >= 0 && !isKidsMode(settings.all());
 const imageOf = (item) => getTileImageUrl(item, CARD);
 
-const byPort = (text) => RECEIVERS.forEach((app) => {
+const byPort = (text) => {
 	try {
-		tizen.messageport.requestRemoteMessagePort(app, PORT).sendMessage([{key: 'list', value: text}]);
+		tizen.messageport.requestRemoteMessagePort(WATCH, PORT).sendMessage([{key: 'list', value: text}]);
 	} catch (e) {
 		// Not running, or not installed.
 	}
-});
+};
 
 const send = () => {
 	const text = JSON.stringify(list);
-	fetch(SERVICE, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: text})
-		.then((r) => r.ok || byPort(text))
-		.catch(() => byPort(text));
+	fetch(SERVICE, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: text}).catch(() => byPort(text));
 };
 
 // Script stops the moment another app is in front, so this one goes out before the handler returns.
 const sendNow = () => {
 	const text = JSON.stringify(list);
 	byPort(text);
-	try {
-		if (navigator.sendBeacon && navigator.sendBeacon(SERVICE, text)) return;
-	} catch (e) {
-		// Falls through to the blocking request.
-	}
-	try {
-		const xhr = new window.XMLHttpRequest();
-		xhr.open('POST', SERVICE, false);
-		xhr.send(text);
-	} catch (e) {
-		// No Couch TV on this TV.
-	}
+	navigator.sendBeacon(SERVICE, text);
 };
 
 const read = async () => {
@@ -121,6 +108,6 @@ export const initCouchTv = () => {
 	onHomeReady(readSoon);
 	onBrowseRefresh(readSoon);
 	onPlaybackStarted(notePlaying);
-	watchAppVisible((hidden) => (hidden ? leave() : readSoon()));
+	window.addEventListener('visibilitychange', () => (appHidden() ? leave() : readSoon()));
 	window.addEventListener('pagehide', leave);
 };

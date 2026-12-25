@@ -95,7 +95,7 @@ const titleBlock = (s, x0, y0, group, ms, stacked) => {
   const count = s.count > 0 ? $L('{count} items').replace('{count}', s.count) : ''
   if (!s.crumbs || !s.crumbs.length) {
     const tw = textWidth(s.title, 38, s.titleFace || 'regular', s.titleSpacing || 0)
-    out.texts.push({ k: 'title', text: s.title, x: x0, y: y0, size: 38, lh: 33, font: s.titleFont, color: C.text, max: s.titleMax })
+    out.texts.push({ k: 'title', text: s.title, x: x0, y: y0 - 12, size: 38, lh: 57, font: s.titleFont, color: C.text, max: s.titleMax })
     if (count) {
       const cx = stacked ? x0 : x0 + Math.min(tw, s.titleMax) + 17
       out.texts.push({ k: 'count', text: count, x: cx, y: stacked ? y0 + 33 : y0 + 7, size: 17, lh: 33, font: uiFont(), color: C.os(0.4) })
