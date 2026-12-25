@@ -133,6 +133,7 @@ import {MAX_SUBTITLE_DOWNLOAD_LANGUAGES} from '../../ui/components/modals/remote
 import {anyRowIs, everyRowShowsBand, mixesSpacing, rowTypesOf} from '../../utils/homeRowTypes.js';
 import {MEDIA_BAR_SWITCH, SWITCH, activeHasTree, detailSettingsStyle, detailsTree, drawnBarStyle, mediaBarTree} from '../../state/themeTrees.js';
 import {resolveThemeById} from '../../theme/themeRegistry.js';
+import {isHorizon} from '../../ui/theme.js';
 import {pickScreen} from '../Details/screenPick.js';
 
 // Every settings screen as data. Settings.jsx draws it and the search index reads it, so a
@@ -1628,6 +1629,22 @@ export const SETTINGS_SCHEMA = [
 		]
 	}
 ];
+
+// What Horizon draws its own way whatever these say, so they're left out while it's on.
+const NOT_IN_HORIZON = [
+	'navAppearance', 'navbarPosition', 'topNavbarStyle', 'sidebarStyle', 'navbarColor', 'navbarOpacity', 'navbarAlwaysExpanded',
+	'showLibrariesInToolbar', 'showLibrariesIndividually', 'focusBorderColor', 'mediaBar', 'modernCardTransitionSpeed',
+	'modernHomeRowsPadding', 'classicHomeRowsPadding', 'fullScreenRows', 'homeRowsPosterSize', 'homeBackdropStyle',
+	'mediaPreviewMode', 'previewAudioEnabled', 'previewVolume', 'detailScreenStyle', 'runSetupAgain'
+];
+const outsideHorizon = (entry) => {
+	const when = entry.when;
+	entry.when = (ctx) => !isHorizon(ctx.settings) && (!when || when(ctx));
+};
+SETTINGS_SCHEMA.forEach((category) => category.subcategories.forEach((sub) => {
+	if (NOT_IN_HORIZON.indexOf(sub.id) >= 0) outsideHorizon(sub);
+	sub.rows.filter((row) => NOT_IN_HORIZON.indexOf(row.key || row.id) >= 0).forEach(outsideHorizon);
+}));
 
 export const SCHEMA_BY_KEY = SETTINGS_SCHEMA.reduce((acc, category) => {
 	category.subcategories.forEach((sub) => {

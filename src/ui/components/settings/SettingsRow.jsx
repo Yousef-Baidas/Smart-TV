@@ -1,6 +1,7 @@
 import { For, Show, createMemo } from 'solid-js'
 import { hex } from '../../color.js'
 import { shadowColor, theme } from '../../theme.js'
+import { reDy } from './faces.js'
 import { rowFont } from './rowFont.js'
 import { ROW, TOGGLE, dp } from './look.js'
 import TileFocus from './TileFocus.jsx'
@@ -125,7 +126,7 @@ export default function SettingsRow(props) {
         fontSize={titleSize()}
         lineHeight={m().titleLH || 27.39}
         x={m().bodyX}
-        y={m().titleY + titleSize() * 0.085}
+        y={m().titleY + titleSize() * 0.085 + reDy(titleSize(), titleSize(), rowFont(m().title, 'bold'))}
         maxWidth={m().bodyW}
         color={titleColor()}
       >
@@ -136,7 +137,7 @@ export default function SettingsRow(props) {
         fontSize={m().subSize}
         lineHeight={m().subLH}
         x={m().bodyX}
-        y={m().subY + m().subSize * 0.085}
+        y={m().subY + m().subSize * 0.085 + reDy(m().subSize, m().subSize, rowFont(m().sub))}
         maxWidth={m().bodyW}
         maxLines={m().subMaxLines || 0}
         color={subColor()}

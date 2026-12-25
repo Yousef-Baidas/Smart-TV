@@ -5,6 +5,7 @@ import { hex } from '../../color.js'
 import { glowShadow, rgba, theme } from '../../theme.js'
 import { perfTier } from '../../tier.js'
 import { dp } from './look.js'
+import { palette } from './palette.js'
 import { textWidth } from '../details/measure.js'
 import PreviewStage from './PreviewStage.jsx'
 import { getStore } from '../../../state/store.js'
@@ -94,8 +95,8 @@ export default function LivePreview(props) {
       const blocked = row.blocked
       out.status = {
         y,
-        dot: blocked ? BLOCKED : row.scene ? props.accent : '#ffffff66',
-        color: blocked ? BLOCKED : row.scene ? '#ffffffff' : '#ffffff8c',
+        dot: blocked ? BLOCKED : row.scene ? props.accent : theme().os(0.4),
+        color: blocked ? BLOCKED : row.scene ? theme().onSurface : theme().os(0.55),
         text: blocked || (row.scene ? $L('Shows on the {screen} preview').replace('{screen}', SCENE_LABELS[row.scene]()) : $L('Not shown in the preview')),
       }
       y += 33 + dp(8)
@@ -197,6 +198,11 @@ export default function LivePreview(props) {
   })
   const options = keyed(() => ins().options, (o) => o.k, sameFields)
   const focusedChip = () => (active() ? cur() : -1)
+  // The chosen chip is white, but Horizon keeps it as quiet as a chosen tab until it has focus.
+  const chosen = (chip) => {
+    const p = palette()
+    return !theme().ground || chip.i === focusedChip() ? { fill: p.tabFocus, ink: p.tabFocusInk } : { fill: p.tabOn, ink: p.tabOnInk }
+  }
   const chipGlow = () => (perfTier() === 'low' ? chipRing() : softGlow())
   // Home writes its rows as each section loads, and the preview draws every write.
   onCleanup(onHomeRowsShown(() => setRoTick(roTick() + 1)))
@@ -277,7 +283,7 @@ export default function LivePreview(props) {
             return (
               <view x={c().x - chipRow().boxX + CHIP_CLIP} y={CHIP_CLIP} width={c().w} height={CHIP_H}>
                 <view width={c().w} height={CHIP_H} borderRadius={24.18} color={NONE} border={{ width: 1, color: hex(theme().os(0.22)) }} alpha={c().id === props.scene ? 0 : 1} />
-                <view width={c().w} height={CHIP_H} borderRadius={24.18} color={theme().onSurface} alpha={c().id === props.scene ? 1 : 0} />
+                <view width={c().w} height={CHIP_H} borderRadius={24.18} color={chosen(c()).fill} alpha={c().id === props.scene ? 1 : 0} />
                 <view width={c().w} height={CHIP_H} borderRadius={24.18} color={NONE} border={{ width: 1, color: hex(theme().focus) }} shadow={chipGlow()} alpha={c().i === focusedChip() ? 1 : 0} />
                 <text
                   fontFamily={chipFont()}
@@ -286,7 +292,7 @@ export default function LivePreview(props) {
                   mountX={0.5}
                   y={9.45}
                   lineHeight={33}
-                  color={c().id === props.scene ? theme().page : theme().os(0.7)}
+                  color={c().id === props.scene ? chosen(c()).ink : theme().os(0.7)}
                 >
                   {c().label}
                 </text>
@@ -373,8 +379,8 @@ export default function LivePreview(props) {
                 <view x={30.05 + o().x} y={o().y} width={o().w} height={CHIP_H}>
                   <view width={o().w} height={CHIP_H} borderRadius={24.18} color={theme().os(0.06)} border={{ width: 1, color: hex(theme().os(0.14)) }} alpha={o().live || o().saved ? 0 : 1} />
                   <view width={o().w} height={CHIP_H} borderRadius={24.18} color={theme().os(0.06)} border={{ width: 1, color: hex(props.accent) }} alpha={o().saved ? 1 : 0} />
-                  <view width={o().w} height={CHIP_H} borderRadius={24.18} color={theme().onSurface} alpha={o().live ? 1 : 0} />
-                  <text fontFamily={fontFor(o().label, 'bold')} fontSize={20.87} x={19.37} y={9.45} lineHeight={33} color={o().live ? theme().page : theme().onSurface}>
+                  <view width={o().w} height={CHIP_H} borderRadius={24.18} color={theme().ground ? palette().tabOn : theme().onSurface} alpha={o().live ? 1 : 0} />
+                  <text fontFamily={fontFor(o().label, 'bold')} fontSize={20.87} x={19.37} y={9.45} lineHeight={33} color={o().live && !theme().ground ? theme().page : theme().onSurface}>
                     {o().label}
                   </text>
                   <text fontFamily={chipFont()} fontSize={16.7} x={o().tagX} y={9.1} lineHeight={33} color={theme().os(0.7)} alpha={o().saved ? 1 : 0}>

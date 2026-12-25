@@ -61,6 +61,11 @@ export const palette = () => {
     rangeThumb: t.rangeThumb,
     tick: t.os(0.38),
     faint: t.os(0.38),
+    // The chosen tab or chip, and the one in focus. Horizon keeps its focus colour for focus alone.
+    tabOn: t.ground ? t.surfaceVariant : t.accent,
+    tabOnInk: t.ground ? t.onSurface : t.onAccent,
+    tabFocus: t.ground ? t.buttonFocused : t.onSurface,
+    tabFocusInk: t.ground ? t.onButtonFocused : t.page,
     os45: t.os(0.45),
     os65: t.os(0.65),
     os55: t.os(0.55),

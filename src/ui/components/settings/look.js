@@ -24,8 +24,13 @@ export const over = (top, under) => {
   return '#' + hex2(t[0] * t[3] + u[0] * (1 - t[3])) + hex2(t[1] * t[3] + u[1] * (1 - t[3])) + hex2(t[2] * t[3] + u[2] * (1 - t[3])) + 'ff'
 }
 
-// Text widths from the same Roboto files the renderer draws with. 600 draws as Roboto Bold.
-export const textWidth = (text, size, weight = 'regular', spacing = 0) => measure(text, size, weight, spacing)
+// Text widths from the same files the renderer draws the rows with. 600 draws as Roboto Bold.
+// rowFont.js, which knows the theme, sets the measure, so the layout math still runs without one.
+let widthOf = measure
+export const measureRowsWith = (fn) => {
+  widthOf = fn
+}
+export const textWidth = (text, size, weight = 'regular', spacing = 0) => widthOf(text, size, weight, spacing)
 
 // How many lines [text] takes at [width], breaking at spaces the way the renderer does.
 export const lineCount = (text, size, weight, width, spacing = 0) => {

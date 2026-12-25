@@ -1129,7 +1129,7 @@ export default function Settings(props) {
                 width={it.w}
                 height={59.72}
                 borderRadius={29.86}
-                color={it.i === pillLit() ? theme().onSurface : it.id === category() ? p().accent : '#00000000'}
+                color={it.i === pillLit() ? p().tabFocus : it.id === category() ? p().tabOn : '#00000000'}
               >
                 <text
                   fontFamily={pillFont()}
@@ -1138,7 +1138,7 @@ export default function Settings(props) {
                   x={26.71}
                   y={15.49 + faceDy(25.04, false, pillFont())}
                   letterSpacing={themeSpacing()}
-                  color={it.i === pillLit() ? theme().page : it.id === category() ? theme().onAccent : theme().os(0.78)}
+                  color={it.i === pillLit() ? p().tabFocusInk : it.id === category() ? p().tabOnInk : theme().os(0.78)}
                 >
                   {it.label}
                 </text>

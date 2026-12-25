@@ -25,7 +25,8 @@ const CELL = 584
 const ROW = 80
 
 // Horizon's nav: one row of cells along the foot of the screen, or along its top on a page whose own
-// content reaches the foot. More opens the rest over the page.
+// content reaches the foot. More opens the rest over the page. `still` names the cell lit in the one
+// Settings previews.
 export default function Dock(props) {
   const store = getStore()
   const nav = { $store: store, $router: router }
@@ -42,7 +43,7 @@ export default function Dock(props) {
   const cells = () => dock().cells
   const more = () => dock().more
   const open = () => picked() >= 0
-  const here = () => cells().findIndex((e) => e.view && e.view === store.navSection)
+  const here = () => props.still ? cells().findIndex((e) => e.key === props.still) : cells().findIndex((e) => e.view && e.view === store.navSection)
   const cellW = () => (W - 16) / cells().length
   const rows = () => Math.ceil(more().length / COLS)
   const panelH = () => rows() * (ROW + 8) + 8
@@ -95,7 +96,7 @@ export default function Dock(props) {
     <view
       ref={props.ref}
       x={60}
-      y={dockAtFoot() ? DOCK_Y : TOP_Y}
+      y={props.still || dockAtFoot() ? DOCK_Y : TOP_Y}
       width={W}
       height={H}
       alpha={props.hidden ? 0 : 1}

@@ -4,6 +4,8 @@ import { previewPalette } from '../previews/palette.js'
 import { getPreviewItems, subscribePreviewItems, ensurePreviewItemsLoaded } from '../previews/previewData.js'
 import { DESIGN_W } from '../previews/kit.js'
 import HomePreview from '../previews/HomePreview.jsx'
+import HorizonPreview from '../previews/HorizonPreview.jsx'
+import { theme } from '../../theme.js'
 import MediaBarPreview from '../previews/MediaBarPreview.jsx'
 import DetailPreview from '../previews/DetailPreview.jsx'
 import PlayerPreview from '../previews/PlayerPreview.jsx'
@@ -12,6 +14,8 @@ import ScreensaverPreview from '../previews/ScreensaverPreview.jsx'
 import ScreenPreview from '../previews/ScreenPreview.jsx'
 import { cornerMask } from '../previews/cornerMask.js'
 import { over } from './look.js'
+
+const HORIZON_KINDS = ['home', 'navbar', 'rows', 'mediaBar', 'details']
 
 // The stage both the settings live preview and the setup wizard draw on: one 960 by 540 screen
 // from previews/ scaled into [w] by [h] at [x], [y]. [pick] says which (previews/scenePick.js),
@@ -43,6 +47,9 @@ export default function PreviewStage(props) {
       <view scale={scale()} pivot={0} width={960} height={540}>
         <view>
           <Switch>
+            <Match when={theme().ground && HORIZON_KINDS.indexOf(kind()) >= 0}>
+              <HorizonPreview details={kind() === 'details'} />
+            </Match>
             <Match when={kind() === 'home' || kind() === 'navbar' || kind() === 'rows'}>
               <HomePreview s={s()} items={items()} pick={p()} homeRows={rows()} hasLiveTv={props.hasLiveTv} />
             </Match>

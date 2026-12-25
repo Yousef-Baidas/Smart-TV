@@ -3,7 +3,7 @@ import { For, createMemo, createSelector, createSignal } from 'solid-js'
 import { hex } from '../../color.js'
 import { theme } from '../../theme.js'
 import { rowFont, rowUiFont } from './rowFont.js'
-import { checklistTitleLook } from './faces.js'
+import { checklistTitleLook, reDy } from './faces.js'
 import { dp, textWidth } from './look.js'
 import { COLUMN_W } from './layoutRows.js'
 import { fx, EASE_OUT } from './fx.js'
@@ -212,7 +212,7 @@ export default function ChecklistDialog(props) {
                       fontSize={21.7}
                       lineHeight={25.39}
                       x={103.5}
-                      y={22.54}
+                      y={22.54 + reDy(21.7, 21.7, rowFont(r.label, 'bold'))}
                       maxWidth={innerW - 116}
                       maxLines={1}
                       alpha={full() && !on() ? 0.4 : 1}
