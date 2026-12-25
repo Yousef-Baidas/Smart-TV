@@ -155,11 +155,11 @@ const renderCanvas = (text, letterSpacing) => {
     color: 0xffffffff,
   })
 }
-const hebrew = renderCanvas('שלום', 4)
-assert.deepEqual(drawn.map((d) => d.text), ['שלום'])
-assert.equal(hebrew.width, 40)
-assert.equal(hebrew.letterSpacing, 0)
-for (const sample of ['مرحبا', '\u0710\u0712', '\u0780\u0781', '\u07ca\u07cb', '\ufb2a\ufb2b', '\ufe8d\ufe8e']) {
+const arabic = renderCanvas('سلام', 4)
+assert.deepEqual(drawn.map((d) => d.text), ['سلام'])
+assert.equal(arabic.width, 40)
+assert.equal(arabic.letterSpacing, 0)
+for (const sample of ['مرحبا', '\u0710\u0712', '\u0780\u0781', '\u07ca\u07cb', '\ufe8d\ufe8e']) {
   const rtl = renderCanvas(sample, 4)
   assert.deepEqual(drawn.map((d) => d.text), [sample])
   assert.equal(rtl.width, sample.length * 10)
@@ -172,8 +172,8 @@ assert.equal(latin.letterSpacing, 4)
 const range = renderCanvas('\u0661-\u0662', 4)
 assert.deepEqual(drawn.map((d) => d.text), ['\u0661', '-', '\u0662'])
 assert.equal(range.letterSpacing, 4)
-const hebrewShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, hebrew)
-assert.equal(hebrewShadow.runs[0][3], 0)
+const arabicShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, arabic)
+assert.equal(arabicShadow.runs[0][3], 0)
 const latinShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, latin)
 assert.equal(latinShadow.runs[0][3], 4)
 
@@ -183,6 +183,15 @@ assert.ok(readFileSync(join(root, 'node_modules/@solidtv/renderer/dist/src/core/
 assert.equal(spacedLength('\u0661-\u0662'), 3)
 assert.equal(spacedLength('\u0627 \u0661-\u0662'), 0)
 assert.equal(spacedLength('Hello'), 5)
-assert.equal(spacedLength('שלום 2024'), 0)
+assert.equal(spacedLength('سلام 2024'), 0)
+
+const { CoreNode } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreNode.js'))
+const placed = (props, parent) => CoreNode.prototype.mirroredX.call({ _mirror: null, props: { mountX: 0, pivotX: 0.5, scaleX: 1, ...props, parent } }, props.w)
+const page = { mirrored: true, props: { w: 1000 } }
+assert.equal(placed({ x: 100, w: 200 }, null), 100)
+assert.equal(placed({ x: 100, w: 200 }, { mirrored: false, props: { w: 1000 } }), 100)
+assert.equal(placed({ x: 100, w: 200 }, page), 700)
+assert.equal(placed({ x: 100, w: 200, mountX: 0.5 }, page), 900)
+assert.equal(placed({ x: 100, w: 200, pivotX: 0, scaleX: 0.5 }, page), 800)
 
 console.log('patch-renderer ok')

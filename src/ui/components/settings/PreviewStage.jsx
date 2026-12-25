@@ -6,6 +6,7 @@ import { DESIGN_W } from '../previews/kit.js'
 import HomePreview from '../previews/HomePreview.jsx'
 import HorizonPreview from '../previews/HorizonPreview.jsx'
 import { theme } from '../../theme.js'
+import { neverTurned } from '../../horizon/mirror.js'
 import MediaBarPreview from '../previews/MediaBarPreview.jsx'
 import DetailPreview from '../previews/DetailPreview.jsx'
 import PlayerPreview from '../previews/PlayerPreview.jsx'
@@ -44,7 +45,7 @@ export default function PreviewStage(props) {
   })
   return (
     <view x={props.x || 0} y={props.y || 0} width={props.w} height={props.h} clipping>
-      <view scale={scale()} pivot={0} width={960} height={540}>
+      <view scale={scale()} pivot={0} width={960} height={540} onCreate={neverTurned}>
         <view>
           <Switch>
             <Match when={theme().ground && HORIZON_KINDS.indexOf(kind()) >= 0}>

@@ -1860,4 +1860,125 @@ patch(
             ctx.fillStyle = '#000';`
 )
 
+const node = core + 'CoreNode.js'
+patch(
+  node,
+  '/* moonfin: mirrored pages */',
+  `    /* moonfin: held texture field */ attachedTexture = null;`,
+  `    /* moonfin: held texture field */ attachedTexture = null;
+    /* moonfin: mirrored pages */
+    _mirror = null;
+    mirrored = false;
+    get mirror() {
+        return this._mirror;
+    }
+    set mirror(value) {
+        this._mirror = value;
+        this.placeAgain();
+    }
+    placeAgain() {
+        this.setUpdateType(UpdateType.Local | UpdateType.PremultipliedColors);
+        for (let i = 0; i < this.children.length; i++)
+            this.children[i].placeAgain();
+    }
+    mirroredX(w) {
+        const p = this.props;
+        const parent = p.parent;
+        this.mirrored = this._mirror !== null ? this._mirror : parent !== null && parent.mirrored;
+        if (parent === null || parent.mirrored === false)
+            return p.x;
+        return parent.props.w - p.x - w + 2 * p.mountX * w + (1 - 2 * p.pivotX) * (1 - p.scaleX) * w;
+    }`
+)
+patch(
+  node,
+  '/* moonfin: mirrored place */',
+  `        const p = this.props;
+        const { x, y } = p;
+        if (this.isSimple) {`,
+  `        const p = this.props;
+        /* moonfin: mirrored place */
+        const x = this.mirroredX(p.w);
+        const y = p.y;
+        if (this.isSimple) {`
+)
+patch(
+  node,
+  '/* moonfin: a mirrored parent resized */',
+  `        const props = this.props;
+        props.w = w;
+        props.h = h;`,
+  `        const props = this.props;
+        /* moonfin: a mirrored parent resized */
+        if (this.mirrored === true && props.w !== w) {
+            for (let i = 0; i < this.children.length; i++)
+                this.children[i].setUpdateType(UpdateType.Local);
+        }
+        props.w = w;
+        props.h = h;`
+)
+patch(
+  node,
+  '/* moonfin: mirrored gradient */',
+  `                const tl = props.colorTl;
+                const tr = props.colorTr;
+                const bl = props.colorBl;
+                const br = props.colorBr;`,
+  `                /* moonfin: mirrored gradient */
+                const turned = parent.mirrored;
+                const tl = turned ? props.colorTr : props.colorTl;
+                const tr = turned ? props.colorTl : props.colorTr;
+                const bl = turned ? props.colorBr : props.colorBl;
+                const br = turned ? props.colorBl : props.colorBr;`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text place */',
+  `        const { textAlign, verticalAlign, maxWidth, maxHeight } = tProps;
+        const contain = this._containType;
+        const hasMaxWidth = maxWidth > 0;`,
+  `        const { verticalAlign, maxWidth, maxHeight } = tProps;
+        const contain = this._containType;
+        const hasMaxWidth = maxWidth > 0;
+        /* moonfin: mirrored text place */
+        const textAlign = this.sideAlign();
+        x = this.mirroredX(contain & TextConstraint.width && hasMaxWidth ? maxWidth : w);`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text lines */',
+  `                const resp = this.textRenderer.renderText(this.textProps);`,
+  `                /* moonfin: mirrored text lines */
+                const align = this.sideAlign();
+                const resp = this.textRenderer.renderText(align === this.textProps.textAlign ? this.textProps : { ...this.textProps, textAlign: align });`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text side */',
+  `    /* moonfin: text shadow methods */`,
+  `    /* moonfin: mirrored text side */
+    sideAlign() {
+        const align = this.textProps.textAlign;
+        if (align === 'center' || this.props.parent.mirrored === false)
+            return align;
+        return align === 'left' ? 'right' : 'left';
+    }
+    /* moonfin: text shadow methods */`
+)
+patch(
+  'node_modules/@solidtv/solid/dist/src/core/focusManager.js',
+  '/* moonfin: mirrored arrows */',
+  `    const fp = focusPath();
+    if (fp.length === 0)
+        return false;
+    if (runCapturePhase`,
+  `    const fp = focusPath();
+    if (fp.length === 0)
+        return false;
+    /* moonfin: mirrored arrows */
+    if (fp[0].lng.mirrored === true)
+        mappedEvent = mappedEvent === 'Left' ? 'Right' : mappedEvent === 'Right' ? 'Left' : mappedEvent;
+    if (runCapturePhase`
+)
+
 if (failed) process.exit(1)
