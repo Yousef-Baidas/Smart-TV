@@ -47,7 +47,7 @@ export const barEnabled = () => !isHorizon() && settings.get('featuredBarStyle')
 export const featuredKey = () => {
   const s = settings.all()
   return JSON.stringify([
-    s.featuredBarStyle, s.useMoonfinPlugin === true, s.mediaBarSourceType || 'random', s.mediaBarSortOrder || 'default',
+    isHorizon(s), s.featuredBarStyle, s.useMoonfinPlugin === true, s.mediaBarSourceType || 'random', s.mediaBarSortOrder || 'default',
     s.featuredContentType, s.featuredItemCount,
     s.mediaBarNewReleaseDays, s.mediaBarNewMovieDays, s.recentlyReleasedSeriesType, s.hideWatchedInRecentRows === true,
     s.mediaBarLibraryIds || [], s.mediaBarCollectionIds || [], s.excludedGenres || [], s.mediaBarExternalLists || [],

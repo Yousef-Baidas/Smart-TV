@@ -935,7 +935,7 @@ function FullHome(props) {
     >
       <Show
         when={!horizon()}
-        fallback={<HorizonHome ref={(n) => (list = n)} rows={rows()} active={active()} onRowFocus={onRowFocus} onRowSelect={onRowSelect} onRowLoadMore={onRowLoadMore} onRowsNear={onRowsNear} />}
+        fallback={<HorizonHome ref={(n) => (list = n)} rows={rows()} empty={empty()} active={active()} onRowFocus={onRowFocus} onRowSelect={onRowSelect} onRowLoadMore={onRowLoadMore} onRowsNear={onRowsNear} />}
       >
         <StackBackdrop
           url={backdrop()}

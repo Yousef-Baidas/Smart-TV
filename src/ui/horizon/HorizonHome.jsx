@@ -1,17 +1,18 @@
-import { batch, createEffect, createMemo, createSignal, on, onCleanup, untrack } from 'solid-js'
+import { Show, batch, createEffect, createMemo, createSignal, on, onCleanup, untrack } from 'solid-js'
 import { menuHold } from '../components/modals/menuHold.js'
 import { focusNav } from '../../app/focus.js'
 import { whenHomeShown } from '../../utils/homeReady.js'
 import FilmSky from './FilmSky.jsx'
 import Ground from './Ground.jsx'
+import HzText from './HzText.jsx'
 import Shelf from './Shelf.jsx'
 import Strip from './Strip.jsx'
 import WorldSky from './WorldSky.jsx'
 import { dockFocus, keepDockAtFoot } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
-import { rowName } from './words.js'
-import { SETTLE_MS } from './look.js'
+import { rowName, word } from './words.js'
+import { SETTLE_MS, hz } from './look.js'
 
 const NEAR_END = 6
 const WARM_AFTER_MS = 2500
@@ -37,7 +38,8 @@ export default function HorizonHome(props) {
   const row = () => rows()[at()]
   const items = createMemo(() => {
     const r = row()
-    return !r || r.isPlaceholder ? null : r.items || []
+    if (!r) return props.empty ? [] : null
+    return r.isPlaceholder ? null : r.items || []
   })
   const cur = createMemo(() => {
     const r = row()
@@ -153,6 +155,9 @@ export default function HorizonHome(props) {
       <WorldSky visible={world()} warm={warm()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
       <Strip y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
+      <Show when={props.empty}>
+        <HzText x={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={hz().ink2} />
+      </Show>
       <Shelf y={664} items={items()} cur={cur()} focused={focused() && zone() === 'cards'} />
     </view>
   )

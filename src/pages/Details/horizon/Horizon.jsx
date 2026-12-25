@@ -92,7 +92,7 @@ export default function Horizon(props) {
     if (!items() || to < 0 || to >= items().length) return
     opened = true
     setPlaces({ ...places(), [section().id]: to })
-    if (section().id === 'similar' && to > items().length - 5) page.loadMoreTitles()
+    if (section().id === 'titles' && to > items().length - 8) page.loadMoreTitles()
   }
   const vertical = (d) => {
     const zones = ['actions'].concat(sections().length > 1 ? ['sections'] : [], sections().length ? ['cards'] : [])
