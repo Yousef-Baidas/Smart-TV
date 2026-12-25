@@ -23,7 +23,6 @@ const MIN = 60000
 const DARK = 31 * MIN
 const HIGH = 50 * MIN
 
-// When dawn, day, dusk and night begin.
 export const turnsOf = ({ rise, set }) => [rise - DARK, rise + HIGH, set - HIGH, set + DARK]
 
 const phaseOf = (now, sun) => {

@@ -41,8 +41,6 @@ export const startLaunchStill = () => {
     .then(takeDown)
 }
 
-// Copies the canvas as Home rests on its first title. `of` names what Home shows, so the same picture is
-// taken once. The time and the weather would be old by the next launch, so their corner stays empty.
 export const keepStill = (of) => {
   if (of === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))

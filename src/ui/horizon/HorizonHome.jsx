@@ -84,7 +84,6 @@ export default function HorizonHome(props) {
     clearTimeout(warmTimer)
   })
 
-  // Home as the next launch opens it, with its first title in focus.
   const opening = createMemo(() =>
     props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
   )
