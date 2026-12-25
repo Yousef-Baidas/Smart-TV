@@ -13,11 +13,14 @@ import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
 import { SETTLE_MS, hz } from './look.js'
+import { ground } from './ground.js'
+import { keepStill } from './launchStill.js'
 
 const NEAR_END = 6
 const WARM_AFTER_MS = 2500
 const WARM_FOR_MS = 1500
 const WEATHER_MS = 30 * 60000
+const STILL_AFTER_MS = 5000
 // The dock opens the libraries, and these rows draw something other than titles.
 const shows = (r) => !(r.isTileRow || r.isGameRow || r.isWatchingNowRow)
 
@@ -79,6 +82,17 @@ export default function HorizonHome(props) {
     root = null
     clearTimeout(timer)
     clearTimeout(warmTimer)
+  })
+
+  // Home as the next launch opens it, with its first title in focus.
+  const opening = createMemo(() =>
+    props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
+  )
+  createEffect(() => {
+    const of = opening()
+    if (!of) return
+    const rest = setTimeout(() => keepStill(of), STILL_AFTER_MS)
+    onCleanup(() => clearTimeout(rest))
   })
 
   const tell = () => {
