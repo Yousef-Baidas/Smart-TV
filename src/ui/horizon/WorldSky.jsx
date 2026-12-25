@@ -27,7 +27,7 @@ export default function WorldSky(props) {
   return (
     <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : props.warm ? 0.001 : 0} transition={FADE}>
       <ValleySky width={1920} height={LINE_Y} active={props.visible || props.warm} />
-      <HzText x={clockX()} y={281} size={208} lh={208} font="jost-light-web" text={time().time} color={ink()} />
+      <HzText x={clockX()} y={261} size={208} lh={248} font="jost-light-web" text={time().time} color={ink()} />
       <HzText x={clockX() + clockW() + 24} y={383} size={56} lh={56} weight="regular" text={time().half} color={ink()} />
       <HzText x={60} y={FOOT - 40} size={36} lh={44} text={dayText(wallTime())} color={ink()} />
       <Show when={weather()} keyed>
