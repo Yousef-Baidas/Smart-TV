@@ -95,6 +95,8 @@ const enforceTizenViewport = () => {
   meta.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover')
 }
 
+const beforeTizen7 = () => isTizen() && !(parseFloat((/Tizen (\d+(\.\d+)?)/i.exec(navigator.userAgent) || [])[1]) >= 7)
+
 const boot = async () => {
   if (isTizen()) enforceTizenViewport()
   // A held arrow's repeats wait for the last move to draw, so focus stops when the key is let go.
@@ -152,8 +154,9 @@ const boot = async () => {
     textBaselineMode: 'linebox',
     boundsMargin: 300,
     // Chrome 38 has no createImageBitmap, so images decode on the main thread there. Tizen 4 to 6.5
-    // run the ES5 bundle too, and their image worker can't read the app's own files.
-    numImageWorkers: legacy || window.__moonfinBundle === 'legacy' ? 0 : 1,
+    // run the ES5 bundle too, and their image worker can't read the app's own files. Tizen 6.5 can run
+    // the modern bundle, with the same worker.
+    numImageWorkers: legacy || window.__moonfinBundle === 'legacy' || beforeTizen7() ? 0 : 1,
     createImageBitmapSupport: knownBitmapSupport(),
     // On webOS 3, textures piling up to 120 MB had webOS reload the app. Past 59 MiB the textures no
     // node holds go when the app idles, and past 90 MiB anything off screen goes at once

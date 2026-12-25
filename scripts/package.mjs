@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { join, resolve, sep } from 'node:path'
 import { zipSync } from 'fflate'
-import { bootTags, combine } from './bootPage.mjs'
+import { MODERN_PROBE, TIZEN_PROBE, bootTags, combine } from './bootPage.mjs'
 import { OTA_BOOT, applyOta, otaKey } from './ota/index.mjs'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -62,7 +62,7 @@ const stage = (headFirst) => {
   for (const name of readdirSync(join(modern, 'assets'))) {
     if (!existsSync(join(dir, 'assets', name))) cpSync(join(modern, 'assets', name), join(dir, 'assets', name))
   }
-  const html = combine(pages[0], pages[1], { headFirst, boot: ota ? OTA_BOOT : '' })
+  const html = combine(pages[0], pages[1], { headFirst, boot: ota ? OTA_BOOT : '', probe: target === 'tizen' ? TIZEN_PROBE : MODERN_PROBE })
   writeFileSync(join(dir, 'index.html'), html)
   return dir
 }

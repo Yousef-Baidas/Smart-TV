@@ -9,9 +9,10 @@ import { join, resolve } from 'node:path'
 import { eagerParens } from './scripts/eagerParens.mjs'
 
 // PLATFORM picks the platform module set (webos, tizen, vega, xbox). TARGET picks the bundle:
-// - legacy: SystemJS ES5 bundle for Chrome 38 and up (webOS 3 to 22, Tizen 3 to 6.5).
-// - modern: for Chrome 94 and up (Tizen 7+). TV apps load from file://, where Chrome refuses module
-//   scripts, so webOS and Tizen get SystemJS chunks here too, and Vega and Xbox one classic script.
+// - legacy: SystemJS ES5 bundle for Chrome 38 and up (webOS 3 to 22, Tizen 3 to 6).
+// - modern: for Chrome 94 and up, and on Tizen for Chrome 85 and up (Tizen 6.5+). TV apps load from
+//   file://, where Chrome refuses module scripts, so webOS and Tizen get SystemJS chunks here too, and
+//   Vega and Xbox one classic script.
 const platform = process.env.PLATFORM || 'webos'
 const modern = process.env.TARGET === 'modern'
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
@@ -175,6 +176,9 @@ const modernBuild = {
   chunkSizeWarningLimit: 4000,
 }
 
+const tizen = platform === 'tizen'
+const tvEngines = [tizen ? 'chrome >= 85' : 'chrome >= 98']
+
 // Samsung TVs keep no compiled code between launches, so a single script would be compiled whole
 // every time.
 const modernTvConfig = {
@@ -182,10 +186,14 @@ const modernTvConfig = {
   plugins: [
     solidPlugin,
     // The plugin's own modernTargets would bring back the class field helpers.
-    legacy({ targets: ['chrome >= 98'], modernTargets: ['chrome >= 98'], renderModernChunks: false, polyfills: false }),
+    legacy({ targets: tvEngines, modernTargets: tvEngines, renderModernChunks: false, polyfills: false, ...(tizen && { assumptions: BABEL_ASSUMPTIONS }) }),
     eagerOutput,
   ],
-  build: { ...modernBuild, rolldownOptions: { output: bootChunk } },
+  // With setPublicClassFields a field is a plain store, not the defineProperty helper call that
+  // keeps the other platforms at chrome98.
+  build: tizen
+    ? { ...modernBuild, target: 'chrome85', rolldownOptions: { output: bootChunk, transform: { assumptions: { setPublicClassFields: true } } } }
+    : { ...modernBuild, rolldownOptions: { output: bootChunk } },
 }
 
 const modernScriptConfig = {

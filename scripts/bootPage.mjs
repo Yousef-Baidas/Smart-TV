@@ -8,6 +8,9 @@
 // of the error log below, so the flag stays unset.
 export const MODERN_PROBE = '<script>(class{static{window.__moonfinModern=1}})</script>'
 
+// Tizen's modern bundle targets chrome85 (Tizen 6.5), the first engine to parse logical assignment.
+export const TIZEN_PROBE = '<script>(function(a){a??=1;window.__moonfinModern=a})()</script>'
+
 // The earlier Moonfin TV app's in-app updates kept a downloaded release in IndexedDB, up to 16.5 MB
 // of webOS's 21 MB. This package never boots it, so the stored copy and its keys go. The update
 // loader in scripts/ota keeps its releases under other names.
@@ -32,11 +35,11 @@ const bootScript = (modern, legacy) => {
 export const bootTags = (legacyHtml, modernHtml) => ({ legacy: scriptTags(legacyHtml, 'legacy'), modern: scriptTags(modernHtml, 'modern') })
 
 // boot stands in for the boot script, in a package whose update loader picks the bundle instead.
-export const combine = (legacyHtml, modernHtml, { headFirst = '', boot = '' } = {}) => {
+export const combine = (legacyHtml, modernHtml, { headFirst = '', boot = '', probe = MODERN_PROBE } = {}) => {
   const { legacy, modern } = bootTags(legacyHtml, modernHtml)
   const start = legacyHtml.indexOf('<div id="app"></div>')
   const end = legacyHtml.lastIndexOf('</body>')
   if (start < 0 || end < 0 || legacyHtml.indexOf('<head>') < 0) throw new Error('legacy index.html is missing its head, app div or body end')
-  const head = legacyHtml.slice(0, start).replace('<head>', `<head>\n    ${headFirst}${MODERN_PROBE}\n    ${DROP_OTA}`)
+  const head = legacyHtml.slice(0, start).replace('<head>', `<head>\n    ${headFirst}${probe}\n    ${DROP_OTA}`)
   return `${head}<div id="app"></div>\n    ${boot || bootScript(modern, legacy)}\n  ${legacyHtml.slice(end)}`.replace(/\n(\s*\n)+/g, '\n')
 }
