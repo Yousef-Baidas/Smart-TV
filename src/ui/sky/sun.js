@@ -51,7 +51,7 @@ export const moonAt = (ms) => {
   return { alt: p.alt, ha: p.ha, lit: (1 - Math.cos(past * DEG)) / 2, waxing: past < 180 }
 }
 
-// Sunrise and sunset of the Amman day `ms` falls in, as times in ms.
+// Sunrise and sunset of the Amman day `ms` falls in, as times in ms: the first minute each has happened by.
 export const dayTimes = (ms) => {
   const start = Math.floor((ms + ZONE) / DAY) * DAY - ZONE
   const cross = (from, to, rising) => {
@@ -60,7 +60,7 @@ export const dayTimes = (ms) => {
       if (sunAt(mid).alt >= HORIZON === rising) to = mid
       else from = mid
     }
-    return Math.round(to)
+    return Math.ceil(to / MIN) * MIN
   }
   const noon = start + 12 * 60 * MIN
   return { rise: cross(start, noon, true), set: cross(noon, start + DAY, false) }

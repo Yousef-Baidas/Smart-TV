@@ -21,7 +21,11 @@ near((summer.set - summer.rise) / MIN, 14 * 60 + 13, 4, 'the longest day')
 near((winter.set - winter.rise) / MIN, 10 * 60 + 4, 4, 'the shortest day')
 // Noon by the sun is 12:36 less the equation of time, on Jordan's clock.
 near((winter.rise + winter.set) / 2, utc('2026-12-21T09:34Z'), 3 * MIN, 'December noon, on the clock')
-near(sunAt(summer.rise).alt, -0.833, 0.01, 'the sun rises at the horizon')
+for (const [t, up] of [[summer.rise, 1], [winter.set, -1]]) {
+  assert.equal(t % MIN, 0, 'the sun is up or down by a whole minute')
+  assert.ok((sunAt(t).alt + 0.833) * up >= 0 && (sunAt(t - MIN).alt + 0.833) * up < 0, 'and by no earlier one')
+}
+assert.equal(dayTimes(utc('2026-12-25T09:00Z')).set, utc('2026-12-25T14:39Z'), 'sunset on the picked page')
 assert.ok(sunAt(summer.rise).ha < 0 && sunAt(summer.set).ha > 0)
 // Midnight in Amman is 21:00 UTC, where the day turns.
 assert.equal(dayTimes(utc('2026-12-21T20:59Z')).rise, winter.rise)
