@@ -7,10 +7,10 @@ import { minute, wallTime } from './clock.js'
 import { clockText } from './words.js'
 import { hz } from './look.js'
 
-export const weatherIcon = (kind) => {
-  if (kind !== 'clear') return `icons/hz_${kind === 'overcast' ? 'cloud' : kind}.webp`
+export const weatherIcon = (kind, cut = 'hz') => {
   const { rise, set } = sunTimes()
-  return minute() >= rise && minute() < set ? 'icons/hz_sun.webp' : 'icons/hz_moon.webp'
+  const clear = minute() >= rise && minute() < set ? 'sun' : 'moon'
+  return `icons/${cut}_${{ clear, overcast: 'cloud' }[kind] || kind}.webp`
 }
 export const degrees = (w) => `${Math.round(w.tempC)}°`
 

@@ -39,7 +39,7 @@ const families = {
 // glyphs or the Latin ones its TTF lacks (Rajdhani has no "Ž"), draws with the face's canvas twin,
 // which takes each missing glyph from sans-serif.
 const FONT_FACES = {
-  Jost: { regular: 'jost', medium: 'jost-medium', bold: 'jost-bold' },
+  Jost: { light: 'jost-light', regular: 'jost', medium: 'jost-medium', bold: 'jost-bold' },
   ArchivoNarrow: { regular: 'archivo-narrow', medium: 'archivo-narrow-medium', bold: 'archivo-narrow-bold' },
   NeonPulseBody: { regular: 'neon-body', medium: 'neon-body', bold: 'neon-body-bold' },
   NeonPulseDisplay: { regular: 'neon-display', medium: 'neon-display', bold: 'neon-display-bold' },
@@ -156,6 +156,7 @@ export const textReady = () => {
 // A theme face is measured from its own TTF, loaded the first time the theme needs it. Neon Pulse
 // spaces its body text 0.6px, added after each character.
 const THEME_TTF = {
+  'jost-light': 'Jost-Light',
   jost: 'Jost-Regular',
   'jost-medium': 'Jost-Medium',
   'jost-bold': 'Jost-SemiBold',

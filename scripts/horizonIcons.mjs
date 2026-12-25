@@ -1,4 +1,5 @@
-// Renders Horizon's line icons to 68px white WebP in public/icons, for the renderer to tint. Needs
+// Renders Horizon's line icons to 68px white WebP in public/icons, for the renderer to tint, and the
+// weather's again in the 64px thinner cut that stands by the big temperature. Needs
 // rsvg-convert and ImageMagick. The icons are checked in, so a build doesn't need it.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -32,11 +33,13 @@ const ICONS = {
 
 const out = fileURLToPath(new URL('../public/icons/', import.meta.url))
 const tmp = mkdtempSync(join(tmpdir(), 'hz-icons-'))
-for (const [name, body] of Object.entries(ICONS)) {
-  const svg = join(tmp, name + '.svg')
-  const png = join(tmp, name + '.png')
-  writeFileSync(svg, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`)
-  execFileSync('rsvg-convert', ['-w', '68', '-h', '68', svg, '-o', png])
-  execFileSync('magick', [png, '-define', 'webp:lossless=true', '-define', 'webp:exact=true', join(out, `hz_${name}.webp`)])
+const render = (name, file, size, stroke) => {
+  const svg = join(tmp, file + '.svg')
+  const png = join(tmp, file + '.png')
+  writeFileSync(svg, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`)
+  execFileSync('rsvg-convert', ['-w', size, '-h', size, svg, '-o', png])
+  execFileSync('magick', [png, '-define', 'webp:lossless=true', '-define', 'webp:exact=true', join(out, `${file}.webp`)])
 }
+for (const name of Object.keys(ICONS)) render(name, `hz_${name}`, 68, 2)
+for (const name of ['sun', 'moon', 'cloud', 'rain', 'storm', 'snow', 'fog', 'dust']) render(name, `hzsky_${name}`, 64, 1.5)
 rmSync(tmp, { recursive: true, force: true })
