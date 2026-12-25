@@ -42,12 +42,12 @@ export default function SettingsRow(props) {
     return c.glyph
   }
   const titleColor = () => {
-    if (plain()) return '#e6e0e9ff'
+    if (plain()) return p().dialogInk
     if (m().dim) return on() ? p().soft : p().faint
     return on() ? p().strong : m().titleColor || p().onSurface
   }
   const subColor = () => {
-    if (plain()) return '#cac4d0ff'
+    if (plain()) return p().t.ground ? p().caption : '#cac4d0ff'
     if (m().subTone === 'desc') return on() ? p().strong : p().onSurface
     return on() ? p().soft : m().subColor || p().caption
   }

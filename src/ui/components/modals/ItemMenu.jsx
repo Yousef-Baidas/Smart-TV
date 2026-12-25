@@ -82,9 +82,9 @@ export default function ItemMenu(props) {
   const labels = createMemo(() =>
     laid().rows.map((r) => ({ k: r.k, x: 86, y: r.labelY, t: r.label, font: r.font, size: 23, lh: 33, color: inkOf(r.k) })),
   )
-  const lines = createMemo(() => laid().lines.map((ln) => ({ k: ln.k, x: 30, y: ln.y, t: ln.text, font: ln.font, size: 20, lh: 28, color: '#ffffffb3' })))
+  const lines = createMemo(() => laid().lines.map((ln) => ({ k: ln.k, x: 30, y: ln.y, t: ln.text, font: ln.font, size: 20, lh: 28, color: horizon() ? t().os(0.7) : '#ffffffb3' })))
   const buttonTexts = createMemo(() =>
-    laid().buttons.map((b) => ({ k: b.k, x: b.x + 28, y: b.labelY, t: b.label, font: b.font, size: 20, lh: 33, color: '#ffffffff' })),
+    laid().buttons.map((b) => ({ k: b.k, x: b.x + 28, y: b.labelY, t: b.label, font: b.font, size: 20, lh: 33, color: horizon() ? t().onBackground : '#ffffffff' })),
   )
 
   return (
@@ -163,7 +163,7 @@ export default function ItemMenu(props) {
           width={focusButton() ? focusButton().w : 0}
           height={61}
           borderRadius={9}
-          color="#ffffff1a"
+          color={horizon() ? t().os(0.1) : '#ffffff1a'}
           border={{ width: 2, color: hex(horizon() ? theme().focus : '#ffffffff') }}
         />
         <Texts list={buttonTexts()} />

@@ -41,7 +41,7 @@ export default function OverflowMenu(props) {
       return { k: `r-${b.id}`, x: ROW.x, y: rowY(i), w: ROW.w, h: ROW.h, r: 12, color: on ? '#ffffff1a' : '#ffffff0f', bw: 1, bc: on ? t().focus : '#ffffff59' }
     }),
   )
-  const inkOf = (i) => (theme().ground && i === cur() ? theme().onButtonFocused : '#ffffffff')
+  const inkOf = (i) => (!theme().ground ? '#ffffffff' : i === cur() ? theme().onButtonFocused : theme().onSurface)
   const icons = createMemo(() =>
     buttons().map((b, i) => ({ k: `i-${b.id}`, x: ROW.x + 11.5, y: rowY(i) + 16.5, w: 35, h: 35, src: `icons/d/${b.icon}.webp`, color: b.active ? '#ff4757ff' : inkOf(i) })),
   )
@@ -94,7 +94,7 @@ export default function OverflowMenu(props) {
               x={33}
               y={29 + cssShift(28)}
               lineHeight={33}
-              color="#ffffffff"
+              color={theme().ground ? theme().onSurface : '#ffffffff'}
               contain="width"
               maxWidth={W - 66}
               textAlign={f().center ? 'center' : 'left'}

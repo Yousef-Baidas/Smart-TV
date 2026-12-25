@@ -135,7 +135,7 @@ export default function OptionsDialog(props) {
           maxLines={1}
           letterSpacing={look().spacing}
           textShadow={look().shadow}
-          color={look().color || '#e6e0e9'}
+          color={look().color || p().dialogInk}
         >
           {props.title || ' '}
         </text>
