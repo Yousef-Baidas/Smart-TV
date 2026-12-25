@@ -19,6 +19,7 @@ import {corsFreeFetch} from './secureFetch';
 import {isTizen} from '../platform';
 import {siloEndedOnServer} from './siloPlayback';
 import {growingEmbyRecordingHls} from '../utils/growingRecording';
+import {playbackStarted} from '../utils/playbackStarts';
 
 export const PlayMethod = {
 	DirectPlay: 'DirectPlay',
@@ -1489,6 +1490,7 @@ export const reportStart = async (positionTicks = 0) => {
 	} catch (e) {
 		console.warn('[playback] Failed to report start:', e.message);
 	}
+	playbackStarted(getCurrentSession); // eslint-disable-line no-use-before-define
 };
 
 export const reportProgress = async (positionTicks, options = {}) => {
@@ -1609,6 +1611,7 @@ let backgroundStopFired = false;
 
 export const reportBackgroundStop = (positionTicks) => {
 	if (!currentSession) return;
+	currentSession.positionTicks = positionTicks;
 	shareStopWithShell(positionTicks);
 	reportStopBeacon(positionTicks);
 	// The reporting loop stops, so it can't revive the session the server was just told to end.
@@ -1640,6 +1643,7 @@ export const reportStop = async (positionTicks) => {
 	// this stop is in flight keeps it, and nothing reports on this one in the meantime.
 	const session = currentSession;
 	if (!session) return;
+	session.positionTicks = positionTicks;
 	discardCurrentSession();
 
 	// A beacon already sent this exact stop.
