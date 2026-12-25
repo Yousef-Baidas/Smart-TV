@@ -2,7 +2,7 @@
 // TV's (tv-home/web/valley.js). An uploaded canvas is emptied, so each call makes a new one.
 import { assetUrl } from '../../utils/assetUrl.js'
 import { STRIP_H, W } from './motion.js'
-import { SHADE, clearAir, css, mix, moonSpot, ramp, sunSpot } from './light.js'
+import { clearAir, css, mix, moonSpot, ramp, sunSpot } from './light.js'
 
 export const LAND_Y = 226
 const LAND_H = 334
@@ -193,10 +193,6 @@ export const paintLand = (a, b, o) => {
     q.addColorStop(0.3, css(o.low, 0.24 * o.dusk))
     q.addColorStop(1, css(o.low, 0.04 * o.dusk))
     g.fillStyle = q
-    g.fillRect(0, 0, W, LAND_H)
-  }
-  if (o.shade) {
-    g.fillStyle = css(SHADE, o.shade)
     g.fillRect(0, 0, W, LAND_H)
   }
   if (o.spill > 0.01) oval(g, o.x, Math.min(o.y, 290) - LAND_Y, 330, 120, faded(o.glow, o.spill, [[0, 1], [0.3, 0.45], [0.65, 0.12], [1, 0]]))

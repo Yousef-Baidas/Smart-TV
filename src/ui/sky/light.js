@@ -102,8 +102,6 @@ export const toneOf = (kind, alt) => (PALE[kind] && alt >= TURN ? 'dark' : 'ligh
 export const clearAir = (kind) => kind === 'clear' || kind === 'cloud'
 export const starry = (kind, alt) => clearAir(kind) && alt < -8
 
-export const SHADE = [24, 30, 38]
-
 export const colorsOf = ({ kind, alt, ha }) => between(clearAir(kind) ? (ha < 0 ? AM : PM) : AIR[kind], alt)
 
 // Where they stand on the 1920 x 560 picture. The sun keeps to the open middle: left in the morning,
@@ -149,7 +147,7 @@ export const landLook = (s, c) => {
   const dusk = LAND[kind] && !PALE[kind] ? ramp(-9, -1, alt) * ramp(9, 1, alt) : 0
   // The sun's light spills over the ridge it stands on.
   const spill = clearAir(kind) ? 0.5 * c[4] * ramp(20, 0, alt) * ramp(-9, -1, alt) : 0
-  return { a, b, f: a === b ? 0 : f, dusk, spill, low: dusk > 0.01 ? c[2] : 0, glow: dusk > 0.01 || spill > 0.01 ? c[3] : 0, x: spill > 0.01 ? p.x : 0, y: spill > 0.01 ? p.y : 0, shade: kind === 'overcast' ? 0.45 * ramp(-4, 8, alt) : 0 }
+  return { a, b, f: a === b ? 0 : f, dusk, spill, low: dusk > 0.01 ? c[2] : 0, glow: dusk > 0.01 || spill > 0.01 ? c[3] : 0, x: spill > 0.01 ? p.x : 0, y: spill > 0.01 ? p.y : 0 }
 }
 
 // The colors and strengths of the two banks of mist, back one first.

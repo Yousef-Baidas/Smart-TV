@@ -97,11 +97,6 @@ KINDS.forEach((kind) => {
   assert.equal(toneOf(kind, 30), kind === 'fog' || kind === 'snow' ? 'dark' : 'light')
   assert.equal(toneOf(kind, -20), 'light')
 })
-// An overcast noon is darkened, and its night isn't.
-const noon = { kind: 'overcast', ...standing(winter.rise + (winter.set - winter.rise) / 2) }
-const night = { kind: 'overcast', ...standing(utc('2026-12-21T21:00Z')) }
-near(landLook(noon, colorsOf(noon)).shade, 0.45, 0.001, 'overcast noon')
-assert.equal(landLook(night, colorsOf(night)).shade, 0)
 
 // A lap ends on the picture it began with, and few things move.
 KINDS.forEach((kind) => {
