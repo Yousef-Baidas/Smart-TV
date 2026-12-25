@@ -10,7 +10,7 @@ import { focusMs, slideMs } from '../../ui/components/library/motion.js'
 import { fitText, fontsReady, textWidth } from '../../ui/components/library/measure.js'
 import { colorNum } from '../../ui/components/library/libraryChrome.js'
 import { fontFor, uiFont } from '../../ui/text.js'
-import { theme, themeColorKey } from '../../ui/theme.js'
+import { dockRoom, theme, themeColorKey } from '../../ui/theme.js'
 import { reactive } from '../../state/reactive.js'
 import { router } from '../../app/router.js'
 import { focusNav } from '../../app/focus.js'
@@ -41,7 +41,7 @@ const FILTER_OPTIONS = [
   { key: 'Movie', label: 'Movies' },
   { key: 'Series', label: 'TV Shows' },
 ]
-const VIEW_H = 787
+const viewH = () => 787 - dockRoom()
 const COLS = 9
 const TILE_H = 380
 const UNLOAD_EVERY = 500
@@ -171,7 +171,7 @@ export default function GenreBrowse(props) {
     if (!grid || st.loading) return
     const first = grid.first()
     const from = Math.max(0, first - 1) * COLS
-    const to = (first + Math.ceil(VIEW_H / TILE_H) + 1) * COLS
+    const to = (first + Math.ceil(viewH() / TILE_H) + 1) * COLS
     if (my.compact) {
       if (my.rawFetched < my.total && my.items.length < to) loadItems(my.rawFetched, false)
       return
@@ -377,14 +377,14 @@ export default function GenreBrowse(props) {
           {(k) => {
             const t = texts.item(k)
             return (
-              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y} lineHeight={33} color={t().color}>
+              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y - 12} lineHeight={57} color={t().color}>
                 {t().text}
               </text>
             )
           }}
         </For>
       </view>
-      <view x={20} y={283} width={1880} height={VIEW_H} clipping onCaptureEnter={hold.down} onCaptureEnterRelease={hold.up} onMenu={hold.menu}>
+      <view x={20} y={283} width={1880} height={viewH()} clipping onCaptureEnter={hold.down} onCaptureEnterRelease={hold.up} onMenu={hold.menu}>
         <Show when={st.cards.length}>
           <Kept gone={() => (grid = null)}>
             <Grid
@@ -395,7 +395,7 @@ export default function GenreBrowse(props) {
               tileW={211}
               tileH={TILE_H}
               gap={20}
-              viewH={VIEW_H}
+              viewH={viewH()}
               opts={st.opts}
               slideMs={st.opts.slide}
               onGridFocus={onGridFocus}

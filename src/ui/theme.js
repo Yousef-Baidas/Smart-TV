@@ -342,6 +342,7 @@ export const SIDEBAR_OPEN_W = 280
 //   'control' for Reel and Mosaic (a small control at the top left until they open), null for a
 //   top bar. Each page picks its own padding for these.
 export const navOnLeft = (s = settings.all()) => !isHorizon(s) && s.navbarPosition === 'left'
+export const dockRoom = (s = settings.all()) => (isHorizon(s) ? 156 : 0)
 export const sideNavRoom = (s = settings.all()) => {
   if (!navOnLeft(s)) return null
   return s.sidebarStyle === 'reel' || s.sidebarStyle === 'mosaic' ? 'control' : 'rail'

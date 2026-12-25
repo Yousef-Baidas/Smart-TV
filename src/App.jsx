@@ -54,6 +54,7 @@ import { offerRemoteSearch } from './pages/Search/remoteSearch.js'
 import { startPointer } from './app/pointer.js'
 import PointerRing from './ui/components/PointerRing.jsx'
 import { detailSettingsStyle } from './state/themeTrees.js'
+import { standsOnDock } from './ui/horizon/state.js'
 
 // Home's first frame needs none of these, and they were a quarter of the code a TV compiled before it.
 // Each loads when it's first opened, or in the background once Home has shown (preloadNext).
@@ -114,7 +115,7 @@ const Shell = (props) => {
 
   // No nav over the sign-in gates, the player, the game screens or the pages that bring their own
   // header. A trailer only fades it, through store.navVisible.
-  const chrome = createMemo(() => store.authenticated && GATE_ROUTES.indexOf(routePath()) < 0 && !NO_NAV.test(routePath()))
+  const chrome = createMemo(() => store.authenticated && GATE_ROUTES.indexOf(routePath()) < 0 && (!NO_NAV.test(routePath()) || standsOnDock(routePath())))
   const pageBackground = createMemo(() => {
     const t = theme()
     const playing = routePath().indexOf('/player') === 0

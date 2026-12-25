@@ -16,7 +16,7 @@ import { fontsReady, textWidth } from '../../ui/components/library/measure.js'
 import { goHome } from '../../ui/components/library/goHome.js'
 import { unifiedMode } from '../../ui/components/library/multiServer.js'
 import { fontFor, uiFont } from '../../ui/text.js'
-import { rgba, theme, themeColorKey } from '../../ui/theme.js'
+import { dockRoom, rgba, theme, themeColorKey } from '../../ui/theme.js'
 import { legacy } from '../../ui/tier.js'
 import { reactive } from '../../state/reactive.js'
 import { getStore } from '../../state/store.js'
@@ -381,7 +381,7 @@ export default function Favorites(props) {
       // The grid's content starts under its own 10px padding: 404 in the Home view, and 157 in the
       // Library view, under the toolbar that ends at 147.
       st.gridTop = st.home ? 404 : 157
-      st.viewH = st.home ? 1080 - 404 - 10 : 1080 - 157 - 49 - 10
+      st.viewH = (st.home ? 1080 - 404 - 10 : 1080 - 157 - 49 - 10) - dockRoom()
       st.tileW = g.stepX
       const server = getServerUrl()
       const items = shownItems()
@@ -710,7 +710,7 @@ export default function Favorites(props) {
           {(k) => {
             const t = texts.item(k)
             return (
-              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y} lineHeight={33} color={t().color} letterSpacing={t().spacing || 0}>
+              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y - 12} lineHeight={57} color={t().color} letterSpacing={t().spacing || 0}>
                 {t().text}
               </text>
             )
