@@ -16,6 +16,7 @@ import { word } from '../../../ui/horizon/words.js'
 import { actionRow } from '../modern/actions.js'
 import { openingPlace, sectionsOf, stripActions } from './horizonRules.js'
 
+const FULL = { x: 0, y: 0, k: 1, w: 1920, h: 1080 }
 const asCard = (person) => ({ ...person, Type: 'Person', ImageTags: person.PrimaryImageTag ? { Primary: person.PrimaryImageTag } : {} })
 
 // A title's page in the Horizon look. The sky is the one Home was showing, so opening a title changes
@@ -104,7 +105,7 @@ export default function Horizon(props) {
     if (!a) return
     if (!a.behind) return page.runAction(a.key)
     if (a.behind.length === 1) return page.runAction(a.behind[0].id)
-    page.openMore(a.behind)
+    page.openMore(a.behind, FULL)
   }
   const open = () => {
     const it = card()
