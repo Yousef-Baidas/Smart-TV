@@ -18,6 +18,8 @@ import { shuffled as shuffle } from '../../../utils/shuffled.js'
 import { activeSyncProfile } from '../../../state/settingsSync.js'
 import * as settings from '../../../state/settings.js'
 import { resolveOverlayColor } from '../../../theme/overlayColors.js'
+import { defaultSettings } from '../../../context/defaultSettings.js'
+import { isHorizon, rgba, theme } from '../../theme.js'
 import { mediaBarTree } from '../../../state/themeTrees.js'
 
 const POOL_SIZE = 40
@@ -30,15 +32,16 @@ export const overlayOpacity = (saved) => {
   return (isFinite(opacity) ? opacity : 50) / 100
 }
 
-// The info box takes the overlay color at three quarters of its opacity.
+// The info box takes the overlay color at three quarters of its opacity, and the theme's surface until
+// a color is picked in Settings.
 export const panelColor = () => {
-  const hex = resolveOverlayColor(settings.get('mediaBarOverlayColor'))
-  const a = Math.round(overlayOpacity(settings.get('mediaBarOverlayOpacity')) * 0.75 * 255)
-  return hex + (a < 16 ? '0' : '') + a.toString(16)
+  const picked = settings.get('mediaBarOverlayColor')
+  const base = picked && picked !== defaultSettings.mediaBarOverlayColor ? resolveOverlayColor(picked) : theme().surface
+  return rgba(base, overlayOpacity(settings.get('mediaBarOverlayOpacity')) * 0.75)
 }
 
 // Kids Mode has no media bar, so Home leads with the My Shows, My Movies and My Games buttons.
-export const barEnabled = () => settings.get('featuredBarStyle') !== 'off' && !isKidsMode(settings.all())
+export const barEnabled = () => !isHorizon() && settings.get('featuredBarStyle') !== 'off' && !isKidsMode(settings.all())
 
 // The settings and blocked ratings that decide what the bar holds or how it draws. Home reloads the bar when one changes.
 export const featuredKey = () => {
