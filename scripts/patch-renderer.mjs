@@ -1809,4 +1809,31 @@ patch(
   `                /* moonfin: canvas shadow keeps effective letterSpacing */ runs.push([line[0], Math.ceil(line[3]), Math.ceil(line[4]), info.letterSpacing !== undefined ? info.letterSpacing : props.letterSpacing]);`
 )
 
+// A line whose first letter is right-to-left reads from the right, so its numbers, Latin names and full
+// stop land where a reader expects them. Canvas takes the page's direction otherwise, which is left to
+// right. The text is still placed by its left edge, so nothing moves.
+const RTL_FIRST = '/^[^A-Za-z\\u00c0-\\u024f\\u0370-\\u058f]*[\\u0590-\\u065f\\u066a-\\u06ef\\u06fa-\\u08ff\\u200f\\ufb1d-\\ufdff\\ufe70-\\ufefc]/'
+patch(
+  core + 'text-rendering/CanvasTextRenderer.js',
+  '/* moonfin: rtl text reads from the right */',
+  `    // Performance optimization for large fonts
+    if (fontSize >= 128) {`,
+  `    /* moonfin: rtl text reads from the right */
+    context.textAlign = 'left';
+    context.direction = ${RTL_FIRST}.test(text) ? 'rtl' : 'ltr';
+    // Performance optimization for large fonts
+    if (fontSize >= 128) {`
+)
+patch(
+  text,
+  '/* moonfin: rtl shadow reads from the right */',
+  `            ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#000';`,
+  `            ctx.textBaseline = 'alphabetic';
+            /* moonfin: rtl shadow reads from the right */
+            ctx.textAlign = 'left';
+            ctx.direction = ${RTL_FIRST}.test(this.textProps.text) ? 'rtl' : 'ltr';
+            ctx.fillStyle = '#000';`
+)
+
 if (failed) process.exit(1)
