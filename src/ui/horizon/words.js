@@ -14,7 +14,6 @@ const AR = {
   More: 'المزيد',
   'Switch profile': 'تبديل الحساب',
   'Surprise me': 'فاجئني',
-  'Watch Parties': 'المشاهدة معًا',
   Calendar: 'التقويم',
   'Now Playing': 'يُعرض الآن',
   'Continue watching': 'متابعة المشاهدة',

@@ -1,5 +1,7 @@
 // The app's $L. Strings come from resources/<locale>/strings.json, which Weblate fills, keyed by
 // the English text. loadStrings runs once before the app launches, so $L stays synchronous.
+import { ARABIC } from '../ui/horizon/arabic.js'
+
 let table = {}
 let current = 'en-US'
 
@@ -54,7 +56,7 @@ export const loadStrings = async (locale) => {
   for (const name of candidates(current)) {
     const data = (await fetchStored(name)) || (await fetchJson(`resources/${name}/strings.json`))
     if (data) {
-      table = data
+      table = name === 'ar' ? { ...ARABIC, ...data } : data
       break
     }
   }
