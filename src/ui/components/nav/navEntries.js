@@ -52,7 +52,7 @@ export const navVisibility = (store, friendsTick = 0, prefs = null) => {
   }
 }
 
-const libraryEntry = (lib) => ({ key: `library:${lib._serverId || ''}:${lib._serverUserId || ''}:${lib.Id}`, view: lib.Id, label: lib.Name, icon: libraryIcon(lib), library: lib })
+export const libraryEntry = (lib) => ({ key: `library:${lib._serverId || ''}:${lib._serverUserId || ''}:${lib.Id}`, view: lib.Id, label: lib.Name, icon: libraryIcon(lib), library: lib })
 
 // The classic bar's order, or with `side` the sidebar's, which moves Watch Parties after Calendar.
 // `splitLibraries` lists each library on its own whatever Show Libraries Individually says, and

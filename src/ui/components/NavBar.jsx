@@ -9,9 +9,11 @@ import Mosaic from './nav/Mosaic.jsx'
 import TopBar from './nav/TopBar.jsx'
 import Tabline from './nav/Tabline.jsx'
 import Atlas from './nav/Atlas.jsx'
+import Dock from './nav/Dock.jsx'
 import { syncFriends } from './nav/friends.js'
+import { isHorizon } from '../theme.js'
 
-const STYLES = { sidebar: Sidebar, reel: Reel, mosaic: Mosaic, topbar: TopBar, tabline: Tabline, atlas: Atlas }
+const STYLES = { dock: Dock, sidebar: Sidebar, reel: Reel, mosaic: Mosaic, topbar: TopBar, tabline: Tabline, atlas: Atlas }
 
 // `show` is App's chrome rule, and `hidden` fades the nav while a full-screen trailer plays. App
 // focuses it through the handle, which hands focus to the style on screen.
@@ -20,6 +22,7 @@ export default function NavBar(props) {
   let style
   const kind = createMemo(() => {
     const s = settings.all()
+    if (isHorizon(s)) return 'dock'
     if (s.navbarPosition === 'left') return s.sidebarStyle === 'reel' || s.sidebarStyle === 'mosaic' ? s.sidebarStyle : 'sidebar'
     return s.topNavbarStyle === 'tabline' || s.topNavbarStyle === 'atlas' ? s.topNavbarStyle : 'topbar'
   })
@@ -29,7 +32,7 @@ export default function NavBar(props) {
   const handle = {
     available: () => !!props.show && !!style,
     focus: () => style && style.setFocus(),
-    takesEntry: () => kind() === 'topbar',
+    takesEntry: () => kind() === 'topbar' || kind() === 'dock',
   }
   setNavHandle(handle)
   if (props.ref) props.ref(handle)
