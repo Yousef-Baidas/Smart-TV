@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { dayTimes, moonAt, standing, sunAt } from './sun.js'
 import { KINDS, fresh, kindOf, toReading } from './reading.js'
 import { STRIPS, cloudLook, colorsOf, landLook, mistLook, sunSpot, toneOf } from './light.js'
+import { skyPictures } from './paint.js'
 import { FALLING, MISTS, drift, fall, flash, moveAll, stepOf, twinkle } from './motion.js'
 
 const MIN = 60000
@@ -78,11 +79,13 @@ KINDS.forEach((kind) => {
         ;['a', 'h', 'l'].forEach((p) => pictures.add(`${STRIPS[kind]}-${p}`))
       }
       pictures.add(land.a).add(land.b)
+      skyPictures(s).forEach((name) => pictures.add(name))
       assert.ok(sunSpot(s).y > 20, 'the sun stays on the picture')
     }
   }
 })
-pictures.add('mist-a')
+Object.values(FALLING).forEach((names) => names.forEach((name) => pictures.add(name)))
+pictures.add('mist-a').add('twinkle').add('flash')
 pictures.forEach((name) => assert.ok(existsSync(new URL(`../../../public/sky/${name}.webp`, import.meta.url)), `public/sky/${name}.webp`))
 
 // Dark text goes over pale weather by day and nowhere else.
@@ -105,7 +108,7 @@ KINDS.forEach((kind) => {
 })
 const node = { x: 0, y: 0, alpha: 1 }
 const at = (m, t) => (moveAll([m], t), { ...node })
-const rain = fall(node, 'rainFar')
+const rain = fall(node, 'rain-far')
 near(at(rain, 239.999).y, 0, 0.01, 'the rain falls one period')
 near(at(rain, 239.999).x, -16, 0.01, 'and leans one slant')
 near(at(rain, 240).y, -112, 0.01, 'then starts over')

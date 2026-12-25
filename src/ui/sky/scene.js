@@ -2,14 +2,14 @@
 // of layers. A minute repaints only the layers whose light changed, and another weather builds a new
 // box that fades in over the old one, whose textures then go.
 import { STRIPS, cloudLook, colorsOf, landLook, mistLook, moonSpot, ramp, starry, sunSpot, toneOf } from './light.js'
-import { FALLS, LAND_Y, OPEN_H, W, loadPictures, paintClouds, paintFall, paintFlash, paintLand, paintMist, paintSky, paintTwinkle, releasePictures } from './paint.js'
-import { FALLING, FLASH_Y, MISTS, drift, fall, flash, holdStill, mist, moveAll, stepOf, twinkle } from './motion.js'
+import { LAND_Y, loadPictures, paintClouds, paintLand, paintSky, releasePictures, skyPictures } from './paint.js'
+import { FALLING, FALLS, FLASH_Y, MISTS, OPEN_H, W, drift, fall, flash, holdStill, mist, moveAll, stepOf, twinkle } from './motion.js'
 
 const FADE_MS = 1200
 const KEEP = { preventCleanup: true }
 const GROUND = [0x121d2dff, 0x0a111cff]
 
-const hex = (c) => ((Math.round(c[0]) << 24) | (Math.round(c[1]) << 16) | (Math.round(c[2]) << 8) | 255) >>> 0
+const hex = (c, a = 1) => ((Math.round(c[0]) << 24) | (Math.round(c[1]) << 16) | (Math.round(c[2]) << 8) | Math.round(a * 255)) >>> 0
 // A look as a key, to the precision anyone could see.
 const keyOf = (look) => JSON.stringify(look, (k, v) => (typeof v === 'number' ? (Math.abs(v) > 2 ? Math.round(v) : Math.round(v * 100) / 100) : v))
 
@@ -30,10 +30,10 @@ export const createScene = (stage, parent, { still, onTone }) => {
   let raf = 0
   let timer = 0
 
-  const upload = (canvas) =>
+  const upload = (picture) =>
     new Promise((resolve) => {
-      if (!canvas) return resolve(null)
-      const t = tx.createTexture('ImageTexture', { src: () => canvas })
+      if (!picture) return resolve(null)
+      const t = tx.createTexture('ImageTexture', { src: () => picture })
       t.preventCleanup = true
       t.once('loaded', () => resolve(t))
       t.once('failed', () => resolve(null))
@@ -43,7 +43,15 @@ export const createScene = (stage, parent, { still, onTone }) => {
 
   const layer = (v, id, props) => {
     const node = stage.createNode({ x: 0, y: 0, color: 0xffffffff, ...props, parent: v.box, textureOptions: KEEP })
-    v.layers[id] = { node, texture: null, key: '' }
+    v.layers[id] = { nodes: [node], texture: null, key: '' }
+    return node
+  }
+  // One picture twice side by side, which slides one width and starts over. Strips of one id share it.
+  const strip = (v, id, y, h) => {
+    const node = stage.createNode({ parent: v.box, y, w: 2 * W, h, color: 0 })
+    const half = (x) => stage.createNode({ parent: node, x, w: W, h, color: 0xffffffff, textureOptions: KEEP })
+    if (!v.layers[id]) v.layers[id] = { nodes: [], texture: null, key: '' }
+    v.layers[id].nodes.push(half(0), half(W))
     return node
   }
   const build = (s, key) => {
@@ -53,12 +61,12 @@ export const createScene = (stage, parent, { still, onTone }) => {
       const held = stage.createNode({ parent: v.box, w: W, h: 200, color: 0 })
       v.stars = held
       layer(v, 'twinkle', { w: W, h: 200 }).parent = held
-      v.movers.push(twinkle(v.layers.twinkle.node))
+      v.movers.push(twinkle(v.layers.twinkle.nodes[0]))
     }
-    if (STRIPS[s.kind]) v.movers.push(drift(layer(v, 'clouds', { w: 2 * W, h: 290 }), s.kind))
+    if (STRIPS[s.kind]) v.movers.push(drift(strip(v, 'clouds', 0, 290), s.kind))
     if (s.kind === 'storm') v.movers.push(flash(layer(v, 'flash', { y: FLASH_Y, w: 1000, h: 290, alpha: 0 })))
     const mists = MISTS[s.kind] || []
-    const bank = (i) => v.movers.push(mist(layer(v, `mist${i}`, { y: mists[i].y, w: 2 * W, h: mists[i].h }), mists[i], s.kind))
+    const bank = (i) => v.movers.push(mist(strip(v, 'mist', mists[i].y, mists[i].h), mists[i], s.kind))
     // Bright dust blows far off, behind the hills. Nearer dust is in shade, so white text reads over it.
     if (s.kind === 'dust') bank(0)
     layer(v, 'land', { y: LAND_Y, w: W, h: 334 })
@@ -90,19 +98,26 @@ export const createScene = (stage, parent, { still, onTone }) => {
     }
     const sun = sunSpot(s)
     const moon = moonSpot(s.moon)
-    job('sky', [c.slice(0, 5), sun.x, sun.y, moon.x, moon.y, s.moon.lit, ramp(-6, -13, s.alt)], [], () => paintSky(s, c))
-    if (v.layers.twinkle) job('twinkle', 1, [], paintTwinkle)
+    job('sky', [c.slice(0, 5), sun.x, sun.y, moon.x, moon.y, s.moon.lit, ramp(-6, -13, s.alt)], skyPictures(s), (got) => paintSky(s, c, got))
+    const asIs = (id, name) => job(id, 1, [name], (got) => got[name])
+    if (v.layers.twinkle) asIs('twinkle', 'twinkle')
     if (v.layers.clouds) {
       const look = cloudLook(s, c)
       const [body, tops, unders] = ['a', 'h', 'l'].map((part) => `${STRIPS[s.kind]}-${part}`)
-      job('clouds', look, [body, tops, unders], (got) => paintClouds(got[body], got[tops], got[unders], look))
+      job('clouds', look.slice(0, 4), [body, tops, unders], (got) => paintClouds(got[body], got[tops], got[unders], look))
     }
-    if (v.layers.flash) job('flash', 1, ['storm-h'], (got) => paintFlash(got['storm-h']))
+    if (v.layers.flash) asIs('flash', 'flash')
     const land = landLook(s, c)
     job('land', land, [land.a, land.b], (got) => paintLand(got[land.a], got[land.b], land))
-    mistLook(s).forEach((look, i) => job(`mist${i}`, look, ['mist-a'], (got) => paintMist(got['mist-a'], look)))
-    ;(FALLING[s.kind] || []).forEach((name) => job(name, 1, [], () => paintFall(name)))
+    if (v.layers.mist) asIs('mist', 'mist-a')
+    ;(FALLING[s.kind] || []).forEach((name) => asIs(name, name))
     return jobs
+  }
+
+  // The mist and the clouds' strength follow the light without a new picture.
+  const tint = (v, s) => {
+    mistLook(s).forEach(([color, a], i) => v.layers.mist.nodes.slice(2 * i, 2 * i + 2).forEach((n) => (n.color = hex(color, a))))
+    if (v.layers.clouds) v.layers.clouds.nodes.forEach((n) => (n.alpha = cloudLook(s, colorsOf(s))[4]))
   }
 
   const breath = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -117,7 +132,7 @@ export const createScene = (stage, parent, { still, onTone }) => {
       // One picture at a time, so a key press gets its turn between two.
       await breath()
       if (old()) break
-      const texture = await upload(j.draw(got))
+      const texture = await upload(j.names.every((n) => got[n]) ? j.draw(got) : null)
       if (old()) {
         free(texture)
         break
@@ -126,13 +141,15 @@ export const createScene = (stage, parent, { still, onTone }) => {
       const before = l.texture
       // A picture that wouldn't load is asked for again next minute.
       if (!texture && before) continue
-      l.node.texture = l.texture = texture
+      l.texture = texture
+      l.nodes.forEach((n) => (n.texture = texture))
       l.key = texture ? j.key : ''
       free(before)
     }
     releasePictures(got)
     if (old()) return false
     if (v.stars) v.stars.alpha = ramp(-8, -13, s.alt)
+    tint(v, s)
     return true
   }
 
