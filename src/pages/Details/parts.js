@@ -17,6 +17,7 @@ import QuickLook from './quickLook/QuickLook.jsx'
 import Stage from './stage/Stage.jsx'
 import Marquee from './marquee/Marquee.jsx'
 import Kids from './kids/Kids.jsx'
+import Horizon from './horizon/Horizon.jsx'
 import Layout, { PersonLayout } from './layout/Layout.jsx'
 import DetailModals from '../../ui/components/modals/DetailModals.jsx'
 
@@ -32,6 +33,8 @@ export const STYLES = {
   v10: Marquee,
   // Kids Mode's own page for a show or movie, which no setting picks.
   kids: Kids,
+  // The Horizon look's, picked with it.
+  horizon: Horizon,
   layout: Layout,
   personLayout: PersonLayout,
 }
