@@ -1657,6 +1657,30 @@ patch(
         let lastMemoryProbe = -Infinity;`
 )
 
+// A still scene looks for changes every 15 ms and then asks for a frame, so a press on a still screen
+// was drawn two vsyncs later. A key wakes the loop, and its move is drawn on the next one.
+patch(
+  core + 'platforms/web/WebPlatform.js',
+  '/* moonfin: a key wakes the still loop */',
+  `                    setTimeout(requestLoop, Math.max(targetFrameTime, 15));`,
+  `                    /* moonfin: a key wakes the still loop */
+                    stillTimer = setTimeout(leaveStill, Math.max(targetFrameTime, 15));`
+)
+patch(
+  core + 'platforms/web/WebPlatform.js',
+  'let stillTimer',
+  `        const requestLoop = () => requestAnimationFrame(runLoop);`,
+  `        const requestLoop = () => requestAnimationFrame(runLoop);
+        let stillTimer = 0;
+        const leaveStill = () => {
+            if (stillTimer === 0) return;
+            clearTimeout(stillTimer);
+            stillTimer = 0;
+            requestLoop();
+        };
+        window.addEventListener('keydown', leaveStill, true);`
+)
+
 // Every shader node built a getter and setter closure per prop with Object.defineProperty, which is
 // slow on V8 3.28 and took 243 ms of opening Settings on webOS 3. The accessors only differ by key,
 // so each shader type now defines them once on a shared prototype that finds its node through
