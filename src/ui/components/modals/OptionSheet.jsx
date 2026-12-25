@@ -106,6 +106,7 @@ export default function OptionSheet(props) {
   const look = () => laid().look
   const focusRow = () => laid().rows[cur()] || null
   const guard = holdGuard(props.held)
+  const inkOf = (r, ink) => (theme().ground && r === focusRow() ? theme().onButtonFocused : ink)
   // The track pickers fade the screen in over 200ms and slide the panel up 30px over 300ms.
   const shown = appear()
   const track = () => (props.sheet && props.sheet.variant ? props.sheet.variant : 'track') === 'track'
@@ -133,13 +134,13 @@ export default function OptionSheet(props) {
   )
 
   const marks = createMemo(() =>
-    laid().rows.map((r) => ({ k: r.k, x: r.x + 36, y: r.markY, w: 30, h: 30, src: `icons/d/${r.mark}.webp`, color: r.selected ? t().accent : theme().os(0.55) })),
+    laid().rows.map((r) => ({ k: r.k, x: r.x + 36, y: r.markY, w: 30, h: 30, src: `icons/d/${r.mark}.webp`, color: inkOf(r, r.selected ? t().accent : theme().os(0.55)) })),
   )
   const labels = createMemo(() =>
-    laid().rows.map((r) => ({ k: r.k, x: r.x + 84, y: r.labelY, t: r.label, font: r.labelFont, size: 24, lh: 1, maxw: r.textW, lines: 1, color: t().onBackground })),
+    laid().rows.map((r) => ({ k: r.k, x: r.x + 84, y: r.labelY, t: r.label, font: r.labelFont, size: 24, lh: 1, maxw: r.textW, lines: 1, color: inkOf(r, t().onBackground) })),
   )
   const details = createMemo(() =>
-    laid().rows.map((r) => ({ k: r.k, x: r.x + 84, y: r.detailY, t: r.detail, font: r.detailFont, size: 20, lh: 1, maxw: r.textW, lines: 1, color: theme().os(0.7) })),
+    laid().rows.map((r) => ({ k: r.k, x: r.x + 84, y: r.detailY, t: r.detail, font: r.detailFont, size: 20, lh: 1, maxw: r.textW, lines: 1, color: inkOf(r, theme().os(0.7)) })),
   )
   const rules = createMemo(() => laid().rules.map((ru) => ({ k: ru.k, x: ru.x, y: ru.y, w: ru.w, h: 1, color: t().os(0.08) })))
   const heads = createMemo(() =>
@@ -212,7 +213,7 @@ export default function OptionSheet(props) {
               y={focusRow() ? focusRow().y : 0}
               width={focusRow() ? focusRow().w : 0}
               height={focusRow() ? focusRow().h : 0}
-              color={t().accentA(0.3)}
+              color={theme().ground ? theme().buttonFocused : t().accentA(0.3)}
             />
             <Rects list={rules()} />
             <Texts list={heads()} />

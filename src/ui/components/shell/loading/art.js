@@ -257,10 +257,10 @@ export const moonPhases = (size, paletteName) =>
   })
 
 // The label: bold capitals in the browser's Roboto with the letter spacing after
-// every character, filled with the Moonfin gradient across its own box, on a line-height: normal
-// line. `face` is a loaded Roboto Bold FontFace family.
-export const labelImage = (text, size, spacing, face) =>
-  once('label' + text + size + spacing + face, () => {
+// every character, filled with the Moonfin gradient across its own box, or with `ink`, on a line-height: normal
+// line. `face` is a loaded FontFace family.
+export const labelImage = (text, size, spacing, face, ink = '') =>
+  once('label' + text + size + spacing + face + ink, () => {
     const measure = canvasOf(1, 1).getContext('2d')
     measure.font = `${size}px ${face}, sans-serif`
     const w = measure.measureText(text).width + spacing * spacedLength(text)
@@ -270,8 +270,8 @@ export const labelImage = (text, size, spacing, face) =>
     ctx.font = measure.font
     ctx.textBaseline = 'alphabetic'
     const fill = ctx.createLinearGradient(0, 0, w, 0)
-    fill.addColorStop(0, '#aa5cc3')
-    fill.addColorStop(1, '#00a4dc')
+    fill.addColorStop(0, ink || '#aa5cc3')
+    fill.addColorStop(1, ink || '#00a4dc')
     ctx.fillStyle = fill
     // Each letter at the width of the run before it, so kerning stays as CSS has it.
     const baseline = Math.round(0.927734 * size)

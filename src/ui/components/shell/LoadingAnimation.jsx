@@ -1,6 +1,7 @@
 import { Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from 'solid-js'
 import * as settings from '../../../state/settings.js'
 import { textReady } from '../../text.js'
+import { theme } from '../../theme.js'
 import Runner from './saver/Runner.jsx'
 import { MOON_FRAMES, labelImage, moonBackdrop, moonPhases, spinnerArc, spinnerTrack } from './loading/art.js'
 import { MOON_PALETTES, anchoredAt, bounceAt, bounceStart, bounceStep, facesLeft, sizeLayout, speedMultiplier } from './loading/layout.js'
@@ -20,6 +21,7 @@ export default function LoadingAnimation(props) {
   const image = s.loadingAnimationImage || 'moonfinLogo'
   const layout = sizeLayout(s.loadingAnimationSize)
   const px = layout.pixelSize
+  const ground = theme().ground
   const position = s.loadingAnimationPosition || 'middle'
   const speed = speedMultiplier(s.loadingAnimationSpeed)
   const showText = s.showLoadingAnimationText !== false
@@ -58,7 +60,7 @@ export default function LoadingAnimation(props) {
     on(text, (label) => {
       if (!label) return setLabelArt(null)
       textReady().then(() => {
-        if (!dead && label === text()) setLabelArt(labelImage(label, layout.labelFontSize, layout.labelLetterSpacing, 'measure-bold'))
+        if (!dead && label === text()) setLabelArt(labelImage(label, layout.labelFontSize, layout.labelLetterSpacing, ground ? 'measure-jost-bold, measure-bold' : 'measure-bold', ground ? theme().os(0.75) : ''))
       })
     }),
   )

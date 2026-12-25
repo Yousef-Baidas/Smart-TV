@@ -36,6 +36,8 @@ import {
 } from '../../ui/components/modals/remoteSubtitleUtils.js'
 import { keyed } from '../../ui/components/library/pageKit.js'
 import { cssShift, fontFor, uiFont } from '../../ui/text.js'
+import { theme } from '../../ui/theme.js'
+import { setOverVideo } from '../../ui/horizon/ground.js'
 import { api, getServerType, getServerUrl } from '../../services/jellyfinApi.js'
 import { getApiForItem } from '../../services/connectionPool.js'
 import * as playback from '../../services/playback.js'
@@ -3374,6 +3376,8 @@ export default function Player(props) {
   }
 
   onCleanup(pointerMoves(onPointerMove))
+  setOverVideo(true)
+  onCleanup(() => setOverVideo(false))
   onMount(async () => {
     if (root) root.setFocus()
     await initVideo()
@@ -3806,7 +3810,7 @@ export default function Player(props) {
               >
                 {er().message}
               </text>
-              <Button x={825} y={537} w={270} label={er().back} neutral />
+              <Button x={825} y={537} w={270} label={er().back} neutral focused={!!theme().ground} />
             </view>
           )}
         </Show>

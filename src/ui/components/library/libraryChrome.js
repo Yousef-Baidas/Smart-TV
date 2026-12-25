@@ -22,7 +22,7 @@ const ringOf = (w, color) => ({ w, color: hex(color) })
 // the Modern bar and the dock.
 const iconButton = (id, icon, x, y, size, group, ms, extra) => ({
   id, group, kind: 'button', x, y, w: size, h: size, r: size === 44 ? 9 : 16, ms,
-  fill: C.text, icon, ix: (size - 29) / 2, iy: (size - 29) / 2, isz: 29, iconOff: C.os(0.5), inkOn: C.ink, iconAlpha: 1,
+  fill: C.pick, icon, ix: (size - 29) / 2, iy: (size - 29) / 2, isz: 29, iconOff: C.os(0.5), inkOn: C.ink, iconAlpha: 1,
   ...extra,
 })
 
@@ -62,7 +62,7 @@ const pill = (p, x, y, ms, extra) => {
   w += 22 + 3
   return {
     id: p.id, group: 'bar', kind: 'pill', x, y, w: Math.ceil(w), h: 66, r: 16, ms,
-    fill: C.text, icon: p.icon, ix: 21, iy: 19, isz: 28, iconOff: C.text, inkOn: C.ink, iconAlpha: 0.7,
+    fill: C.pick, icon: p.icon, ix: 21, iy: 19, isz: 28, iconOff: C.text, inkOn: C.ink, iconAlpha: 0.7,
     label: p.label, lfont: uiFont('bold'), lsize: 22, lx: 59, ly: 20.5, lh: 25, lmax: labelW + 40, labelOff: C.text, labelOn: C.ink,
     value: p.value, vfont: uiFont(), vsize: 22, vx, vy: 20.5, vmax: 240, valueOff: C.text, valueAlpha: 0.65,
     arrow: p.arrow, ax, ay: 22, asz: 22, arrowOff: C.text,
@@ -79,7 +79,7 @@ const dockRow = (p, y, ms) => {
   const vx = (p.arrow ? ax - 12 : chevX - 12) - valueW
   return {
     id: p.id, group: 'dock', kind: 'dockRow', x: 30, y, w: 359, h: 66, r: 16, ms,
-    fill: C.text, icon: p.icon, ix: 19, iy: 19, isz: 28, iconOff: C.text, inkOn: C.ink, iconAlpha: 0.7,
+    fill: C.pick, icon: p.icon, ix: 19, iy: 19, isz: 28, iconOff: C.text, inkOn: C.ink, iconAlpha: 0.7,
     label: p.label, lfont: uiFont('bold'), lsize: 20, lx: 59, ly: 21, lh: 24, lmax: Math.max(20, vx - 12 - 59), labelOff: C.text, labelOn: C.ink,
     value: p.value, vfont: uiFont(), vsize: 20, vx, vy: 21, vmax: 150, valueOff: C.text, valueAlpha: 0.65,
     arrow: p.arrow, ax, ay: 22, asz: 22, arrowOff: C.text,
@@ -267,7 +267,7 @@ const themed = (out, s, t) => {
 // or dock row fills with the foreground in background-colored ink.
 export const libraryChrome = (s, t = theme()) => {
   C = {
-    accent: t.accent, focus: t.focus, text: t.onSurface, os: t.os, ink: t.background,
+    accent: t.accent, focus: t.focus, text: t.onSurface, os: t.os, pick: t.ground ? t.buttonFocused : t.onSurface, ink: t.ground ? t.onButtonFocused : t.background,
     field: rgba(t.surface, 0.72), dock: rgba(t.surface, 0.88),
   }
   return themed(layout(s), s, t)

@@ -13,6 +13,7 @@ import CollectionRequestSheet from './CollectionRequestSheet.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
 import Keyboard from '../Keyboard.jsx'
 import { OverNav } from '../../layers.jsx'
+import { theme } from '../../theme.js'
 import { openNativeInput, usesNativeKeyboard } from '../account/nativeInput.js'
 import { pollForSubtitleAppearance, remoteSubtitleNotAppearedMessage, subtitleDownloadLanguages, toSubtitleLanguage } from './remoteSubtitleUtils.js'
 import { itemMenuActions, MEDIA_TYPES } from './itemMenuActions.js'
@@ -131,7 +132,7 @@ export default function DetailModals(props) {
   const raise = (m, a, overNav) => {
     batch(() => {
       if (a !== undefined) setArgs(a)
-      setOver(Boolean(OVER_NAV[m] || overNav))
+      setOver(Boolean(OVER_NAV[m] || overNav || theme().ground))
       setMode(m)
     })
     focusActive()

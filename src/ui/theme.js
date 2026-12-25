@@ -246,8 +246,8 @@ const build = (s) => {
     navItem: os(0.6),
     navCycle: cycle,
     navSlot: (slot) => (cycle.length ? cycle[(slot - 1) % cycle.length] : os(0.6)),
-    navFocusFill: lc(c.onSurface),
-    navFocusInk: inkOn(c.onSurface, 0.92),
+    navFocusFill: lc(horizon ? c.buttonFocused : c.onSurface),
+    navFocusInk: horizon ? buttonInk : inkOn(c.onSurface, 0.92),
     navActiveSide: lc(c.accent, 0.24),
     navActiveTop: lc(c.accent, 0.28),
   }
