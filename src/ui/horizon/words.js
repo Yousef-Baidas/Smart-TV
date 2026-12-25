@@ -90,6 +90,13 @@ export const episodeText = (season, episode) => {
 }
 export const seasonsText = (n) => (ar() ? arCount(n, 'موسم', 'موسمان', 'مواسم') : n === 1 ? '1 season' : `${n} seasons`)
 
+// The server names these rows in its own language, by library.
+const AR_NEW = { Movies: 'جديد الأفلام', Shows: 'جديد المسلسلات', 'TV Shows': 'جديد المسلسلات', Anime: 'جديد الأنمي' }
+const arabicRow = (title) => {
+  const library = (/^Recently Added (.+)$/.exec(title) || [])[1]
+  return library ? AR_NEW[library] || `الجديد في ${library}` : title
+}
+
 const ROWS = { resume: 'Continue watching', 'continue-nextup': 'Continue watching', nextup: 'Next up' }
 // A row's name on the strip. Its own title says which library it's from.
-export const rowName = (row) => (ROWS[row.key] ? word(ROWS[row.key]) : row.title || '')
+export const rowName = (row) => (ROWS[row.key] ? word(ROWS[row.key]) : ar() ? arabicRow(row.title || '') : row.title || '')
