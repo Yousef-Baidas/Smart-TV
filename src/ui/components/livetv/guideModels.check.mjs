@@ -11,8 +11,8 @@ registerHooks({
     return next(url, url.endsWith('.json') ? { ...ctx, importAttributes: { type: 'json' } } : ctx)
   },
 })
-const settings = await import('../../../state/settings.js')
-settings.update({ look: 'theme' })
+const { getAvailableThemes, setPreviewTheme } = await import('../../../theme/themeRegistry.js')
+setPreviewTheme(getAvailableThemes().moonfin)
 const { PX, ROW_H, cellModels, layoutActions, popupModel, rgba, collapse } = await import('./guideModels.js')
 const { sortPopup, programPopup, fromStartPopup, sharedPopup } = await import('./livetvPopups.js')
 
