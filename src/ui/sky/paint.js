@@ -124,6 +124,7 @@ const sunDisc = (g, p, kind, alt) => {
 const VEIL = { clear: 1, cloud: 1, overcast: 0.7, fog: 0.7, dust: 0.6 }
 const starlight = (s) => (clearAir(s.kind) ? ramp(-6, -13, s.alt) : 0)
 export const skyPictures = (s) => ['grain'].concat(starlight(s) > 0 ? 'stars' : [], clearAir(s.kind) ? 'moon' : [])
+const GRAIN = 256
 export const paintSky = (s, c, got) => {
   const { kind, alt } = s
   const out = canvas(W, SKY_H)
@@ -148,8 +149,7 @@ export const paintSky = (s, c, got) => {
     oval(g, p.x, y, mix(620, 980, low), mix(420, 170, low), faded(c[3], k, [[0, 0.62], [0.18, 0.44], [0.45, 0.17], [0.75, 0.04], [1, 0]]))
     oval(g, p.x, y, 260, mix(260, 190, low), faded(c[3], k, [[0, 0.75], [0.3, 0.34], [0.65, 0.08], [1, 0]]))
   }
-  g.fillStyle = g.createPattern(got.grain, 'repeat')
-  g.fillRect(0, 0, W, SKY_H)
+  for (let y = 0; y < SKY_H; y += GRAIN) for (let x = 0; x < W; x += GRAIN) g.drawImage(got.grain, x, y)
   if (alt > -3 && (clearAir(kind) || kind === 'fog' || kind === 'dust')) sunDisc(g, p, kind, alt)
   return out
 }

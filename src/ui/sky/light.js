@@ -104,7 +104,7 @@ export const starry = (kind, alt) => clearAir(kind) && alt < -8
 
 // White text stands on the clouds themselves, which are too bright for it on an overcast noon.
 export const SHADE = [24, 30, 38]
-export const shadeOf = (kind, alt) => (kind === 'overcast' ? 0.45 * ramp(-4, 8, alt) : 0)
+const shadeOf = (kind, alt) => (kind === 'overcast' ? 0.45 * ramp(-4, 8, alt) : 0)
 
 export const colorsOf = ({ kind, alt, ha }) => {
   if (clearAir(kind)) return between(ha < 0 ? AM : PM, alt)
