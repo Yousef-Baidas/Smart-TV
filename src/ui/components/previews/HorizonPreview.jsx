@@ -8,9 +8,9 @@ import Ground from '../../horizon/Ground.jsx'
 import Shelf from '../../horizon/Shelf.jsx'
 import Strip from '../../horizon/Strip.jsx'
 import { watchedOf } from '../../horizon/facts.js'
+import { hzIcon } from '../../horizon/icons.js'
 import { rowName, word } from '../../horizon/words.js'
 
-const icon = (name) => `icons/hz_${name}.webp`
 const ACTIONS = [['Resume', 'play'], ['Start over', 'again'], ['Audio and subtitles', 'text'], ['Add to favourites', 'star'], ['More', 'more']]
 
 export default function HorizonPreview(props) {
@@ -24,7 +24,7 @@ export default function HorizonPreview(props) {
   const row = () => rows()[0]
   const item = () => (row() ? row().items[0] : null)
   const names = () => rows().map((r) => ({ key: r.key, label: rowName(r) }))
-  const actions = () => ACTIONS.map(([label, name]) => ({ key: name, label: word(label), icon: icon(name) }))
+  const actions = () => ACTIONS.map(([label, name]) => ({ key: name, label: word(label), icon: hzIcon(name) }))
   return (
     <view width={960} height={540} clipping>
       <view scale={0.5} pivot={0} width={1920} height={1080}>

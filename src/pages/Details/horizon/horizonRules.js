@@ -1,3 +1,5 @@
+import { hzIcon } from '../../../ui/horizon/icons.js'
+
 const isTrack = (b) => b.id === 'audio' || b.id === 'subtitles'
 const LEADS = ['resume', 'play', 'seerrRequest', 'seerrCancel', 'seerrRequest4k', 'seerrCancel4k']
 const KEPT = ['favorite', 'trailer']
@@ -17,13 +19,13 @@ export const stripActions = (buttons, word) => {
     if (b.id === 'favorite') return b.active ? 'check' : 'star'
     return ICONS[b.id] || 'more'
   }
-  const draw = (b) => ({ key: b.id, label: label(b), icon: `icons/hz_${icon(b)}.webp` })
+  const draw = (b) => ({ key: b.id, label: label(b), icon: hzIcon(icon(b)) })
   const pick = (ids) => ids.map((id) => buttons.find((b) => b.id === id)).filter(Boolean).map(draw)
   const out = pick(LEADS)
-  if (tracks.length) out.push({ key: 'tracks', label: tracks.length > 1 ? word('Audio and subtitles') : tracks[0].label, icon: 'icons/hz_text.webp', behind: tracks })
+  if (tracks.length) out.push({ key: 'tracks', label: tracks.length > 1 ? word('Audio and subtitles') : tracks[0].label, icon: hzIcon('text'), behind: tracks })
   out.push(...pick(KEPT))
   const rest = buttons.filter((b) => !isTrack(b) && LEADS.concat(KEPT).indexOf(b.id) < 0)
-  if (rest.length) out.push({ key: 'more', label: word('More'), icon: 'icons/hz_more.webp', behind: rest })
+  if (rest.length) out.push({ key: 'more', label: word('More'), icon: hzIcon('more'), behind: rest })
   return out
 }
 
