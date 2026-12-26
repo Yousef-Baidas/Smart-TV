@@ -111,6 +111,31 @@ assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: '
 assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: 'lazy-web' }), 'canvas')
 assert.deepEqual(asked, ['lazy', 'lazy-web'])
 
+// A frame that animates uploads a run of icons together and a costly picture alone.
+const { CoreTextureManager } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreTextureManager.js'))
+const uploadsPerFrame = (count, cost) => {
+  let clock = 0
+  const queue = []
+  const txManager = Object.assign(Object.create(CoreTextureManager.prototype), {
+    initialized: true,
+    platform: { getTimeStamp: () => clock },
+    uploadTextureQueue: { get size() { return queue.length }, shift: () => queue.shift() },
+    onScreenFirst() {},
+    uploadTexture() { clock += cost; return true },
+  })
+  for (let i = 0; i < count; i++) queue.push({ state: 'fetched', textureData: {} })
+  Stage.prototype.drawFrame.call(
+    {
+      renderer: { reset() {}, render() {} }, root: { updateType: 0, children: [] }, renderList: [], timedNodes: [],
+      options: { fpsUpdateInterval: 0, textureProcessingTimeLimit: 10 }, txMemManager: {}, txManager, reprocessCallback: null,
+    },
+    true,
+  )
+  return count - queue.length
+}
+assert.equal(uploadsPerFrame(16, 0.1), 16)
+assert.equal(uploadsPerFrame(5, 3), 1)
+
 // Every atlas stores its kerning as the renderer's table, with Roboto's "AV" kerned.
 const { readdirSync, readFileSync } = await import('node:fs')
 const fonts = join(here, '../public/fonts')

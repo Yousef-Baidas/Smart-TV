@@ -1235,6 +1235,17 @@ patch(
   )
 }
 
+// While anything animated the renderer uploaded one texture a frame, so Home's icons and pictures came
+// in over sixteen frames behind its 200 ms fade. Such a frame now uploads for 2 ms, which is one
+// picture or a run of icons.
+patch(
+  core + 'Stage.js',
+  '/* moonfin: animated frames upload by time */',
+  `                uploaded = this.txManager.processOne();`,
+  `                /* moonfin: animated frames upload by time */
+                uploaded = this.txManager.processUntil(2);`
+)
+
 // Canvas text named only its own face, so a glyph that face lacks (a channel's "ᴴᴰ") fell to the
 // browser's default font, a serif. The stack now ends in sans-serif, so Chrome takes such a glyph
 // from its sans face.
