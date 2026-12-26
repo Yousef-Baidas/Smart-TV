@@ -5,7 +5,7 @@ const RESUME_TO = 0.9
 const IMAGE_PARAMS = ['fillHeight', 'fillWidth', 'quality', 'tag', 'format']
 const KINDS = { Movie: 'movie', Episode: 'episode', Series: 'series' }
 
-export const plainImage = (url) => {
+export const imageWithoutLogin = (url) => {
   const m = /^https?:\/\/[^/?#@]+\/[^?#@]*(?:\?([^#]*))?$/i.exec(url || '')
   if (!m) return null
   const extra = (m[1] || '').split('&').filter(Boolean).some((part) => IMAGE_PARAMS.indexOf(part.split('=')[0]) < 0)
@@ -19,7 +19,7 @@ export const cardOf = (item, image) => {
   const title = kind && ((kind === 'episode' && item.SeriesName) || item.Name)
   if (!title) return null
   const played = Date.parse((item.UserData && item.UserData.LastPlayedDate) || '')
-  const card = { id: String(item.Id), kind, title: String(title).slice(0, 200), progress: progressOf(item.UserData), played: played || 0, image: plainImage(image) }
+  const card = { id: String(item.Id), kind, title: String(title).slice(0, 200), progress: progressOf(item.UserData), played: played || 0, image: imageWithoutLogin(image) }
   if (kind === 'episode') {
     if (item.ParentIndexNumber != null) card.season = item.ParentIndexNumber
     if (item.IndexNumber != null) card.episode = item.IndexNumber
