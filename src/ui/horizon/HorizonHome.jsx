@@ -1,6 +1,7 @@
 import { Show, batch, createEffect, createMemo, createSignal, on, onCleanup, untrack } from 'solid-js'
 import { menuHold } from '../components/modals/menuHold.js'
 import { focusNav } from '../../app/focus.js'
+import { isTizen } from '../../platform.js'
 import { whenHomeShown } from '../../utils/homeReady.js'
 import FilmSky from './FilmSky.jsx'
 import Ground from './Ground.jsx'
@@ -82,7 +83,7 @@ export default function HorizonHome(props) {
   })
 
   const opening = createMemo(() =>
-    props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
+    isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
   )
   createEffect(() => {
     const of = opening()

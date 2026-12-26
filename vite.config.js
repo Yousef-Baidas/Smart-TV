@@ -115,6 +115,13 @@ const classicScript = {
   },
 }
 
+const launchStill = {
+  name: 'launch-still',
+  transformIndexHtml: () => [{ tag: 'script', children: readFileSync(src('ui/horizon/stillAtOnce.js'), 'utf8'), injectTo: 'body-prepend' }],
+}
+
+const tizen = platform === 'tizen'
+
 const legacyConfig = {
   ...shared,
   plugins: [
@@ -153,6 +160,7 @@ const legacyConfig = {
     }),
     chrome38Fix,
     es5Output,
+    tizen && launchStill,
   ],
   build: {
     minify: false,
@@ -176,7 +184,6 @@ const modernBuild = {
   chunkSizeWarningLimit: 4000,
 }
 
-const tizen = platform === 'tizen'
 const tvEngines = [tizen ? 'chrome >= 85' : 'chrome >= 98']
 
 // Samsung TVs keep no compiled code between launches, so a single script would be compiled whole
@@ -188,6 +195,7 @@ const modernTvConfig = {
     // The plugin's own modernTargets would bring back the class field helpers.
     legacy({ targets: tvEngines, modernTargets: tvEngines, renderModernChunks: false, polyfills: false, ...(tizen && { assumptions: BABEL_ASSUMPTIONS }) }),
     eagerOutput,
+    tizen && launchStill,
   ],
   // With setPublicClassFields a field is a plain store, not the defineProperty helper call that
   // keeps the other platforms at chrome98.

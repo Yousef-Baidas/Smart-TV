@@ -1,6 +1,7 @@
-// Self-check for the line of facts under a title in the Horizon look:
+// Self-check for the line of facts under a title in the Horizon look, and for a page that Xbox accepts:
 //   node --conditions=browser src/ui/horizon/facts.check.mjs
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { stubUnloadable } from '../../../scripts/stubUnloadable.mjs'
 
 stubUnloadable()
@@ -30,4 +31,5 @@ await loadStrings('ar')
 assert.deepEqual(factsOf(film, now), ['2016', 'ساعتان و10 دقائق', 'رسوم متحركة، دراما'])
 assert.deepEqual(factsOf({ ...show, Genres: ['Western'] }, now), ['2021', 'Western'], 'a genre without an Arabic word keeps its own')
 
+assert.ok(!/<script>/.test(readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')), "Xbox's policy refuses a page with an inline script")
 console.log('facts ok')
