@@ -5,7 +5,7 @@ import { getStore } from '../../state/store.js'
 import { router } from '../../app/router.js'
 import { assetUrl } from '../../utils/assetUrl.js'
 import { afterDraw } from '../afterDraw.js'
-import { whenBackdrop } from '../whenBackdrop.js'
+import { whenPicturesAndFonts } from '../whenBackdrop.js'
 import { afterHomeReady, whenHomeShown } from '../../utils/homeReady.js'
 import { isSignInPinEnabled, signInPinFor } from '../../utils/signInPin.js'
 import { sunTimes } from '../sky/index.jsx'
@@ -64,7 +64,7 @@ export const startLaunchStill = () => {
   })
   if (!still) return
   setTimeout(() => still.hand(still.end), LONGEST_MS)
-  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenBackdrop(getRenderer(), 0).then(still.end))))
+  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenPicturesAndFonts(getRenderer()).then(still.end))))
 }
 
 const canvas = (w, h) => {
