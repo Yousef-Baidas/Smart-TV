@@ -10,7 +10,7 @@ import { initStorage, getFromStorage } from './services/storage.js'
 import { loadSettings } from './state/settings.js'
 import { isHorizon, loadSavedThemes } from './ui/theme.js'
 import { startGround } from './ui/horizon/groundClock.js'
-import { startLaunchStill } from './ui/horizon/launchStill.js'
+import { takeStillPictures, startLaunchStill } from './ui/horizon/launchStill.js'
 import { isArabic, loadArabicFace } from './ui/arabicFace.js'
 import { paceArrowKeys, registerKeys } from './utils/keys.js'
 import { isTizen, isWebOS, isXbox } from './platform.js'
@@ -190,6 +190,7 @@ const boot = async () => {
   if (Config.rendererOptions.createImageBitmapSupport === 'auto') keepBitmapSupport(renderer.stage.txManager)
   registerDefaultShaders(renderer.stage.shManager)
   renderer.stage.renderer.textDefer = TEXT_DEFER
+  takeStillPictures(renderer)
   loadFonts(rendererFonts(isWebOS(), horizon))
   onThemeFonts((name) => loadFonts(themeFonts(name)).catch((e) => console.warn('[boot] theme fonts', e)))
   // The renderer asks for a font launch skipped when text first uses it (scripts/patch-renderer.mjs).

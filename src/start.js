@@ -37,6 +37,19 @@
     box.appendChild(img)
   }
 
+  var pictures = window.createImageBitmap ? part[5].split(',').map(function (kept) {
+    var straight = /!$/.test(kept)
+    var src = decodeURIComponent(kept.replace('!', ''))
+    return { src: src, premultiplyAlpha: !straight, bitmap: new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest()
+      xhr.open('GET', src)
+      xhr.responseType = 'blob'
+      xhr.onload = function () { resolve(createImageBitmap(xhr.response, { premultiplyAlpha: straight ? 'none' : 'premultiply', colorSpaceConversion: 'none', imageOrientation: 'none' })) }
+      xhr.onerror = reject
+      xhr.send()
+    }) }
+  }) : []
+
   var card = 0
   var following = true
   var open = false
@@ -73,6 +86,7 @@
   window.addEventListener('keyup', hear, true)
 
   window.__moonfinStill = {
+    pictures: pictures,
     // The app takes a held arrow's repeat only once the move before it is drawn (utils/keys.js).
     hand: function hand(then) {
       while (keys.length) {

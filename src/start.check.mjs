@@ -39,8 +39,20 @@ const start = (place = PLACE, hours = '0-1440') => {
   const waiting = []
   const draw = () => waiting.splice(0).forEach((fn) => fn())
   const document = { body, createElement: element }
-  const localStorage = { getItem: () => (place ? [hours, 'data:whole', place, 'data:row', 'data:lit'].join(' ') : null) }
-  new Function('window', 'document', 'localStorage', 'Image', 'requestAnimationFrame', 'setTimeout', code)(window, document, localStorage, function () { return element() }, (fn) => waiting.push(fn), (fn) => waiting.push(fn))
+  const localStorage = { getItem: () => (place ? [hours, 'data:whole', place, 'data:row', 'data:lit', 'a%7Cb,c!'].join(' ') : null) }
+  const asked = []
+  class XMLHttpRequest {
+    open(method, src) {
+      this.response = src
+    }
+    send() {
+      asked.push(this)
+    }
+  }
+  const page = { window, document, localStorage, XMLHttpRequest, Image: function () { return element() } }
+  page.requestAnimationFrame = page.setTimeout = (fn) => waiting.push(fn)
+  page.createImageBitmap = window.createImageBitmap = async (blob, how) => how.premultiplyAlpha + ' ' + blob
+  new Function(...Object.keys(page), code)(...Object.values(page))
 
   const got = []
   const hear = (e) => got.push((e.type === 'keyup' ? '-' : '') + e.keyCode + (e.repeat ? 'r' : ''))
@@ -52,10 +64,13 @@ const start = (place = PLACE, hours = '0-1440') => {
     const strip = body.firstChild.children[1]
     return strip.style.visibility === 'visible' ? strip.children[1].style.left : null
   }
-  return { still: window.__moonfinStill, up: () => body.children.length > 0, got, send, press, lit, draw }
+  return { still: window.__moonfinStill, asked, up: () => body.children.length > 0, got, send, press, lit, draw }
 }
 
 let s = start()
+assert.deepEqual(s.still.pictures.map((p) => p.src), ['a|b', 'c'])
+s.asked.forEach((xhr) => xhr.onload())
+assert.deepEqual(await Promise.all(s.still.pictures.map((p) => p.bitmap)), ['premultiply a|b', 'none c'])
 s.press(39, 39, 37)
 assert.equal(s.lit(), '398px')
 assert.deepEqual(s.got, [])
