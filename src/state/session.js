@@ -82,8 +82,6 @@ export const afterSignIn = async () => {
   checkSeerrOnSignIn()
     .then(() => {
       const state = seerrState()
-      store.seerrAvailable = !!(state && state.available)
-      store.seerrName = (state && state.displayName) || 'Seerr'
       const info = state && state.pluginInfo
       startServerEvents(info, readLatestSettings)
       if (notificationChoicesKept(info, getServerType())) {
@@ -92,8 +90,6 @@ export const afterSignIn = async () => {
         )
       }
     })
-    .catch(() => {
-      store.seerrAvailable = false
-    })
+    .catch(() => {})
   loadMessages().catch((e) => console.warn('[session] server messages', e))
 }

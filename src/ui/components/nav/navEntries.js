@@ -14,12 +14,12 @@ import { libraryIcon } from '../../../utils/libraryLook.js'
 import { isInGroup, state as partyState } from '../../../state/watchParty.js'
 import { friendsState } from './friends.js'
 
-// `store` is read so a computed that calls this re-runs when the libraries, Seerr or the settings
-// change, and `friendsTick` is a count the style bumps on onFriendsChange, so the Friends button
-// and its badge follow the plugin's answers. [prefs] are the settings Settings' live preview tries.
+// `store` is read so a computed that calls this re-runs when the libraries or the settings change,
+// and `friendsTick` is a count the style bumps on onFriendsChange, so the Friends button and its
+// badge follow the plugin's answers. [prefs] are the settings Settings' live preview tries.
 export const navVisibility = (store, friendsTick = 0, prefs = null) => {
   const s = store.settingsVersion >= 0 ? prefs || settings.all() : {}
-  const seerr = store.seerrAvailable || store.seerrName ? seerrState() : seerrState()
+  const seerr = seerrState()
   const libraries = store.libraries || []
   const kids = isKidsMode(s)
   const hasLiveTv = libraries.some(isLiveTvLibrary)
@@ -42,7 +42,7 @@ export const navVisibility = (store, friendsTick = 0, prefs = null) => {
     showFriends: friends.social && s.showFriendsButton === true,
     friendsBadge: friends.badge,
     librariesIndividually: s.showLibrariesIndividually === true,
-    seerrLabel: seerr.displayName || store.seerrName || 'Seerr',
+    seerrLabel: seerr.displayName,
     // Watch Parties is marked while a room is open or a SyncPlay group is joined. The store's flag
     // means something wider (a title can be picked for a room), so it's only read to recompute.
     watchPartyActive: store.watchPartyActive !== null && (isInGroup() || !!(partyState().party && partyState().party.room)),
