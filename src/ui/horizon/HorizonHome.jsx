@@ -18,9 +18,9 @@ import { ground } from './ground.js'
 import { keepStill } from './launchStill.js'
 
 const NEAR_END = 6
-const WARM_AFTER_MS = 2500
-const WARM_FOR_MS = 1500
-const WEATHER_MS = 30 * 60000
+const UNSEEN_AFTER_MS = 2500
+const UNSEEN_FOR_MS = 1500
+const UNSEEN_AGAIN_MS = 30 * 60000
 const STILL_AFTER_MS = 5000
 export default function HorizonHome(props) {
   const rows = createMemo(() => props.rows.filter(rowName))
@@ -30,7 +30,7 @@ export default function HorizonHome(props) {
   const [places, setPlaces] = createSignal({})
   const [shown, setShown] = createSignal(null)
   const [next, setNext] = createSignal(null)
-  const [warm, setWarm] = createSignal(false)
+  const [worldUnseen, setWorldUnseen] = createSignal(false)
   const [litCard, setLitCard] = createSignal(null)
   let root
 
@@ -63,21 +63,21 @@ export default function HorizonHome(props) {
     }),
   )
 
-  let warmTimer = null
-  const warmUp = (wait) => {
-    warmTimer = setTimeout(() => {
-      setWarm(true)
-      warmTimer = setTimeout(() => {
-        setWarm(false)
-        warmUp(WEATHER_MS)
-      }, WARM_FOR_MS)
+  let unseenTimer = null
+  const drawWorldUnseen = (wait) => {
+    unseenTimer = setTimeout(() => {
+      setWorldUnseen(true)
+      unseenTimer = setTimeout(() => {
+        setWorldUnseen(false)
+        drawWorldUnseen(UNSEEN_AGAIN_MS)
+      }, UNSEEN_FOR_MS)
     }, wait)
   }
-  whenHomeShown().then(() => root && warmUp(WARM_AFTER_MS))
+  whenHomeShown().then(() => root && drawWorldUnseen(UNSEEN_AFTER_MS))
   onCleanup(() => {
     root = null
     clearTimeout(timer)
-    clearTimeout(warmTimer)
+    clearTimeout(unseenTimer)
   })
 
   const opening = createMemo(() =>
@@ -161,7 +161,7 @@ export default function HorizonHome(props) {
       }}
     >
       <FilmSky item={shown()} next={next()} visible={!world()} />
-      <WorldSky visible={world()} warm={warm()} />
+      <WorldSky visible={world()} unseen={worldUnseen()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
       <Strip kind="rows" y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
       <Show when={props.empty}>

@@ -11,10 +11,9 @@ import { along, mirrorX, rtl } from './mirror.js'
 import { factsOf, titleOf } from './facts.js'
 import { nowMs, wallTime } from './clock.js'
 import { phaseOf } from './grounds.js'
-import { LINE_Y } from './look.js'
+import { FADE, LINE_Y, UNSEEN_ALPHA } from './look.js'
 
 const COVER_TOP = { resizeMode: { type: 'cover', clipX: 0.5, clipY: 0.25 } }
-const FADE = { alpha: { duration: 200, easing: 'ease' } }
 const BACKDROP_W = 1400
 const TEXT_W = 820
 const ABOUT_Y = LINE_Y - 36 - 111
@@ -45,9 +44,9 @@ export default function FilmSky(props) {
   return (
     <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : 0} transition={FADE}>
       <view width={1920} height={LINE_Y} color={colors().sky} />
-      <view alpha={shown() ? 1 : 0.001} transition={FADE}>
+      <view alpha={shown() ? 1 : UNSEEN_ALPHA} transition={FADE}>
         <view x={mirrorX(1920 - BACKDROP_W, BACKDROP_W)} width={BACKDROP_W} height={LINE_Y} src={lower() || undefined} textureOptions={COVER_TOP} alpha={lower() ? 1 : 0} onEvent={{ loaded: lowerLoaded }} />
-        <view x={mirrorX(1920 - BACKDROP_W, BACKDROP_W)} width={BACKDROP_W} height={LINE_Y} src={upper() || undefined} textureOptions={COVER_TOP} alpha={!upper() ? 0 : upperOnTop() ? 1 : 0.001} transition={FADE} onEvent={{ loaded: upperLoaded }} />
+        <view x={mirrorX(1920 - BACKDROP_W, BACKDROP_W)} width={BACKDROP_W} height={LINE_Y} src={upper() || undefined} textureOptions={COVER_TOP} alpha={!upper() ? 0 : upperOnTop() ? 1 : UNSEEN_ALPHA} transition={FADE} onEvent={{ loaded: upperLoaded }} />
         <view x={mirrorX(1920 - BACKDROP_W, 380)} width={380} height={LINE_Y} color={colors().sky} />
         <view x={mirrorX(900, 190)} width={190} height={LINE_Y} {...along(colors().sky + 'ff', colors().sky + '99')} />
         <view x={mirrorX(1090, 250)} width={250} height={LINE_Y} {...along(colors().sky + '99', colors().sky + '00')} />
@@ -56,7 +55,7 @@ export default function FilmSky(props) {
       <Index each={facts()}>{(f) => <HzText start={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={colors().ink} />}</Index>
       <HzText start={60} y={ABOUT_Y} w={TEXT_W} lines={3} size={26} lh={37} weight="regular" text={(props.item && props.item.Overview) || ''} color={colors().ink2} />
       <Chip />
-      <view width={1} height={1} alpha={0.001} src={backdropFor(props.next) || undefined} />
+      <view width={1} height={1} alpha={UNSEEN_ALPHA} src={backdropFor(props.next) || undefined} />
     </view>
   )
 }

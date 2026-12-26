@@ -6,10 +6,9 @@ import { degrees, weatherIcon } from './Chip.jsx'
 import { mirrorX, rtl } from './mirror.js'
 import { nowMs, wallTime } from './clock.js'
 import { clockParts, clockText, dayText, word } from './words.js'
-import { LINE_Y } from './look.js'
+import { FADE, LINE_Y, UNSEEN_ALPHA } from './look.js'
 
 const CLOCK = 208
-const FADE = { alpha: { duration: 200, easing: 'ease' } }
 
 export default function WorldSky(props) {
   const time = createMemo(() => clockParts(wallTime()))
@@ -23,8 +22,8 @@ export default function WorldSky(props) {
     return `${word(up ? 'Sunrise' : 'Sunset')} ${clockText(up ? rise : set)}`
   }
   return (
-    <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : props.warm ? 0.001 : 0} transition={FADE}>
-      <ValleySky width={1920} height={LINE_Y} active={props.visible || props.warm} />
+    <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : props.unseen ? UNSEEN_ALPHA : 0} transition={FADE}>
+      <ValleySky width={1920} height={LINE_Y} active={props.visible || props.unseen} />
       <HzText start={clockX()} y={274} size={CLOCK} lh={166} font="jost-clock-web" spacing={spacing()} text={time().time} color={ink()} />
       <HzText start={clockX() + clockW() + 20} y={382} size={56} lh={56} weight="regular" text={time().half} color={ink()} />
       <HzText start={60} y={477} size={36} lh={47} text={dayText(wallTime())} color={ink()} />
