@@ -9,7 +9,7 @@ import HzText from '../../../ui/horizon/HzText.jsx'
 import Shelf from '../../../ui/horizon/Shelf.jsx'
 import Strip from '../../../ui/horizon/Strip.jsx'
 import { titleOf, watchedOf } from '../../../ui/horizon/facts.js'
-import { hz } from '../../../ui/horizon/look.js'
+import { groundColors } from '../../../ui/horizon/look.js'
 import { onward } from '../../../ui/horizon/mirror.js'
 import { keepDockAtFoot } from '../../../ui/horizon/state.js'
 import { word } from '../../../ui/horizon/words.js'
@@ -140,7 +140,7 @@ export default function Horizon(props) {
       <Strip y={586} solid items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
       <Strip y={654} plain items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
       <Show when={caption()}>
-        <HzText end x={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={hz().ink2} />
+        <HzText end x={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={groundColors().ink2} />
       </Show>
       <Show when={sections().length}>
         <Shelf y={720} items={items()} cur={cur()} focused={focused() && zone() === 'cards'} captions={false} />

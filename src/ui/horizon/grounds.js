@@ -1,19 +1,17 @@
-// The same table and names as Couch TV's horizon.css, so the two apps read as one.
-const row = (a, b, dock, tint, ink, ink2, focus, on, glow, line) => ({ a, b, dock, tint, ink, ink2, focus, on, glow, line })
-
+// The same table as Couch TV's horizon.css, so the two apps read as one.
 export const GROUNDS = {
-  night: row('#121d2d', '#0a111c', '#1c293b', '#30415a', '#f1f4f8', '#b7c2d1', '#ffd9a8', '#16202f', '#f0b46e', '#3d4d65'),
-  dawn: row('#3a3446', '#26242f', '#494257', '#665b74', '#fbf2ee', '#d8c8cd', '#ffd8bf', '#2a2130', '#ffab7d', '#75677f'),
-  day: row('#e5ebe3', '#d2dcd1', '#f5f8f3', '#c6d3c5', '#14241c', '#3e5146', '#1f4a37', '#f5f9f5', '#ad4e10', '#b7c5b6'),
-  dusk: row('#36293a', '#211b28', '#453549', '#65495f', '#fdf1ea', '#dac5c4', '#ffd0a4', '#2b1d28', '#ff9d5c', '#745568'),
-  grey: row('#2f3742', '#1f252e', '#3d4653', '#566172', '#f1f4f7', '#c2cad4', '#dfe9f3', '#1c242e', '#f0b27a', '#5d6878'),
-  storm: row('#2c3743', '#1d252e', '#394653', '#53616f', '#f1f5f7', '#c0cbd3', '#e2edf4', '#1a232c', '#f2b777', '#5a6977'),
-  overcast: row('#dfe5e7', '#cdd5d8', '#f2f5f6', '#c0cbd0', '#17232a', '#41505a', '#24414f', '#f4f8fa', '#a5501c', '#b2bfc5'),
-  rain: row('#cbd4d8', '#b9c4c9', '#e3e9eb', '#aab8bf', '#142028', '#374751', '#1f3d4c', '#f2f7fa', '#93430f', '#9dacb4'),
-  snow: row('#eef2f6', '#dde4eb', '#fbfcfe', '#ccd7e2', '#152230', '#40505f', '#23425f', '#f6fafe', '#a94e1c', '#bfccd9'),
-  fog: row('#dbe1e3', '#ccd4d7', '#eff2f3', '#bdc8cc', '#18242a', '#414f56', '#29444f', '#f4f8f9', '#a24e1d', '#b0bcc1'),
-  dust: row('#ead9bd', '#dbc6a4', '#f7ecd8', '#d3ba92', '#2c2011', '#5a4729', '#5b3c14', '#fdf6e8', '#a0420a', '#c7ae86'),
-  dusty: row('#3a2c1f', '#241b13', '#4a3a2a', '#69533c', '#fbf1e2', '#d8c6ab', '#ffdca2', '#2a1f13', '#f7ad5c', '#77603f'),
+  night: { top: '#121d2d', foot: '#0a111c', dock: '#1c293b', tint: '#30415a', ink: '#f1f4f8', ink2: '#b7c2d1', focus: '#ffd9a8', on: '#16202f', glow: '#f0b46e', line: '#3d4d65' },
+  dawn: { top: '#3a3446', foot: '#26242f', dock: '#494257', tint: '#665b74', ink: '#fbf2ee', ink2: '#d8c8cd', focus: '#ffd8bf', on: '#2a2130', glow: '#ffab7d', line: '#75677f' },
+  day: { top: '#e5ebe3', foot: '#d2dcd1', dock: '#f5f8f3', tint: '#c6d3c5', ink: '#14241c', ink2: '#3e5146', focus: '#1f4a37', on: '#f5f9f5', glow: '#ad4e10', line: '#b7c5b6' },
+  dusk: { top: '#36293a', foot: '#211b28', dock: '#453549', tint: '#65495f', ink: '#fdf1ea', ink2: '#dac5c4', focus: '#ffd0a4', on: '#2b1d28', glow: '#ff9d5c', line: '#745568' },
+  grey: { top: '#2f3742', foot: '#1f252e', dock: '#3d4653', tint: '#566172', ink: '#f1f4f7', ink2: '#c2cad4', focus: '#dfe9f3', on: '#1c242e', glow: '#f0b27a', line: '#5d6878' },
+  storm: { top: '#2c3743', foot: '#1d252e', dock: '#394653', tint: '#53616f', ink: '#f1f5f7', ink2: '#c0cbd3', focus: '#e2edf4', on: '#1a232c', glow: '#f2b777', line: '#5a6977' },
+  overcast: { top: '#dfe5e7', foot: '#cdd5d8', dock: '#f2f5f6', tint: '#c0cbd0', ink: '#17232a', ink2: '#41505a', focus: '#24414f', on: '#f4f8fa', glow: '#a5501c', line: '#b2bfc5' },
+  rain: { top: '#cbd4d8', foot: '#b9c4c9', dock: '#e3e9eb', tint: '#aab8bf', ink: '#142028', ink2: '#374751', focus: '#1f3d4c', on: '#f2f7fa', glow: '#93430f', line: '#9dacb4' },
+  snow: { top: '#eef2f6', foot: '#dde4eb', dock: '#fbfcfe', tint: '#ccd7e2', ink: '#152230', ink2: '#40505f', focus: '#23425f', on: '#f6fafe', glow: '#a94e1c', line: '#bfccd9' },
+  fog: { top: '#dbe1e3', foot: '#ccd4d7', dock: '#eff2f3', tint: '#bdc8cc', ink: '#18242a', ink2: '#414f56', focus: '#29444f', on: '#f4f8f9', glow: '#a24e1d', line: '#b0bcc1' },
+  dust: { top: '#ead9bd', foot: '#dbc6a4', dock: '#f7ecd8', tint: '#d3ba92', ink: '#2c2011', ink2: '#5a4729', focus: '#5b3c14', on: '#fdf6e8', glow: '#a0420a', line: '#c7ae86' },
+  dusty: { top: '#3a2c1f', foot: '#241b13', dock: '#4a3a2a', tint: '#69533c', ink: '#fbf1e2', ink2: '#d8c6ab', focus: '#ffdca2', on: '#2a1f13', glow: '#f7ad5c', line: '#77603f' },
 }
 
 const MIN = 60000

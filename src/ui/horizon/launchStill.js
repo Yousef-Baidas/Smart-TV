@@ -10,7 +10,7 @@ import { afterHomeReady, whenHomeShown } from '../../utils/homeReady.js'
 import { isSignInPinEnabled, signInPinFor } from '../../utils/signInPin.js'
 import { sunTimes } from '../sky/index.jsx'
 import { chipBox } from './Chip.jsx'
-import { CARD_W, STEP, hz } from './look.js'
+import { CARD_W, STEP, groundColors } from './look.js'
 import { mirrorX, rtl } from './mirror.js'
 import { STILL_KEY, mayKeepStill, stillHours } from './still.js'
 
@@ -126,7 +126,7 @@ export const keepStill = async (of, count, pose, stays) => {
     return
   }
   const chip = chipBox()
-  whole.fillStyle = hz().dock
+  whole.fillStyle = groundColors().dock
   whole.fillRect(chip.x + 14, 60, chip.w - 28, 56)
 
   const pictures = await Promise.all([whole, row, lit].map(jpeg))

@@ -2,7 +2,7 @@ import { Index, Show, createMemo } from 'solid-js'
 import { textWidth } from '../text.js'
 import HzText from './HzText.jsx'
 import { mirrorX, rtl } from './mirror.js'
-import { RISE, hz } from './look.js'
+import { RISE, groundColors } from './look.js'
 
 const H = 56
 const PAD = 22
@@ -35,10 +35,10 @@ export default function Strip(props) {
         {(p, i) => {
           const cur = () => props.cur === i
           const on = () => cur() && props.focused
-          const ink = () => (on() ? hz().on : cur() || props.solid ? hz().ink : hz().ink2)
+          const ink = () => (on() ? groundColors().on : cur() || props.solid ? groundColors().ink : groundColors().ink2)
           return (
             <view x={mirrorX(edge() + p().x, p().w)} width={p().w} height={H} alpha={inside(p()) ? 1 : 0}>
-              <view width={p().w} height={H} borderRadius={14} color={on() ? hz().focus : props.solid ? hz().dock : hz().tint} alpha={props.solid || on() || (cur() && !props.plain) ? 1 : 0} />
+              <view width={p().w} height={H} borderRadius={14} color={on() ? groundColors().focus : props.solid ? groundColors().dock : groundColors().tint} alpha={props.solid || on() || (cur() && !props.plain) ? 1 : 0} />
               <Show when={p().icon}>
                 <view x={mirrorX(PAD, 28, p().w)} y={14} width={28} height={28} src={p().icon} color={ink()} />
               </Show>

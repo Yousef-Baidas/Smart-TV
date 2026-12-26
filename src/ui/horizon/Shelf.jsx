@@ -6,7 +6,7 @@ import { cardImage } from './cardImage.js'
 import HzText from './HzText.jsx'
 import { mirrorX, rtl } from './mirror.js'
 import { titleOf, watchedOf } from './facts.js'
-import { CARD_H, CARD_W, COVER, RISE, STEP, hz } from './look.js'
+import { CARD_H, CARD_W, COVER, RISE, STEP, groundColors } from './look.js'
 
 const SEEN = 5
 const SLOTS = 8
@@ -62,14 +62,14 @@ export default function Shelf(props) {
           const watched = () => watchedOf(c().item)
           return (
             <view x={at(c().i)} y={on() ? LIFT : 0} width={CARD_W} height={CARD_H} alpha={c().there ? 1 : 0} transition={{ y: RISE }}>
-              <view width={CARD_W} height={CARD_H} borderRadius={14} color={hz().tint} />
+              <view width={CARD_W} height={CARD_H} borderRadius={14} color={groundColors().tint} />
               <view width={CARD_W} height={CARD_H} borderRadius={14} src={cardImage(c().item, props.captions !== false) || undefined} textureOptions={COVER} border={{ width: 1, color: hex(theme().isLight ? '#0000001a' : '#ffffff1a') }} alpha={c().item ? 1 : 0} />
               <Show when={watched() > 0}>
                 <view y={CARD_H - 10} width={CARD_W} height={10} borderRadius={[0, 0, 10, 10]} color="#10161dff" />
-                <view x={mirrorX(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={hz().glow} />
+                <view x={mirrorX(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={groundColors().glow} />
               </Show>
               <Show when={props.captions !== false && c().item}>
-                <HzText x={0} y={CARD_H + 16} room={CARD_W} w={CARD_W} size={26} lh={34} text={titleOf(c().item)} color={on() ? hz().ink : hz().ink2} />
+                <HzText x={0} y={CARD_H + 16} room={CARD_W} w={CARD_W} size={26} lh={34} text={titleOf(c().item)} color={on() ? groundColors().ink : groundColors().ink2} />
               </Show>
             </view>
           )
@@ -83,7 +83,7 @@ export default function Shelf(props) {
         height={CARD_H + 18}
         borderRadius={23}
         color="#00000000"
-        border={{ width: 5, color: hex(hz().focus) }}
+        border={{ width: 5, color: hex(groundColors().focus) }}
         alpha={props.focused && count() > 0 ? 1 : 0}
       />
     </view>

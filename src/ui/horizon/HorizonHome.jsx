@@ -13,7 +13,7 @@ import { dockFocus, keepDockAtFoot, setRestingOn } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
-import { SETTLE_MS, hz } from './look.js'
+import { SETTLE_MS, groundColors } from './look.js'
 import { ground } from './ground.js'
 import { keepStill } from './launchStill.js'
 
@@ -165,7 +165,7 @@ export default function HorizonHome(props) {
       <Ground watched={world() ? 0 : watchedOf(shown())} />
       <Strip y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
       <Show when={props.empty}>
-        <HzText x={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={hz().ink2} />
+        <HzText x={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={groundColors().ink2} />
       </Show>
       <Shelf y={664} items={items()} cur={posed() ?? cur()} focused={posed() === null ? focused() && zone() === 'cards' : posed() >= 0} />
     </view>

@@ -12,7 +12,7 @@ assert.deepEqual(day.map((h) => groundOf('dust', at(h), sun)), ['dusty', 'dusty'
 Object.keys(GROUNDS).forEach((k) => {
   const g = GROUNDS[k]
   const reads = (ink, fill, least) => assert.ok(contrastRatio('#FF' + ink.slice(1), '#FF' + fill.slice(1)) >= least, `${k}: ${ink} on ${fill}`)
-  ;[g.a, g.b, g.dock].forEach((fill) => {
+  ;[g.top, g.foot, g.dock].forEach((fill) => {
     reads(g.ink, fill, 4.5)
     reads(g.ink2, fill, 4.5)
     reads(g.focus, fill, 3)
