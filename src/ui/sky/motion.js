@@ -4,7 +4,7 @@ export const W = 1920
 export const OPEN_H = 560
 export const STRIP_H = 145
 
-const DRIFT = { clear: 900, cloud: 420, overcast: 480, rain: 300, storm: 240, snow: 540, dust: 260 }
+const DRIFT_SECS = { clear: 900, cloud: 420, overcast: 480, rain: 300, storm: 240, snow: 540, dust: 260 }
 export const MISTS = {
   fog: [{ y: 210, h: 230, secs: 300 }, { y: 300, h: 300, secs: 170 }],
   dust: [{ y: 60, h: 270, secs: 75 }, { y: 250, h: 330, secs: 42 }],
@@ -22,7 +22,7 @@ export const FLASH_Y = -10
 // in between. What falls or blows needs 30 a second.
 export const stepOf = (kind) => (FALLING[kind] || kind === 'dust' ? 33 : kind === 'clear' ? 200 : 100)
 
-export const drift = (node, kind) => ({ node, does: 'drift', ms: DRIFT[kind] * 1000, back: kind === 'dust' })
+export const drift = (node, kind) => ({ node, does: 'drift', ms: DRIFT_SECS[kind] * 1000, back: kind === 'dust' })
 export const mist = (node, m, kind) => ({ node, does: 'drift', ms: m.secs * 1000, back: kind === 'dust' })
 export const fall = (node, name) => {
   const f = FALLS[name]

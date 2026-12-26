@@ -65,7 +65,7 @@ export const dayTimes = (ms) => {
   return { rise: cross(start, noon, true), set: cross(noon, start + DAY, false) }
 }
 
-export const standing = (ms) => {
+export const sunAndMoonAt = (ms) => {
   const s = sunAt(ms)
   const half = Math.acos((Math.sin(HORIZON * DEG) - Math.sin(LAT) * Math.sin(s.dec)) / (Math.cos(LAT) * Math.cos(s.dec))) / DEG
   return { at: ms, alt: s.alt, ha: s.ha, dayFrac: 0.5 + s.ha / (2 * half), moon: moonAt(ms) }

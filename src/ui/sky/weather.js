@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js'
 import { currentLocale } from '../../services/i18n.js'
-import { AMMAN, dayTimes, standing, sunAt } from './sun.js'
+import { AMMAN, dayTimes, sunAndMoonAt, sunAt } from './sun.js'
 import { fresh, toReading } from './reading.js'
 import { toneOf } from './light.js'
 
@@ -46,7 +46,7 @@ const settled = (now) => (Math.abs(sunAt(now).alt) < 12 ? now : now - (now % (5 
 const look = () => {
   const now = clock()
   const r = current(now)
-  return { kind: r ? r.kind : 'clear', rtl: /^(ar|fa|ur)\b/i.test(currentLocale()), ...standing(settled(now)) }
+  return { kind: r ? r.kind : 'clear', rtl: /^(ar|fa|ur)\b/i.test(currentLocale()), ...sunAndMoonAt(settled(now)) }
 }
 
 const same = (a, b) => a === b || (!!a && !!b && a.at === b.at && a.kind === b.kind && a.tempC === b.tempC)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { dayTimes, moonAt, standing, sunAt } from './sun.js'
+import { dayTimes, moonAt, sunAndMoonAt, sunAt } from './sun.js'
 import { KINDS, fresh, kindOf, toReading } from './reading.js'
 import { STRIPS, airOf, cloudLook, landLook, mistLook, sunSpot, toneOf } from './light.js'
 import { skyPictures } from './paint.js'
@@ -28,8 +28,8 @@ assert.equal(dayTimes(utc('2026-12-25T09:00Z')).set, utc('2026-12-25T14:39Z'), '
 assert.ok(sunAt(summer.rise).ha < 0 && sunAt(summer.set).ha > 0)
 assert.equal(dayTimes(utc('2026-12-21T20:59Z')).rise, winter.rise)
 assert.ok(dayTimes(utc('2026-12-21T21:00Z')).rise > winter.set)
-near(standing(summer.rise).dayFrac, 0, 0.01, 'the day starts at sunrise')
-near(standing(winter.set).dayFrac, 1, 0.01, 'and ends at sunset')
+near(sunAndMoonAt(summer.rise).dayFrac, 0, 0.01, 'the day starts at sunrise')
+near(sunAndMoonAt(winter.set).dayFrac, 1, 0.01, 'and ends at sunset')
 
 // The eclipses of 12 August 2026 (new, 17:46 UTC) and 28 August 2026 (full, 04:13 UTC).
 assert.ok(moonAt(utc('2026-08-12T17:46Z')).lit < 0.01, 'new moon')
@@ -71,7 +71,7 @@ const numbers = (v) => (Array.isArray(v) ? v.forEach(numbers) : typeof v === 'nu
 KINDS.forEach((kind) => {
   for (let m = 0; m < 1440; m += 5) {
     for (const rtl of [false, true]) {
-      const s = { kind, rtl, ...standing(now + m * MIN) }
+      const s = { kind, rtl, ...sunAndMoonAt(now + m * MIN) }
       const air = airOf(s)
       const land = landLook(s, air)
       numbers([Object.values(air), mistLook(s).map((mist) => [mist.color, mist.alpha]), land.blend, land.dusk, land.spill])
