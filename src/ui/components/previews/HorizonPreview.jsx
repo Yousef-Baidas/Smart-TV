@@ -1,5 +1,7 @@
 import { Show, createMemo, createSignal, onCleanup } from 'solid-js'
-import { homeRowsShown, onHomeRowsShown } from '../../../state/homeRows.js'
+import { homeRowsShown, homeSections, onHomeRowsShown } from '../../../state/homeRows.js'
+import * as settings from '../../../state/settings.js'
+import { HORIZON } from '../../../theme/horizon.js'
 import Dock from '../nav/Dock.jsx'
 import FilmSky from '../../horizon/FilmSky.jsx'
 import Ground from '../../horizon/Ground.jsx'
@@ -19,7 +21,7 @@ export default function HorizonPreview(props) {
   const rows = createMemo(() => {
     tick()
     const shown = homeRowsShown().rows
-    return Object.keys(shown).flatMap((id) => shown[id]).filter((r) => r.items.length && r.items[0].Type)
+    return homeSections({ ...settings.all(), look: HORIZON }).sections.flatMap(({ id }) => shown[id] || [])
   })
   const row = () => rows()[0]
   const item = () => (row() ? row().items[0] : null)

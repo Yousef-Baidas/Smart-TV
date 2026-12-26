@@ -78,7 +78,7 @@ const previewEntries = (s, store, rail, hasLiveTv) => {
       showMessages: s.showServerMessagesButton === true,
       showFriends: friendsState().social && s.showFriendsButton === true,
       librariesIndividually: s.showLibrariesIndividually === true && !!libraries,
-      seerrLabel: seerr.displayName || store.seerrName || 'Seerr',
+      seerrLabel: seerr.displayName,
     },
     { side: rail },
   )

@@ -15,9 +15,7 @@ const initialState = () => ({
   navVisible: true,
   navSection: 'home',
   libraries: [],
-  seerrAvailable: false,
   watchPartyActive: false,
-  seerrName: 'Seerr',
   settingsVersion: 0,
   audio: null,
 })

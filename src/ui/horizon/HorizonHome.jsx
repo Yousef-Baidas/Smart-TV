@@ -21,13 +21,10 @@ const WARM_AFTER_MS = 2500
 const WARM_FOR_MS = 1500
 const WEATHER_MS = 30 * 60000
 const STILL_AFTER_MS = 5000
-// The dock opens the libraries, and these rows draw something other than titles.
-const shows = (r) => !(r.isTileRow || r.isGameRow || r.isWatchingNowRow)
-
 // Home's rows as Horizon draws them: one row at a time under the names of them all, with the title in
 // focus in the sky. Home.jsx loads the rows and hears what's picked.
 export default function HorizonHome(props) {
-  const rows = createMemo(() => props.rows.filter(shows))
+  const rows = createMemo(() => props.rows.filter(rowName))
   const [key, setKey] = createSignal('')
   const [zone, setZone] = createSignal('cards')
   const [focused, setFocused] = createSignal(false)
@@ -126,7 +123,7 @@ export default function HorizonHome(props) {
         root = n
         n.focusRow = (i) => {
           const r = props.rows[i]
-          if (!r || !shows(r)) return
+          if (!r || !rowName(r)) return
           batch(() => {
             setKey(r.key)
             setZone('cards')
