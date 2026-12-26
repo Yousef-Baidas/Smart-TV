@@ -1635,7 +1635,13 @@ const NOT_IN_HORIZON = [
 	'navAppearance', 'navbarPosition', 'topNavbarStyle', 'sidebarStyle', 'navbarColor', 'navbarOpacity', 'navbarAlwaysExpanded',
 	'showLibrariesInToolbar', 'showLibrariesIndividually', 'focusBorderColor', 'mediaBar', 'modernCardTransitionSpeed',
 	'modernHomeRowsPadding', 'classicHomeRowsPadding', 'fullScreenRows', 'homeRowsPosterSize', 'homeBackdropStyle',
-	'mediaPreviewMode', 'previewAudioEnabled', 'previewVolume', 'detailScreenStyle', 'runSetupAgain'
+	'mediaPreviewMode', 'previewAudioEnabled', 'previewVolume', 'detailScreenStyle', 'runSetupAgain',
+	'homeRows', 'externalSources', 'imdbLists', 'externalTmdbLists', 'seasonalRow', 'externalCalendars', 'seerrHomeRows',
+	'externalCustomRows', 'mediaTypeBadgeBehavior'
+];
+const HORIZON_ROW_OPTIONS = [
+	'continueWatchingAndNextUp', 'mergeContinueWatchingNextUp', 'continueWatchingDefaultAction', 'nextUpMaxDays',
+	'recentlyAdded', 'hideWatchedInRecentRows'
 ];
 const outsideHorizon = (entry) => {
 	const when = entry.when;
@@ -1643,7 +1649,9 @@ const outsideHorizon = (entry) => {
 };
 SETTINGS_SCHEMA.forEach((category) => category.subcategories.forEach((sub) => {
 	if (NOT_IN_HORIZON.indexOf(sub.id) >= 0) outsideHorizon(sub);
-	sub.rows.filter((row) => NOT_IN_HORIZON.indexOf(row.key || row.id) >= 0).forEach(outsideHorizon);
+	sub.rows.filter((row) => (sub.id === 'rowOptions'
+		? HORIZON_ROW_OPTIONS.indexOf(row.key || row.id) < 0
+		: NOT_IN_HORIZON.indexOf(row.key || row.id) >= 0)).forEach(outsideHorizon);
 }));
 
 export const SCHEMA_BY_KEY = SETTINGS_SCHEMA.reduce((acc, category) => {

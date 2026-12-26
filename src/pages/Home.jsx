@@ -61,7 +61,7 @@ const NEAR_ROWS_BELOW = 5
 const FIRST_PHASE = { resume: true, nextup: true, 'continue-nextup': true, 'library-tiles': true, librarybuttons: true, livetv: true }
 // What refreshVolatileData and refreshRecentRows read again.
 const VOLATILE = { resume: true, nextup: true, 'continue-nextup': true, onnow: true }
-const RECENT = { 'latest-media': true, 'recently-released': true }
+const RECENT = { 'latest-media': true, 'recently-released': true, 'recently-added': true, 'short-films': true }
 // The rows a reread may empty. Their failed reads come back as null, while the other loaders turn a
 // failure into an empty list, so those keep their cards when a reread comes back empty.
 const CLEARABLE = { resume: true, nextup: true, 'continue-nextup': true, resumeaudio: true }

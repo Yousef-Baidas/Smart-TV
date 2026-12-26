@@ -17,8 +17,8 @@ const AR = {
   Calendar: 'التقويم',
   'Now Playing': 'يُعرض الآن',
   'Continue watching': 'متابعة المشاهدة',
-  'Next up': 'التالي',
   'Recently added': 'أضيف حديثًا',
+  'Films under two hours': 'أفلام أقل من ساعتين',
   Resume: 'متابعة',
   Play: 'تشغيل',
   'Start over': 'من البداية',
@@ -97,13 +97,14 @@ export const episodeText = (season, episode) => {
 }
 export const seasonsText = (n) => (ar() ? arCount(n, 'موسم', 'موسمان', 'مواسم') : n === 1 ? '1 season' : `${n} seasons`)
 
-// The server names these rows in its own language, by library.
-const AR_NEW = { Movies: 'جديد الأفلام', Shows: 'جديد المسلسلات', 'TV Shows': 'جديد المسلسلات', Anime: 'جديد الأنمي' }
-const arabicRow = (title) => {
-  const library = (/^Recently Added (.+)$/.exec(title) || [])[1]
-  return library ? AR_NEW[library] || `الجديد في ${library}` : title
+const ROWS = {
+  resume: 'Continue watching',
+  'continue-nextup': 'Continue watching',
+  'recently-added': 'Recently added',
+  'short-films': 'Films under two hours',
 }
-
-const ROWS = { resume: 'Continue watching', 'continue-nextup': 'Continue watching', nextup: 'Next up' }
-// A row's name on the strip. Its own title says which library it's from.
-export const rowName = (row) => (ROWS[row.key] ? word(ROWS[row.key]) : ar() ? arabicRow(row.title || '') : row.title || '')
+// A row's name on the strip, the same while it loads. '' for a row of another look.
+export const rowName = (row) => {
+  const name = ROWS[row.id.replace(/^ph-/, '')]
+  return name ? word(name) : ''
+}
