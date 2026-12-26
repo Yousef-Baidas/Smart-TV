@@ -19,6 +19,7 @@ const LONGEST_MS = 4000
 const ROW_TOP = 644
 const ROW_H = 272
 const SEEN = 5
+const POSE_GAP_MS = 60
 let kept = ''
 
 const drop = () => {
@@ -89,8 +90,9 @@ const jpeg = (c) =>
   )
 
 // Keeps Home as it stands for src/start.js, with its first row once with no card lit and once with each.
-// [pose] lights the card it's given. Nothing of this shows: the screen only gets a task's last frame.
-export const keepStill = (of, count, pose) => {
+// [pose] lights the card it's given, and [stays] says whether Home still stands as it did. Nothing of this
+// shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
+export const keepStill = async (of, count, pose, stays) => {
   if (of === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))
   if (!mayKeepStill(settings.all(), getStore(), hasPin)) return
@@ -103,28 +105,37 @@ export const keepStill = (of, count, pose) => {
   const whole = canvas(1920, 1080)
   const row = canvas(1920, ROW_H)
   const lit = canvas(seen * STEP, ROW_H)
-
-  const seenPictures = picturesOf(getRenderer())
-  Config.animationsEnabled = false
-  for (let i = 0; i < seen; i++) {
-    pose(i)
+  const draw = (card) => {
+    pose(card)
     stage.drawFrame()
-    lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)
   }
-  pose(-1)
-  stage.drawFrame()
-  row.drawImage(drawn, 0, -ROW_TOP)
-  pose(null)
-  stage.drawFrame()
-  Config.animationsEnabled = true
-  whole.drawImage(drawn, 0, 0)
+  const take = (card, copy) =>
+    new Promise((resolve) => setTimeout(resolve, POSE_GAP_MS)).then(() => {
+      if (kept !== of || !stays()) return false
+      Config.animationsEnabled = false
+      draw(card)
+      copy()
+      if (card !== null) draw(null)
+      Config.animationsEnabled = true
+      return true
+    })
+
+  const poses = [
+    [null, () => whole.drawImage(drawn, 0, 0)],
+    [-1, () => row.drawImage(drawn, 0, -ROW_TOP)],
+  ]
+  for (let i = 0; i < seen; i++) poses.push([i, () => lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)])
+  for (const [card, copy] of poses) {
+    if (await take(card, copy)) continue
+    if (kept === of) kept = ''
+    return
+  }
   const chip = chipBox()
   whole.fillStyle = hz().dock
   whole.fillRect(chip.x + 14, 60, chip.w - 28, 56)
 
-  Promise.all([whole, row, lit].map(jpeg)).then((pictures) => {
-    if (kept !== of) return
-    const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
-    localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], seenPictures].join(' '))
-  })
+  const pictures = await Promise.all([whole, row, lit].map(jpeg))
+  if (kept !== of) return
+  const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
+  localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], picturesOf(getRenderer())].join(' '))
 }

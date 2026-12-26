@@ -88,7 +88,7 @@ export default function HorizonHome(props) {
   createEffect(() => {
     const of = opening()
     if (!of) return
-    const rest = setTimeout(() => keepStill(of, items().length, setPosed), STILL_AFTER_MS)
+    const rest = setTimeout(() => keepStill(of, items().length, setPosed, () => opening() === of), STILL_AFTER_MS)
     onCleanup(() => clearTimeout(rest))
   })
 
