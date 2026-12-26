@@ -69,7 +69,7 @@ export default function Shelf(props) {
                 <view x={mirrorX(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={groundColors().glow} />
               </Show>
               <Show when={props.captions !== false && c().item}>
-                <HzText x={0} y={CARD_H + 16} room={CARD_W} w={CARD_W} size={26} lh={34} text={titleOf(c().item)} color={on() ? groundColors().ink : groundColors().ink2} />
+                <HzText start={0} y={CARD_H + 16} within={CARD_W} w={CARD_W} size={26} lh={34} text={titleOf(c().item)} color={on() ? groundColors().ink : groundColors().ink2} />
               </Show>
             </view>
           )

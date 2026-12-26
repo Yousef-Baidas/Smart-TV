@@ -2,12 +2,13 @@ import { fontFor } from '../text.js'
 import { rtl } from './mirror.js'
 
 export default function HzText(props) {
-  const room = () => props.room || 1920
-  const fromRight = () => rtl() !== !!props.end
+  const within = () => props.within || 1920
+  const x = () => props.start ?? props.end
+  const fromRight = () => rtl() !== (props.end !== undefined)
   const spare = () => (props.lines > 1 ? 0 : Math.round(props.size * 0.3))
   return (
     <text
-      x={rtl() ? room() - props.x : props.x}
+      x={rtl() ? within() - x() : x()}
       y={props.y - spare()}
       mountX={fromRight() ? 1 : 0}
       textAlign={fromRight() && props.w ? 'right' : undefined}

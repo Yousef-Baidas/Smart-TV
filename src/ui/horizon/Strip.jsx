@@ -42,7 +42,7 @@ export default function Strip(props) {
               <Show when={p().icon}>
                 <view x={mirrorX(PAD, 28, p().w)} y={14} width={28} height={28} src={p().icon} color={ink()} />
               </Show>
-              <HzText x={PAD + p().lead} y={11} room={p().w} size={28} lh={34} text={p().label} color={ink()} />
+              <HzText start={PAD + p().lead} y={11} within={p().w} size={28} lh={34} text={p().label} color={ink()} />
             </view>
           )
         }}

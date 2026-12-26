@@ -140,7 +140,7 @@ export default function Horizon(props) {
       <Strip y={586} solid items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
       <Strip y={654} plain items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
       <Show when={caption()}>
-        <HzText end x={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={groundColors().ink2} />
+        <HzText end={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={groundColors().ink2} />
       </Show>
       <Show when={sections().length}>
         <Shelf y={720} items={items()} cur={cur()} focused={focused() && zone() === 'cards'} captions={false} />

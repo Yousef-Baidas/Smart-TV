@@ -70,9 +70,9 @@ export default function FilmSky(props) {
         <view x={mirrorX(900, 190)} width={190} height={LINE_Y} {...along(c().sky + 'ff', c().sky + '99')} />
         <view x={mirrorX(1090, 250)} width={250} height={LINE_Y} {...along(c().sky + '99', c().sky + '00')} />
       </view>
-      <Index each={title()}>{(line) => <HzText x={60} y={line().y} size={76} lh={line().lh} spacing={spacing()} text={line().said} color={c().ink} />}</Index>
-      <Index each={facts()}>{(f) => <HzText x={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={c().ink} />}</Index>
-      <HzText x={60} y={ABOUT_Y} w={TEXT_W} lines={3} size={26} lh={37} weight="regular" text={(props.item && props.item.Overview) || ''} color={c().ink2} />
+      <Index each={title()}>{(line) => <HzText start={60} y={line().y} size={76} lh={line().lh} spacing={spacing()} text={line().said} color={c().ink} />}</Index>
+      <Index each={facts()}>{(f) => <HzText start={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={c().ink} />}</Index>
+      <HzText start={60} y={ABOUT_Y} w={TEXT_W} lines={3} size={26} lh={37} weight="regular" text={(props.item && props.item.Overview) || ''} color={c().ink2} />
       <Chip />
       <view width={1} height={1} alpha={0.001} src={backdropFor(props.next) || undefined} />
     </view>

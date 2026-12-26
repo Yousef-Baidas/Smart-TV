@@ -25,19 +25,19 @@ export default function WorldSky(props) {
   return (
     <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : props.warm ? 0.001 : 0} transition={FADE}>
       <ValleySky width={1920} height={LINE_Y} active={props.visible || props.warm} />
-      <HzText x={clockX()} y={274} size={CLOCK} lh={166} font="jost-clock-web" spacing={spacing()} text={time().time} color={ink()} />
-      <HzText x={clockX() + clockW() + 20} y={382} size={56} lh={56} weight="regular" text={time().half} color={ink()} />
-      <HzText x={60} y={477} size={36} lh={47} text={dayText(wallTime())} color={ink()} />
+      <HzText start={clockX()} y={274} size={CLOCK} lh={166} font="jost-clock-web" spacing={spacing()} text={time().time} color={ink()} />
+      <HzText start={clockX() + clockW() + 20} y={382} size={56} lh={56} weight="regular" text={time().half} color={ink()} />
+      <HzText start={60} y={477} size={36} lh={47} text={dayText(wallTime())} color={ink()} />
       <Show when={weather()} keyed>
         {(w) => (
           <view>
-            <HzText end x={1860} y={303} size={96} lh={104} font="jost-light-web" text={degrees(w)} color={ink()} />
+            <HzText end={1860} y={303} size={96} lh={104} font="jost-light-web" text={degrees(w)} color={ink()} />
             <view x={mirrorX(1860 - textWidth(degrees(w), 96, 'light') - 20 - 64, 64)} y={324} width={64} height={64} src={weatherIcon(w.kind, 'hzsky')} color={ink()} />
-            <HzText end x={1860} y={430} size={36} lh={47} text={word(w.kind)} color={ink()} />
+            <HzText end={1860} y={430} size={36} lh={47} text={word(w.kind)} color={ink()} />
           </view>
         )}
       </Show>
-      <HzText end x={1860} y={477} size={36} lh={47} text={sun()} color={ink()} />
+      <HzText end={1860} y={477} size={36} lh={47} text={sun()} color={ink()} />
     </view>
   )
 }

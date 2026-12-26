@@ -31,9 +31,9 @@ export default function Chip() {
     <view x={box().x} y={60} width={box().w} height={56} borderRadius={14} color={groundColors().dock}>
       <Show when={box().temp}>
         <view x={mirrorX(22, 32, box().w)} y={12} width={32} height={32} src={box().icon} color={groundColors().ink} />
-        <HzText x={64} y={11} room={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().temp} color={groundColors().ink} />
+        <HzText start={64} y={11} within={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().temp} color={groundColors().ink} />
       </Show>
-      <HzText x={box().timeX} y={11} room={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().time} color={groundColors().ink} />
+      <HzText start={box().timeX} y={11} within={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().time} color={groundColors().ink} />
     </view>
   )
 }
