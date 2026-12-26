@@ -34,13 +34,13 @@ export default function HorizonPreview(props) {
           when={props.details}
           fallback={
             <>
-              <Strip y={586} items={names()} cur={0} />
+              <Strip kind="rows" y={586} items={names()} cur={0} />
               <Shelf y={664} items={row() ? row().items : null} cur={0} focused />
             </>
           }
         >
-          <Strip y={586} solid items={actions()} cur={0} focused />
-          <Strip y={654} plain items={[{ key: 'similar', label: word('More from your library') }]} cur={0} />
+          <Strip kind="actions" y={586} items={actions()} cur={0} focused />
+          <Strip kind="headings" y={654} items={[{ key: 'similar', label: word('More from your library') }]} cur={0} />
           <Shelf y={720} items={row() ? row().items : null} cur={0} captions={false} />
         </Show>
         <Dock still={props.details ? 'none' : 'home'} />

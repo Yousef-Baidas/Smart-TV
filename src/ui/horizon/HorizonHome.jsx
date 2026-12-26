@@ -163,7 +163,7 @@ export default function HorizonHome(props) {
       <FilmSky item={shown()} next={next()} visible={!world()} />
       <WorldSky visible={world()} warm={warm()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
-      <Strip y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
+      <Strip kind="rows" y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
       <Show when={props.empty}>
         <HzText start={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={groundColors().ink2} />
       </Show>

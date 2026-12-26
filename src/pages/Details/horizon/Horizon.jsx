@@ -137,8 +137,8 @@ export default function Horizon(props) {
     >
       <FilmSky item={item()} visible />
       <Ground watched={watchedOf(item())} />
-      <Strip y={586} solid items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
-      <Strip y={654} plain items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
+      <Strip kind="actions" y={586} items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
+      <Strip kind="headings" y={654} items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
       <Show when={caption()}>
         <HzText end={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={groundColors().ink2} />
       </Show>

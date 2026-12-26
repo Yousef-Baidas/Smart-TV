@@ -10,8 +10,10 @@ const GAP = 12
 const HEADINGS_W = 1160
 
 export default function Strip(props) {
-  const room = () => (props.plain ? HEADINGS_W : 1800)
-  const edge = () => (props.plain ? 60 - PAD : 60)
+  const headings = () => props.kind === 'headings'
+  const actions = () => props.kind === 'actions'
+  const room = () => (headings() ? HEADINGS_W : 1800)
+  const edge = () => (headings() ? 60 - PAD : 60)
   const pills = createMemo(() => {
     let x = 0
     return props.items.map((it) => {
@@ -28,17 +30,17 @@ export default function Strip(props) {
     if (!p || last.x + last.w <= room()) return 0
     return Math.max(0, Math.min(last.x + last.w - room(), p.x + p.w / 2 - room() / 2))
   })
-  const inside = (p) => !props.plain || (p.x >= slide() - 1 && p.x + p.w <= slide() + room() + 1)
+  const inside = (p) => !headings() || (p.x >= slide() - 1 && p.x + p.w <= slide() + room() + 1)
   return (
     <view x={rtl() ? slide() : -slide()} y={props.y} width={1920} height={H} transition={{ x: RISE }}>
       <Index each={pills()}>
         {(p, i) => {
           const cur = () => props.cur === i
           const on = () => cur() && props.focused
-          const ink = () => (on() ? groundColors().on : cur() || props.solid ? groundColors().ink : groundColors().ink2)
+          const ink = () => (on() ? groundColors().on : cur() || actions() ? groundColors().ink : groundColors().ink2)
           return (
             <view x={mirrorX(edge() + p().x, p().w)} width={p().w} height={H} alpha={inside(p()) ? 1 : 0}>
-              <view width={p().w} height={H} borderRadius={14} color={on() ? groundColors().focus : props.solid ? groundColors().dock : groundColors().tint} alpha={props.solid || on() || (cur() && !props.plain) ? 1 : 0} />
+              <view width={p().w} height={H} borderRadius={14} color={on() ? groundColors().focus : actions() ? groundColors().dock : groundColors().tint} alpha={actions() || on() || (cur() && !headings()) ? 1 : 0} />
               <Show when={p().icon}>
                 <view x={mirrorX(PAD, 28, p().w)} y={14} width={28} height={28} src={p().icon} color={ink()} />
               </Show>
