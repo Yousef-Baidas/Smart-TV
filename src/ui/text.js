@@ -9,6 +9,7 @@ import { MSDF_CHARS } from './msdfChars.js'
 import { MSDF_GAPS } from './msdfGaps.js'
 import { assetUrl } from '../utils/assetUrl.js'
 import { spacedLength } from './letterSpacing.js'
+import { afterHomeReady } from '../utils/homeReady.js'
 
 // A plain object: Chrome 38's native Set won't take a string to iterate.
 const covered = {}
@@ -222,13 +223,16 @@ const hintedAdvance = (family, size, text) => {
   return w
 }
 // index.jsx hands over its font list, so every SDF family is measured from the TTF it's drawn from.
-// Roboto is awaited before launch (textReady) and the rest load in the background.
-export const measureFonts = (fonts) => {
-  fonts.forEach((f) => {
-    if (f.type !== 'msdf') return
-    SDF_FILES[f.family] = f.file
-    if (!ROBOTO_KEY[f.family]) loadFace(f.family, f.file)
-  })
+// Roboto is awaited before launch (textReady) and the rest load in the background, the ones
+// `first` turns down after Home has shown.
+export const measureFonts = (fonts, first) => {
+  const rest = fonts.filter((f) => f.type === 'msdf' && !ROBOTO_KEY[f.family])
+  fonts.forEach((f) => f.type === 'msdf' && (SDF_FILES[f.family] = f.file))
+  const load = (f) => loadFace(f.family, f.file)
+  if (first) {
+    rest.filter(first).forEach(load)
+    afterHomeReady().then(() => rest.forEach(load))
+  } else rest.forEach(load)
   if (typeof window !== 'undefined') window.__moonfinAdvance = hintedAdvance
   return textReady()
 }

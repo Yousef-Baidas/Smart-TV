@@ -9,7 +9,7 @@ import HzText from './HzText.jsx'
 import Shelf from './Shelf.jsx'
 import Strip from './Strip.jsx'
 import WorldSky from './WorldSky.jsx'
-import { dockFocus, keepDockAtFoot } from './state.js'
+import { dockFocus, keepDockAtFoot, setRestingOn } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
@@ -33,6 +33,7 @@ export default function HorizonHome(props) {
   const [shown, setShown] = createSignal(null)
   const [next, setNext] = createSignal(null)
   const [warm, setWarm] = createSignal(false)
+  const [posed, setPosed] = createSignal(null)
   let root
 
   const at = createMemo(() => Math.max(0, rows().findIndex((r) => r.key === key())))
@@ -47,6 +48,7 @@ export default function HorizonHome(props) {
     return r && items() ? Math.max(0, Math.min(items().length - 1, places()[r.key] || 0)) : 0
   })
   const item = createMemo(() => (items() && items()[cur()]) || null)
+  createEffect(() => setRestingOn(props.active ? shown() : null))
   const world = () => props.active && dockFocus()
   keepDockAtFoot(() => props.active)
 
@@ -88,7 +90,7 @@ export default function HorizonHome(props) {
   createEffect(() => {
     const of = opening()
     if (!of) return
-    const rest = setTimeout(() => keepStill(of), STILL_AFTER_MS)
+    const rest = setTimeout(() => keepStill(of, items().length, setPosed, () => opening() === of), STILL_AFTER_MS)
     onCleanup(() => clearTimeout(rest))
   })
 
@@ -169,7 +171,7 @@ export default function HorizonHome(props) {
       <Show when={props.empty}>
         <HzText x={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={hz().ink2} />
       </Show>
-      <Shelf y={664} items={items()} cur={cur()} focused={focused() && zone() === 'cards'} />
+      <Shelf y={664} items={items()} cur={posed() ?? cur()} focused={posed() === null ? focused() && zone() === 'cards' : posed() >= 0} />
     </view>
   )
 }

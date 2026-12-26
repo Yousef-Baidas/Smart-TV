@@ -5,11 +5,14 @@ import { afterDraw } from './afterDraw.js'
 const BACKDROP_AREA = 1036800
 const waiting = (t, area) => {
   const n = t.shownBy
-  return (t.state === 'initial' || t.state === 'loading') && !!n && n.renderState === 8 && n.worldAlpha > 0 && n.props.w * n.props.h >= area
+  if (t.state !== 'initial' && t.state !== 'loading') return false
+  // No node shows a font's atlas. Its text holds it.
+  if (!n) return !area && t.renderableOwners.size > 0
+  return n.renderState === 8 && n.worldAlpha > 0 && n.props.w * n.props.h >= area
 }
 
 // Resolves once no backdrop on screen has been waited on for two frames running. The font atlases go
-// up right after it, and the logo and icons a few frames later.
+// up right after it, and the logo and icons a few frames later. An [area] of 0 waits for those too.
 export const whenBackdrop = (renderer, area = BACKDROP_AREA) =>
   new Promise((resolve) => {
     const tx = renderer.stage.txManager

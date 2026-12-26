@@ -16,3 +16,6 @@ export const keepDockAtFoot = (active) => {
   createEffect(on(active, (now) => (now ? setFootPages((list) => list.concat([me])) : leave())))
   onCleanup(leave)
 }
+
+// The title Home rests on, or null.
+export const [restingOn, setRestingOn] = createSignal(null)

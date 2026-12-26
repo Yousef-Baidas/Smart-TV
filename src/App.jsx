@@ -54,7 +54,8 @@ import { offerRemoteSearch } from './pages/Search/remoteSearch.js'
 import { startPointer } from './app/pointer.js'
 import PointerRing from './ui/components/PointerRing.jsx'
 import { detailSettingsStyle } from './state/themeTrees.js'
-import { standsOnDock } from './ui/horizon/state.js'
+import { restingOn, standsOnDock } from './ui/horizon/state.js'
+import { isExternalItem } from './state/homeRows.js'
 
 // Home's first frame needs none of these, and they were a quarter of the code a TV compiled before it.
 // Each loads when it's first opened, or in the background once Home has shown (preloadNext).
@@ -65,6 +66,7 @@ const AvatarPicker = lazy(() => import('./ui/components/shell/AvatarPicker.jsx')
 const ServerMessages = lazy(() => import('./ui/components/shell/ServerMessages.jsx'))
 const UpdateNotification = lazy(() => import('./ui/components/shell/UpdateNotification.jsx'))
 const Screensaver = lazy(() => import('./ui/components/shell/Screensaver.jsx'))
+const WARM_FOR_MS = 3000
 const PRELOADS = [Details, DetailModals, AccountMenu, ShuffleOverlay, PartyLayer, ServerMessages, AvatarPicker, UpdateNotification, Screensaver]
 
 if (import.meta.env.VITE_LAB) import('./ui/components/shell/lab/Lab.jsx')
@@ -389,6 +391,16 @@ const Shell = (props) => {
     qlBypass = true
     router.to(pick.seerr ? `/seerr/item/${pick.seerr.type}/${pick.seerr.id}` : `/details/${pick.id}`, q && q.server ? { server: q.server } : {})
   }
+  // The first title opened took far longer than the next, compiling its page as it was built. So once
+  // Home rests, the title it rests on is built put away.
+  const warmTitle = () => {
+    const it = untrack(restingOn)
+    if (!it || isExternalItem(it) || untrack(ql) || untrack(qlParked) || routePath() !== '/home') return
+    const warm = { id: it.Id, mt: '', entry: null, previous: null }
+    setQlParked(warm)
+    setTimeout(() => untrack(qlParked) === warm && setQlParked(null), WARM_FOR_MS)
+  }
+
   const quickLookAfter = () => {
     const entry = current()
     const q = untrack(ql)
@@ -475,8 +487,10 @@ const Shell = (props) => {
   // two, which a key press would wait out.
   let keyAt = 0
   const preloadNext = (i = 0) => {
-    if (i >= PRELOADS.length) return setPartyLayer(true)
+    if (i > PRELOADS.length) return
+    if (i === PRELOADS.length) setPartyLayer(true)
     if (GATE_ROUTES.indexOf(routePath()) < 0 && Date.now() - keyAt > 1500) {
+      if (i === PRELOADS.length) return warmTitle()
       PRELOADS[i]
         .preload()
         .catch((e) => console.warn('[app] preload', e))

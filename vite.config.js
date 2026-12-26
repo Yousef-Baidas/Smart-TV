@@ -35,6 +35,7 @@ const shared = {
   },
   resolve: {
     alias: [
+      { find: /^@moonfin\/platform\//, replacement: `${src('platform')}/${platform}/` },
       { find: /^@moonfin\/app\/src\//, replacement: `${src('')}/` },
       { find: /^@moonfin\/platform-(webos|tizen|vega|xbox)/, replacement: `${src('platform')}/$1` },
     ],
@@ -106,6 +107,19 @@ const eagerOutput = rewriteScripts('eager-output', eagerParens)
 // app never boots.
 const bootChunk = { codeSplitting: { groups: [{ name: 'boot', tags: ['$initial'] }] } }
 
+// The bundler keeps its helpers in a chunk of their own, which the entry only asks for once it has parsed.
+const runtimeEarly = {
+  name: 'runtime-early',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle }) => {
+      const runtime = Object.keys(bundle).find((f) => /rolldown-runtime.*\.js$/.test(f))
+      return html.replace('>System.import(', () => `>System.import('./${runtime}');System.import(`)
+    },
+  },
+}
+
 const classicScript = {
   name: 'classic-script',
   apply: 'build',
@@ -117,7 +131,7 @@ const classicScript = {
 
 const launchStill = {
   name: 'launch-still',
-  transformIndexHtml: () => [{ tag: 'script', children: readFileSync(src('ui/horizon/stillAtOnce.js'), 'utf8'), injectTo: 'body-prepend' }],
+  transformIndexHtml: () => [{ tag: 'script', children: readFileSync(src('start.js'), 'utf8'), injectTo: 'body-prepend' }],
 }
 
 const tizen = platform === 'tizen'
@@ -159,6 +173,7 @@ const legacyConfig = {
       assumptions: BABEL_ASSUMPTIONS,
     }),
     chrome38Fix,
+    runtimeEarly,
     es5Output,
     tizen && launchStill,
   ],
@@ -194,6 +209,7 @@ const modernTvConfig = {
     solidPlugin,
     // The plugin's own modernTargets would bring back the class field helpers.
     legacy({ targets: tvEngines, modernTargets: tvEngines, renderModernChunks: false, polyfills: false, ...(tizen && { assumptions: BABEL_ASSUMPTIONS }) }),
+    runtimeEarly,
     eagerOutput,
     tizen && launchStill,
   ],
