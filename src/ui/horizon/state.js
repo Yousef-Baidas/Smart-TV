@@ -1,8 +1,6 @@
 import { createEffect, createSignal, on, onCleanup } from 'solid-js'
 import { isHorizon } from '../theme.js'
 
-// What Horizon's parts tell each other: whether the dock has focus, and which edge the page on top wants
-// it on: the foot, where that page leaves room for it, or the top.
 export const [dockFocus, setDockFocus] = createSignal(false)
 const [footPages, setFootPages] = createSignal([])
 export const dockAtFoot = () => footPages().length > 0
@@ -17,5 +15,4 @@ export const keepDockAtFoot = (active) => {
   onCleanup(leave)
 }
 
-// The title Home rests on, or null.
 export const [restingOn, setRestingOn] = createSignal(null)

@@ -1,8 +1,6 @@
 import { fontFor } from '../text.js'
 import { rtl } from './mirror.js'
 
-// Text placed by the edge reading starts from. [x] is how far that edge is from the side of the box
-// [room] wide that a reader starts at. With `end` it's the edge reading ends at instead.
 export default function HzText(props) {
   const room = () => props.room || 1920
   const fromRight = () => rtl() !== !!props.end

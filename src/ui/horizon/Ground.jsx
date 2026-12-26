@@ -1,7 +1,6 @@
 import { rtl } from './mirror.js'
 import { LINE_Y, RISE, hz } from './look.js'
 
-// The land under the horizon and the line itself, which fills to show how much of a title is watched.
 export default function Ground(props) {
   return (
     <view>

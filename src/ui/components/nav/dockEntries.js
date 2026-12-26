@@ -1,12 +1,9 @@
-// Horizon's dock: Home, Search, the family's three kinds of title, Requests and Settings each get a cell,
-// and More holds everything else the nav offers.
 const ANIME = /anime|أنمي|انمي/i
 const WIDE_ICONS = { home: 'home', search: 'search', discover: 'ask', settings: 'set' }
 const NAMES = { home: 'Home', search: 'Search', discover: 'Requests', settings: 'Settings', shuffle: 'Surprise me', syncplay: 'Watch Parties', calendar: 'Calendar', music: 'Now Playing' }
 
 const icon = (name) => `icons/hz_${name}.webp`
 
-// [entries] are navEntries' and [libraries] one entry per library. [word] names a cell.
 export const dockEntries = (entries, libraries, word) => {
   const rest = entries.filter((e) => !e.library && !e.libraries).map((e) => (NAMES[e.key] ? { ...e, label: word(NAMES[e.key]) } : e))
   const libs = libraries.slice()

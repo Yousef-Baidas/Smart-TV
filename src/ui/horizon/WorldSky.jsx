@@ -11,8 +11,6 @@ import { LINE_Y } from './look.js'
 const CLOCK = 208
 const FADE = { alpha: { duration: 200, easing: 'ease' } }
 
-// The valley outside with the clock, the date and the weather standing on the horizon. `warm` builds
-// it unseen, so its first showing has nothing left to do.
 export default function WorldSky(props) {
   const time = createMemo(() => clockParts(wallTime()))
   const ink = () => (skyTone() === 'dark' ? '#14241c' : '#ffffff')

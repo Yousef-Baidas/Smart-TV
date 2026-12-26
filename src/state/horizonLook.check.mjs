@@ -1,6 +1,3 @@
-// Self-check that the Horizon look reaches a TV that already has settings, and that it stays a choice:
-//   node --conditions=browser src/state/horizonLook.check.mjs
-// The settings saved here are the ones the family's TV holds, and the server's profile holds them too.
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { fileURLToPath } from 'node:url'

@@ -1,5 +1,3 @@
-// Self-check that the TV stays on for as long as Moonfin is in front, whatever it shows:
-//   node --conditions=browser src/platform/tizen/keepScreen.check.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'

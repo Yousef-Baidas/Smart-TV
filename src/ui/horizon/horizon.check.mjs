@@ -1,5 +1,3 @@
-// Self-check for the ground's colors through a day and for what a title's page offers in the Horizon look:
-//   node --conditions=browser src/ui/horizon/horizon.check.mjs
 import assert from 'node:assert/strict'
 import { contrastRatio } from '../../theme/themeSpec.js'
 import { openingPlace, sectionsOf, stripActions } from '../../pages/Details/horizon/horizonRules.js'

@@ -171,7 +171,6 @@ const THEME_TTF = {
   'neon-display-bold': 'Orbitron-Bold',
 }
 const themeFaces = {}
-// Resolves once the theme font [name] can be measured, so a launch into it lays out once.
 export const themeFacesReady = (name) => {
   const faces = FONT_FACES[name]
   if (!faces) return Promise.resolve()
@@ -223,8 +222,7 @@ const hintedAdvance = (family, size, text) => {
   return w
 }
 // index.jsx hands over its font list, so every SDF family is measured from the TTF it's drawn from.
-// Roboto is awaited before launch (textReady) and the rest load in the background, the ones
-// `first` turns down after Home has shown.
+// Roboto is awaited before launch (textReady) and the rest load in the background.
 export const measureFonts = (fonts, first) => {
   const rest = fonts.filter((f) => f.type === 'msdf' && !ROBOTO_KEY[f.family])
   fonts.forEach((f) => f.type === 'msdf' && (SDF_FILES[f.family] = f.file))

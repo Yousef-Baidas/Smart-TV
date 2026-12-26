@@ -25,7 +25,6 @@ export const chipBox = () => {
   return { temp, icon: weatherNow ? weatherIcon(weatherNow.kind) : '', time, timeX, w, x: mx(1860 - w, w) }
 }
 
-// The weather and the time, in the corner of a title's sky.
 export default function Chip() {
   const box = createMemo(chipBox)
   return (

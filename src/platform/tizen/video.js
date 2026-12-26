@@ -298,7 +298,6 @@ const releaseScreen = () => {
 	lockScreen(false);
 };
 
-// setupTizenLifecycle holds the screen for as long as the app is in front, so playing holds nothing more.
 export const keepScreenOn = async () => true;
 
 export const avplayOpen = (url) => {

@@ -19,8 +19,6 @@ import { openingPlace, sectionsOf, stripActions } from './horizonRules.js'
 const FULL = { x: 0, y: 0, k: 1, w: 1920, h: 1080 }
 const asCard = (person) => ({ ...person, Type: 'Person', ImageTags: person.PrimaryImageTag ? { Primary: person.PrimaryImageTag } : {} })
 
-// A title's page in the Horizon look. The sky is the one Home was showing, so opening a title changes
-// only the ground: its actions, then one row at a time of its episodes, titles like it and its cast.
 export default function Horizon(props) {
   const page = props.page
   const stacked = usePage()
@@ -57,7 +55,6 @@ export default function Horizon(props) {
     return it.Role ? `${it.Name} · ${it.Role}` : titleOf(it)
   }
 
-  // Focus moves to where the title is up to once its episodes are in, unless a key was pressed first.
   const openAt = () => {
     if (opened) return
     const place = openingPlace(bag(), sections())

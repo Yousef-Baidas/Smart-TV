@@ -30,7 +30,6 @@ art.state = 'loaded'
 assert.equal(await frames(1), false, "one calm frame isn't enough")
 assert.equal(await frames(1), true)
 
-// The kept picture of Home asks for everything on screen, and the words draw from atlases no node shows.
 const all = setup([tex('loaded', node(8)), tex('loading'), atlas], 0)
 assert.equal(await all(4), false, 'waits on a font')
 atlas.state = 'loaded'

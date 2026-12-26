@@ -1,4 +1,3 @@
-// Self-check for couchCards.js: node --conditions=browser src/utils/couchCards.check.mjs
 import assert from 'node:assert/strict'
 import { cardOf, handover, plainImage, stoppedAt } from './couchCards.js'
 
@@ -31,7 +30,6 @@ const text = JSON.stringify(handover([episode], [episode], () => `${pic}&api_key
 assert.equal(text.indexOf(TOKEN), -1)
 assert.equal(text.indexOf('srv'), -1)
 
-// Leaving in the middle of a title puts it first, and one that ran to its credits is gone.
 const mid = stoppedAt(list, list.resume[3], 30, 60, 99)
 assert.deepEqual([mid.resume[0].id, mid.resume[0].progress, mid.resume[0].played, mid.resume.length, mid.at], ['m9', 0.5, 99, 10, 99])
 assert.equal(stoppedAt(list, list.resume[3], 58, 60, 99).resume.some((c) => c.id === 'm9'), false)

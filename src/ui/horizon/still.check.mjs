@@ -1,5 +1,3 @@
-// Self-check for when Home's picture may be kept for the next launch, and for the hours it shows in:
-//   node --conditions=browser src/ui/horizon/still.check.mjs
 import assert from 'node:assert/strict'
 import { mayKeepStill, stillHours } from './still.js'
 

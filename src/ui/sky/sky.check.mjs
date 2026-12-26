@@ -1,4 +1,3 @@
-// node --conditions=browser src/ui/sky/sky.check.mjs
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { dayTimes, moonAt, standing, sunAt } from './sun.js'
@@ -27,7 +26,6 @@ for (const [t, up] of [[summer.rise, 1], [winter.set, -1]]) {
 }
 assert.equal(dayTimes(utc('2026-12-25T09:00Z')).set, utc('2026-12-25T14:39Z'), 'sunset on the picked page')
 assert.ok(sunAt(summer.rise).ha < 0 && sunAt(summer.set).ha > 0)
-// Midnight in Amman is 21:00 UTC, where the day turns.
 assert.equal(dayTimes(utc('2026-12-21T20:59Z')).rise, winter.rise)
 assert.ok(dayTimes(utc('2026-12-21T21:00Z')).rise > winter.set)
 near(standing(summer.rise).dayFrac, 0, 0.01, 'the day starts at sunrise')
@@ -68,7 +66,6 @@ assert.equal(fresh(r, now - MIN), r, 'the clock was set back a minute')
 assert.equal(fresh(r, now - 60 * MIN), null, 'a reading from the future')
 ;[null, {}, 'x', { ...r, kind: 'hail' }, { ...r, tempC: null }].forEach((bad) => assert.equal(fresh(bad, now), null))
 
-// Every weather at every hour asks only for pictures that are there, in colors that are colors.
 const pictures = new Set()
 const numbers = (v) => (Array.isArray(v) ? v.forEach(numbers) : typeof v === 'number' && assert.ok(isFinite(v)))
 KINDS.forEach((kind) => {
@@ -92,13 +89,11 @@ Object.values(FALLING).forEach((names) => names.forEach((name) => pictures.add(n
 pictures.add('mist-a').add('twinkle').add('flash')
 pictures.forEach((name) => assert.ok(existsSync(new URL(`../../../public/sky/${name}.webp`, import.meta.url)), `public/sky/${name}.webp`))
 
-// Dark text goes over pale weather by day and nowhere else.
 KINDS.forEach((kind) => {
   assert.equal(toneOf(kind, 30), kind === 'fog' || kind === 'snow' ? 'dark' : 'light')
   assert.equal(toneOf(kind, -20), 'light')
 })
 
-// A lap ends on the picture it began with, and few things move.
 KINDS.forEach((kind) => {
   const falls = FALLING[kind] || []
   const count = (STRIPS[kind] ? 1 : 0) + (MISTS[kind] || []).length + falls.length + (kind === 'storm' ? 1 : 0) + (kind === 'clear' || kind === 'cloud' ? 1 : 0)

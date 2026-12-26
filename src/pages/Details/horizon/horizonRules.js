@@ -4,8 +4,6 @@ const KEPT = ['favorite', 'trailer']
 const NAMES = { resume: 'Resume', trailer: 'Trailer' }
 const ICONS = { resume: 'play', trailer: 'film', seerrRequest: 'ask', seerrRequest4k: 'ask' }
 
-// The strip's actions out of the page's own row of buttons: what starts the title, one button for both
-// track pickers, the favourite and the trailer, and the rest behind More. `word` names them.
 export const stripActions = (buttons, word) => {
   const tracks = buttons.filter(isTrack)
   const has = (id) => buttons.some((b) => b.id === id)
@@ -31,8 +29,6 @@ export const stripActions = (buttons, word) => {
 
 const byNumber = (a, b) => (a.IndexNumber || 0) - (b.IndexNumber || 0)
 
-// The rows under the strip, one shown at a time: a show's seasons, the titles a collection holds, then
-// more like it, the cast, the extras and the collections it's in. `v` is what Details hands a style.
 export const sectionsOf = (v, word) => {
   const it = v.item
   const L = v.lists
@@ -44,7 +40,6 @@ export const sectionsOf = (v, word) => {
       const mine = all.filter((e) => (e.SeasonId ? e.SeasonId === sn.Id : e.ParentIndexNumber === sn.IndexNumber)).sort(byNumber)
       add('season:' + sn.Id, sn.Name, 'episode', mine)
     })
-    // Seasons whose episodes haven't come, or can't, open as pages of their own.
     if (!out.length) add('seasons', word('Seasons'), 'season', L.seasons)
     if (!out.length) add('seerrSeasons', word('Seasons'), 'seerrSeason', v.seerrSeasons)
   } else if (it.Type === 'Season' || it.Type === 'Episode') add('episodes', word('Episodes'), 'episode', L.episodes)
@@ -56,8 +51,6 @@ export const sectionsOf = (v, word) => {
   return out
 }
 
-// Where a page opens: on the season Next Up is in, else on the first section, and on the card of the
-// episode to watch next.
 export const openingPlace = (v, sections) => {
   const next = (v.nextUp && v.nextUp[0]) || (v.item.Type === 'Episode' ? v.item : null)
   if (!next) return null

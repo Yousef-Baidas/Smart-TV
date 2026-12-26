@@ -1,5 +1,4 @@
-// Paints the sky's pictures on canvases, one per layer, for scene.js to upload. The drawing is Couch
-// TV's (tv-home/web/valley.js). An uploaded canvas is emptied, so each call makes a new one.
+// An uploaded canvas is emptied, so each call makes a new one.
 import { assetUrl } from '../../utils/assetUrl.js'
 import { STRIP_H, W } from './motion.js'
 import { clearAir, css, mix, moonSpot, ramp, sunSpot } from './light.js'
@@ -40,7 +39,6 @@ const picture = (name) =>
     xhr.send(null)
   }).then(decode)
 
-// Each named picture by its name, null for one that won't load.
 export const loadPictures = (names) => {
   const got = {}
   return Promise.all(
@@ -66,7 +64,6 @@ const oval = (g, x, y, rx, ry, stops) => {
 const faded = (color, k, stops) => stops.map(([at, a]) => [at, color, a * k])
 
 const FACE = 84
-// The moon through `veil`, 1 for clear air. Under cloud only its glow comes through.
 const moon = (g, face, m, alt, veil) => {
   if (m.alt < -3) return
   const p = moonSpot(m)
@@ -82,7 +79,6 @@ const moon = (g, face, m, alt, veil) => {
   if (veil < 1) return oval(g, p.x, p.y, 40, 40, faded(warm, k, [[0, 0.55], [0.35, 0.42], [0.7, 0.1], [1, 0]]))
   const c = canvas(FACE, FACE)
   const h = c.getContext('2d')
-  // The lit edge is on the right, and the edge of the shadow is half an ellipse.
   const e = 42 * (1 - 2 * m.lit)
   h.beginPath()
   h.arc(42, 42, 41, -Math.PI / 2, Math.PI / 2)
@@ -154,7 +150,6 @@ export const paintSky = (s, c, got) => {
   return out
 }
 
-// One cloud shape, colored by the light of the minute: its body, its tops and its undersides.
 export const paintClouds = (body, tops, unders, [shade, light, high, low]) => {
   const a = canvas(STRIP_W, STRIP_H).getContext('2d')
   const b = canvas(STRIP_W, STRIP_H).getContext('2d')

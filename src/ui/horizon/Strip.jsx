@@ -9,9 +9,6 @@ const PAD = 22
 const GAP = 12
 const HEADINGS_W = 1160
 
-// The line of names or actions under the horizon. `items` are { key, label, icon }. `cur` is the one
-// picked, `focused` whether the strip has focus, and `solid` gives every pill its own ground, for actions.
-// `plain` draws headings: their words start on the edge, and they keep to the first two thirds.
 export default function Strip(props) {
   const room = () => (props.plain ? HEADINGS_W : 1800)
   const edge = () => (props.plain ? 60 - PAD : 60)

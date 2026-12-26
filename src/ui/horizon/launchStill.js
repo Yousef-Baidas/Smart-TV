@@ -27,8 +27,6 @@ const drop = () => {
   localStorage.removeItem(STILL_KEY)
 }
 
-// Home's pictures from last time, which src/start.js decodes while the app loads, go up before Home asks
-// for them. One an update replaced, or an engine that ignores the premultiply option, loads as usual.
 export const takeStillPictures = ({ stage: { txManager } }) => {
   if (!window.__moonfinStill) return
   const take = () =>
@@ -88,9 +86,7 @@ const jpeg = (c) =>
     ),
   )
 
-// Keeps Home as it stands for src/start.js, with its first row once with no card lit and once with each.
-// [pose] lights the card it's given, and [stays] says whether Home still stands as it did. Nothing of this
-// shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
+// Nothing of this shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
 export const keepStill = async (of, count, pose, stays) => {
   if (of === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))

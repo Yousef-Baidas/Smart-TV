@@ -25,7 +25,6 @@ export const over = (top, under) => {
 }
 
 // Text widths from the same files the renderer draws the rows with. 600 draws as Roboto Bold.
-// rowFont.js, which knows the theme, sets the measure, so the layout math still runs without one.
 let widthOf = measure
 export const measureRowsWith = (fn) => {
   widthOf = fn

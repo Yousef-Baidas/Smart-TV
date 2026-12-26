@@ -51,7 +51,6 @@ export const moonAt = (ms) => {
   return { alt: p.alt, ha: p.ha, lit: (1 - Math.cos(past * DEG)) / 2, waxing: past < 180 }
 }
 
-// Sunrise and sunset of the Amman day `ms` falls in, as times in ms: the first minute each has happened by.
 export const dayTimes = (ms) => {
   const start = Math.floor((ms + ZONE) / DAY) * DAY - ZONE
   const cross = (from, to, rising) => {
@@ -66,7 +65,6 @@ export const dayTimes = (ms) => {
   return { rise: cross(start, noon, true), set: cross(noon, start + DAY, false) }
 }
 
-// Everything the picture needs to know of the hour. `dayFrac` runs 0 to 1 from sunrise to sunset.
 export const standing = (ms) => {
   const s = sunAt(ms)
   const half = Math.acos((Math.sin(HORIZON * DEG) - Math.sin(LAT) * Math.sin(s.dec)) / (Math.cos(LAT) * Math.cos(s.dec))) / DEG

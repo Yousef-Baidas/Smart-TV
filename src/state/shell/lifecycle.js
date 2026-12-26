@@ -1,7 +1,6 @@
 // Platform glue that no screen owns, beside App's setupPlatformLifecycle:
-// - Samsung's Smart Hub preview tiles (platform/tizen/smarthub.js, Tizen above 3 only), the row on Couch
-//   TV's home (platform/tizen/couchTv.js), and the title either opens, held until someone is signed in and
-//   past the gates to open it for.
+// - Samsung's Smart Hub preview tiles (platform/tizen/smarthub.js, Tizen above 3 only), and the title
+//   a tile opens, held until someone is signed in and past the gates to open it for.
 // - The video let go when the page goes away or the app closes itself, and paused while another
 //   app is in front.
 // - webOS Developer Mode renewed once per launch, or later if someone turns Keep Developer Mode on.

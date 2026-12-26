@@ -18,16 +18,10 @@ const ART_W = 1400
 const TEXT_W = 820
 const ABOUT_Y = LINE_Y - 36 - 111
 const TITLE_LINES = 4
-// The still sky behind a title is dark at every hour, a little greener by day. The scene stands in for a
-// title without a picture.
 const DAY = { sky: '#10211f', ink: '#f6f8f7', ink2: '#bccac7', scene: 'images/scene_dawn.webp' }
 const NIGHT = { sky: '#0d1620', ink: '#f6f0ef', ink2: '#bcc3cd', scene: 'images/scene_night.webp' }
 
-// The sky above a title: its picture on the far side, fading into still sky under its name, facts and
-// a few lines about it. `next` is a title whose picture loads ahead.
 export default function FilmSky(props) {
-  // Two pictures. The upper one fades in over the lower and out to show it again, so there is no gap.
-  // A title known from the start has its picture up at once, so a page opened from Home keeps Home's sky.
   const c = createMemo(() => (/^(dawn|day)$/.test(phaseOf(minute(), sunTimes())) ? DAY : NIGHT))
   const wanted = createMemo(() => backdropFor(props.item) || (props.item && settings.all().showHomeBackdrop !== false ? c().scene : ''))
   const [low, setLow] = createSignal(untrack(wanted))

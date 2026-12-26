@@ -1,10 +1,3 @@
-// The sky by hand, on the dev server only: /src/ui/sky/lab.html. No build reaches this page, since they
-// all start from the root index.html.
-//   ?kind=rain          that weather, or leave it out for Amman's real one
-//   &at=2026-12-25T21:00Z   the sun and moon of that moment
-//   &w=1920&h=1080      the size, &lang=ar for the pictures shaded for right-to-left text
-//   &bare=1             without the line of text
-// Left and right step through the weathers, up and down through the hours, Enter stops and starts it.
 import '../../polyfills.js'
 import { createSignal } from 'solid-js'
 import { Config, createRenderer, registerDefaultShaders } from '@solidtv/solid'

@@ -1,5 +1,3 @@
-// Amman's weather and hour, shared by every ValleySky. While one is active it looks at the clock each
-// minute and asks Open-Meteo each half hour. With none active no timer runs.
 import { createSignal } from 'solid-js'
 import { currentLocale } from '../../services/i18n.js'
 import { AMMAN, dayTimes, standing, sunAt } from './sun.js'
@@ -30,7 +28,6 @@ const store = (r) => {
   } catch (e) {}
 }
 
-// Set by the lab page only: { kind, at, tempC }.
 let pin = null
 let last = stored()
 let tried = 0
@@ -101,7 +98,6 @@ const tick = () => {
   timer = setTimeout(tick, MIN - (Date.now() % MIN))
 }
 
-// Keeps the clock and the weather going until the returned function is called.
 export const hold = () => {
   if (holders++ === 0) tick()
   return () => {

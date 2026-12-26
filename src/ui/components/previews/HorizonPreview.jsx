@@ -13,8 +13,6 @@ import { rowName, word } from '../../horizon/words.js'
 const icon = (name) => `icons/hz_${name}.webp`
 const ACTIONS = [['Resume', 'play'], ['Start over', 'again'], ['Audio and subtitles', 'text'], ['Add to favourites', 'star'], ['More', 'more']]
 
-// Home and a title's page in the Horizon look, drawn from the rows Home last showed at the TV's size and
-// halved onto the design screen.
 export default function HorizonPreview(props) {
   const [tick, setTick] = createSignal(0)
   onCleanup(onHomeRowsShown(() => setTick(tick() + 1)))

@@ -1,7 +1,3 @@
-// Tells Couch TV, the family's home screen on this TV, what is part way through, for the row it shows.
-// The list goes to Couch TV's own background service on this TV (samsung/watch/watch.js there), which hands it
-// to the home when that comes up. A TV where one app can't reach another's address gets it by message port.
-/* global tizen */
 import {getServerUrl, getUserId, getServerType, userRoutes} from '@moonfin/app/src/services/jellyfinApi';
 import {withoutBlockedItems} from '../../services/parentalControls';
 import {appHidden, onBrowseRefresh} from '../../state/browseCache';
@@ -38,6 +34,7 @@ const byPort = (text) => {
 	}
 };
 
+// A TV where one app can't reach another's address gets the list by message port.
 const send = () => {
 	const text = JSON.stringify(list);
 	fetch(SERVICE, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: text}).catch(() => byPort(text));
@@ -75,7 +72,6 @@ const readSoon = () => {
 	timer = setTimeout(read, SETTLE_MS);
 };
 
-// The title being played, read while there is time, so that leaving in the middle of it can put it in the row.
 const notePlaying = (session) => {
 	const now = session();
 	const server = now && now.serverCredentials && now.serverCredentials.serverUrl;

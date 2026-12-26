@@ -32,8 +32,7 @@ export const overlayOpacity = (saved) => {
   return (isFinite(opacity) ? opacity : 50) / 100
 }
 
-// The info box takes the overlay color at three quarters of its opacity, and the theme's surface until
-// a color is picked in Settings.
+// The info box takes the overlay color at three quarters of its opacity.
 export const panelColor = () => {
   const picked = settings.get('mediaBarOverlayColor')
   const base = picked && picked !== defaultSettings.mediaBarOverlayColor ? resolveOverlayColor(picked) : theme().surface

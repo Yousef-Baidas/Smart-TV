@@ -1,6 +1,4 @@
-// Writes public/fonts/Jost-Light-Clock.otf for Horizon's big clock and Jost-Medium-Clock.otf for its corner
-// chip, cut from Jost (OFL, Jost-OFL.txt) with its even-width digits, since canvas text can't ask a font for them.
-//   node scripts/clockFont.mjs
+// Canvas text can't ask a font for its even-width digits, so these cuts of Jost have them built in.
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

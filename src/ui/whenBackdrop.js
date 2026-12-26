@@ -12,7 +12,7 @@ const waiting = (t, area) => {
 }
 
 // Resolves once no backdrop on screen has been waited on for two frames running. The font atlases go
-// up right after it, and the logo and icons a few frames later. An [area] of 0 waits for those too.
+// up right after it, and the logo and icons a few frames later.
 export const whenBackdrop = (renderer, area = BACKDROP_AREA) =>
   new Promise((resolve) => {
     const tx = renderer.stage.txManager

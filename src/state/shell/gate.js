@@ -66,7 +66,6 @@ const checkPin = async () => {
 // that doesn't arrive in time defers the wizard to a later launch. The stored answer comes first,
 // so an account that's set up never waits on the profile.
 const wizardDue = async () => {
-  // Its questions are all about layouts Horizon doesn't draw.
   if (isHorizon()) return false
   const s = store()
   const active = await getActiveServer().catch(() => null)

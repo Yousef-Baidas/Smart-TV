@@ -1,5 +1,4 @@
-// One weather reading: what the sky over Amman is doing, and until when it may be shown. The codes,
-// the dust limits and the three hours are Couch TV's (weather-reading.js), so both screens agree.
+// The codes, the dust limits and the three hours are Couch TV's (weather-reading.js), so both screens agree.
 const KEEP_MS = 3 * 3600000
 
 // Every code Open-Meteo documents (open-meteo.com/en/docs, "WMO Weather interpretation codes").
@@ -22,18 +21,15 @@ export const kindOf = (code, dust, aod) => {
   return DRY.indexOf(kind) >= 0 && dust >= 100 && aod >= 0.5 ? 'dust' : kind
 }
 
-// The two services' answers as a reading, or null when there's no weather in them. `air` may be null.
 export const toReading = (forecast, air, now) => {
   const c = forecast && forecast.current
-  // A null would round to 0 degrees and a clear sky.
   if (!c || typeof c.temperature_2m !== 'number' || typeof c.weather_code !== 'number') return null
   const a = (air && air.current) || {}
   const kind = kindOf(c.weather_code, a.dust, a.aerosol_optical_depth)
   return kind ? { tempC: Math.round(c.temperature_2m) + 0, kind, place: 'Amman', at: now } : null
 }
 
-// The reading while it's under three hours old, else null. A TV's clock may be set back a little
-// after a reading was taken, so five minutes ahead still counts.
+// A TV's clock may be set back a little after a reading was taken, so five minutes ahead still counts.
 export const fresh = (r, now) => {
   if (!r || typeof r.tempC !== 'number' || KINDS.indexOf(r.kind) < 0) return null
   const age = now - r.at

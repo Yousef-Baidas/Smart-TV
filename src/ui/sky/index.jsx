@@ -1,11 +1,3 @@
-// The Valley sky: one photographed valley whose light, air and weather follow Amman's.
-//
-//   <ValleySky width height active />  draws it at 0,0. The picture is 1920 x 560, scaled to `width`,
-//     with plain dark ground under it when `height` goes further. `active` false stops every motion and
-//     timer and keeps the last picture.
-//   skyTone()   'light' or 'dark': the text that reads over the sky now.
-//   weather()   null, or { tempC, kind, place: 'Amman', at }, `at` being when it was read, in ms.
-//   sunTimes()  { rise, set } of today in Amman, in ms.
 import { createEffect, createSignal, onCleanup } from 'solid-js'
 import { perfTier } from '../tier.js'
 import { createScene } from './scene.js'
@@ -29,7 +21,6 @@ export function ValleySky(props) {
     setScene(createScene(root.lng.stage, root.lng, { still: perfTier() !== 'high' || reducedMotion(), onTone: setTone }))
   }
   createEffect(() => {
-    // Built on the first turn it's active, so a sky nobody has seen costs nothing.
     if (active() && !scene() && !wait) start()
   })
   createEffect(() => active() && onCleanup(hold()))

@@ -9,7 +9,6 @@ const tick = () => {
   setTimeout(tick, 60050 - (Date.now() % 60000))
 }
 
-// The time to the minute, in ms. The first reader starts it.
 export const minute = () => {
   if (!running) {
     running = true
@@ -17,5 +16,4 @@ export const minute = () => {
   }
   return now()
 }
-// The time on the wall, which a setting can shift on a set whose own clock is off.
 export const wallTime = () => (minute(), shiftedNow(settings.all().timeOffsetHours).getTime())

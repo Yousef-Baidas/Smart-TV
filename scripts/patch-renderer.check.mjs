@@ -111,7 +111,6 @@ assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: '
 assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: 'lazy-web' }), 'canvas')
 assert.deepEqual(asked, ['lazy', 'lazy-web'])
 
-// A frame that animates uploads a run of icons together and a costly picture alone.
 const { CoreTextureManager } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreTextureManager.js'))
 const uploadsPerFrame = (count, cost) => {
   let clock = 0
@@ -147,8 +146,6 @@ for (const f of readdirSync(fonts).filter((n) => n.endsWith('.msdf.json'))) {
 const roboto = JSON.parse(readFileSync(join(fonts, 'Roboto-Regular.msdf.json'), 'utf8'))
 assert.ok(roboto.kerningSets[roboto.kerningTable[86]][65] < 0)
 
-// Right-to-left canvas text is measured, drawn and shadowed without letterSpacing. Latin text
-// still draws a character at a time with it.
 const { default: CanvasTextRenderer } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/text-rendering/CanvasTextRenderer.js'))
 const { CoreTextNode } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreTextNode.js'))
 const drawn = []
@@ -202,7 +199,6 @@ assert.equal(arabicShadow.runs[0][3], 0)
 const latinShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, latin)
 assert.equal(latinShadow.runs[0][3], 4)
 
-// The app measures text with the ranges the renderer draws by.
 const { RTL_CHARS, spacedLength } = await import(join(here, '../src/ui/letterSpacing.js'))
 assert.ok(readFileSync(join(root, 'node_modules/@solidtv/renderer/dist/src/core/text-rendering/CanvasTextRenderer.js'), 'utf8').includes(RTL_CHARS.source))
 assert.equal(spacedLength('\u0661-\u0662'), 3)

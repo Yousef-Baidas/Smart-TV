@@ -391,8 +391,6 @@ const Shell = (props) => {
     qlBypass = true
     router.to(pick.seerr ? `/seerr/item/${pick.seerr.type}/${pick.seerr.id}` : `/details/${pick.id}`, q && q.server ? { server: q.server } : {})
   }
-  // The first title opened took far longer than the next, compiling its page as it was built. So once
-  // Home rests, the title it rests on is built put away.
   const warmTitle = () => {
     const it = untrack(restingOn)
     if (!it || isExternalItem(it) || untrack(ql) || untrack(qlParked) || routePath() !== '/home') return

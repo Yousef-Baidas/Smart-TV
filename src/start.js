@@ -1,6 +1,4 @@
-// Runs in the page before the app's code: shows the picture of the last Home (ui/horizon/launchStill.js),
-// moves its focus along the first row for the arrows, and keeps every key for the app. It is written into
-// index.html as it stands, so it has to parse on Chrome 38.
+// Written into index.html as it stands, so it has to parse on Chrome 38.
 ;(function () {
   var kept = localStorage.getItem('moonfin_home_preview')
   if (!kept) return

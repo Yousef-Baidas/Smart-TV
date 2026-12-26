@@ -22,8 +22,6 @@ const WARM_AFTER_MS = 2500
 const WARM_FOR_MS = 1500
 const WEATHER_MS = 30 * 60000
 const STILL_AFTER_MS = 5000
-// Home's rows as Horizon draws them: one row at a time under the names of them all, with the title in
-// focus in the sky. Home.jsx loads the rows and hears what's picked.
 export default function HorizonHome(props) {
   const rows = createMemo(() => props.rows.filter(rowName))
   const [key, setKey] = createSignal('')
@@ -52,7 +50,6 @@ export default function HorizonHome(props) {
   const world = () => props.active && dockFocus()
   keepDockAtFoot(() => props.active)
 
-  // The picture and the words wait until the presses stop, and the title after it loads ahead then.
   let timer = null
   let ahead = 1
   createEffect(
@@ -66,7 +63,6 @@ export default function HorizonHome(props) {
     }),
   )
 
-  // The valley is built unseen once Home has drawn, and again now and then for its weather.
   let warmTimer = null
   const warmUp = (wait) => {
     warmTimer = setTimeout(() => {

@@ -137,7 +137,6 @@ function FullHome(props) {
   // The rows' node as a signal too, so the band follows the row they're on.
   const [rowsList, setRowsList] = createSignal(null)
   const partyRow = createMemo(() => (partyRooms().length && partiesEnabled() ? partyRowOf(partyRooms(), look(), store.serverType === 'jellyfin') : null))
-  // Horizon draws the rows itself, so none of their looks are worked out.
   const horizon = whenDrawn(() => isHorizon(s()))
   const shaped = whenDrawn(() => (horizon() ? [] : (partyRow() ? [partyRow()] : []).concat(shapeRows(rows(), s(), rowTypes(), rowLooks()))))
   // The first row's title and the top half of its cards along the bottom of the bar.

@@ -1,5 +1,4 @@
-// The Horizon look's colors for the light outside, the same table and names as Couch TV's horizon.css,
-// so the two apps read as one. a and b are the ground's top and foot, film the still sky behind a title.
+// The same table and names as Couch TV's horizon.css, so the two apps read as one.
 const row = (a, b, dock, tint, ink, ink2, focus, on, glow, line) => ({ a, b, dock, tint, ink, ink2, focus, on, glow, line })
 
 export const GROUNDS = {
@@ -32,7 +31,6 @@ export const phaseOf = (now, sun) => {
   return now > dusk ? 'dusk' : 'day'
 }
 
-// [kind] is the weather's, or nothing while it isn't known.
 export const groundOf = (kind, now, sun) => {
   const phase = phaseOf(now, sun)
   if (!GROUNDS[kind]) return phase

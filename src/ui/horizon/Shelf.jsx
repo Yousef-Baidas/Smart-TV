@@ -12,9 +12,6 @@ const SEEN = 5
 const SLOTS = 8
 const LIFT = -6
 
-// One row of wide cards, drawn by eight cards that take turns as the row slides. It has no focus of its
-// own: the page moves `cur`, and `focused` says whether the ring shows. `items` null draws an empty row
-// that is still loading.
 export default function Shelf(props) {
   const [first, setFirst] = createSignal(0)
   const [from, setFrom] = createSignal(0)
@@ -22,7 +19,6 @@ export default function Shelf(props) {
   let timer = null
   onCleanup(() => clearTimeout(timer))
   const count = () => (props.items ? props.items.length : SEEN + 1)
-  // The cards on screen are filled at once, and the two beyond them once the slide has ended.
   const fill = (o) => {
     clearTimeout(timer)
     const start = Math.max(0, Math.min(o - 1, count() - SLOTS))

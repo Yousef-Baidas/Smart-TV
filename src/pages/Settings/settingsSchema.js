@@ -1630,7 +1630,6 @@ export const SETTINGS_SCHEMA = [
 	}
 ];
 
-// What Horizon draws its own way whatever these say, so they're left out while it's on.
 const NOT_IN_HORIZON = [
 	'navAppearance', 'navbarPosition', 'topNavbarStyle', 'sidebarStyle', 'navbarColor', 'navbarOpacity', 'navbarAlwaysExpanded',
 	'showLibrariesInToolbar', 'showLibrariesIndividually', 'focusBorderColor', 'mediaBar', 'modernCardTransitionSpeed',

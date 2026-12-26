@@ -24,9 +24,6 @@ const COLS = 3
 const CELL = 584
 const ROW = 80
 
-// Horizon's nav: one row of cells along the foot of the screen, or along its top on a page whose own
-// content reaches the foot. More opens the rest over the page. `still` names the cell lit in the one
-// Settings previews.
 export default function Dock(props) {
   const store = getStore()
   const nav = { $store: store, $router: router }
@@ -57,7 +54,6 @@ export default function Dock(props) {
     } else setCur(Math.max(0, Math.min(cells().length - 1, cur() + d)))
     return true
   }
-  // Down leaves the panel for the dock when the dock is under it, and Up does when it's over it.
   const along = (d) => {
     const away = dockAtFoot() ? -1 : 1
     if (!open()) {

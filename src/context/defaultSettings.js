@@ -98,8 +98,6 @@ export const defaultSettings = {
 	cinemaModeEnabled: false,
 	cinemaModeSkipEnabled: false,
 	theme: 'dark',
-	// 'horizon' or 'theme', which draws the picked theme and layout settings below. No version before this
-	// one saved it, so an update starts on Horizon whatever look was saved.
 	look: 'horizon',
 	visualTheme: 'moonfin',
 	customThemeId: '',

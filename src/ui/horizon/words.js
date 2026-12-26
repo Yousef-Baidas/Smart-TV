@@ -79,7 +79,6 @@ const EN = {
 const ar = () => rtl() && AR
 export const word = (key) => (ar() && AR[key]) || EN[key] || $L(key)
 
-// 12-hour, with Latin digits in both languages, like Couch TV.
 export const clockParts = (ms) => {
   const d = new Date(ms)
   const h = d.getHours()
@@ -126,7 +125,6 @@ const ROWS = {
   'recently-added': 'Recently added',
   'short-films': 'Films under two hours',
 }
-// A row's name on the strip, the same while it loads. '' for a row of another look.
 export const rowName = (row) => {
   const name = ROWS[row.id.replace(/^ph-/, '')]
   return name ? word(name) : ''
