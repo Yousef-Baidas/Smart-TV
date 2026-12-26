@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createRoot, on } from 'solid-js'
-import { getRenderer } from '@solidtv/solid'
+import { Config, getRenderer } from '@solidtv/solid'
 import * as settings from '../../state/settings.js'
 import { getStore } from '../../state/store.js'
 import { router } from '../../app/router.js'
@@ -9,67 +9,93 @@ import { whenHomeShown } from '../../utils/homeReady.js'
 import { isSignInPinEnabled, signInPinFor } from '../../utils/signInPin.js'
 import { sunTimes } from '../sky/index.jsx'
 import { chipBox } from './Chip.jsx'
-import { hz } from './look.js'
+import { CARD_W, STEP, hz } from './look.js'
+import { mx, rtl } from './mirror.js'
 import { STILL_KEY, mayKeepStill, stillHours } from './still.js'
 
 const GATES = ['/login', '/pin', '/setup']
 const LONGEST_MS = 4000
+const ROW_TOP = 644
+const ROW_H = 272
+const SEEN = 5
 let kept = ''
 
 const drop = () => {
   kept = ''
   localStorage.removeItem(STILL_KEY)
 }
-const takeDown = () => {
-  const img = document.getElementById('still')
-  if (img) img.parentNode.removeChild(img)
-}
 
 export const startLaunchStill = () => {
+  const still = window.__moonfinStill
   createRoot(() => {
     createEffect(on(() => getStore().userId, (id, was) => was && drop()))
     createEffect(on(createMemo(() => JSON.stringify(settings.all())), drop, { defer: true }))
     createEffect(() => {
       if (GATES.indexOf(router.state.path) < 0) return
       drop()
-      takeDown()
+      if (still) still.end()
     })
   })
-  setTimeout(takeDown, LONGEST_MS)
-  whenHomeShown()
-    .then(() => whenBackdrop(getRenderer(), 0))
-    .then(takeDown)
+  if (!still) return
+  setTimeout(() => still.hand(still.end), LONGEST_MS)
+  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenBackdrop(getRenderer(), 0).then(still.end))))
 }
 
-export const keepStill = (of) => {
+const canvas = (w, h) => {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  return c.getContext('2d')
+}
+const jpeg = (c) =>
+  new Promise((resolve) =>
+    c.canvas.toBlob(
+      (blob) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.readAsDataURL(blob)
+      },
+      'image/jpeg',
+      0.9,
+    ),
+  )
+
+// Keeps Home as it stands for src/start.js, with its first row once with no card lit and once with each.
+// [pose] lights the card it's given. Nothing of this shows: the screen only gets a task's last frame.
+export const keepStill = (of, count, pose) => {
   if (of === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))
   if (!mayKeepStill(settings.all(), getStore(), hasPin)) return
-  const renderer = getRenderer()
   kept = of
-  const tick = () => {
-    renderer.off('frameTick', tick)
-    // The canvas holds its picture until the frame's task ends.
-    Promise.resolve().then(() => {
-      const copy = document.createElement('canvas')
-      copy.width = 1920
-      copy.height = 1080
-      const c = copy.getContext('2d')
-      c.drawImage(document.querySelector('#app canvas'), 0, 0, 1920, 1080)
-      const chip = chipBox()
-      c.fillStyle = hz().dock
-      c.fillRect(chip.x + 14, 60, chip.w - 28, 56)
-      copy.toBlob(
-        (blob) => {
-          const reader = new FileReader()
-          reader.onload = () => kept === of && localStorage.setItem(STILL_KEY, stillHours(Date.now(), sunTimes()) + ',' + reader.result)
-          reader.readAsDataURL(blob)
-        },
-        'image/jpeg',
-        0.9,
-      )
-    })
+  const { stage } = getRenderer()
+  const drawn = document.querySelector('#app canvas')
+  const seen = Math.min(SEEN, count)
+  const first = mx(60, CARD_W) - (STEP - CARD_W) / 2
+  const step = rtl() ? -STEP : STEP
+  const whole = canvas(1920, 1080)
+  const row = canvas(1920, ROW_H)
+  const lit = canvas(seen * STEP, ROW_H)
+
+  Config.animationsEnabled = false
+  for (let i = 0; i < seen; i++) {
+    pose(i)
+    stage.drawFrame()
+    lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)
   }
-  renderer.stage.requestRender()
-  renderer.on('frameTick', tick)
+  pose(-1)
+  stage.drawFrame()
+  row.drawImage(drawn, 0, -ROW_TOP)
+  pose(null)
+  stage.drawFrame()
+  Config.animationsEnabled = true
+  whole.drawImage(drawn, 0, 0)
+  const chip = chipBox()
+  whole.fillStyle = hz().dock
+  whole.fillRect(chip.x + 14, 60, chip.w - 28, 56)
+
+  Promise.all([whole, row, lit].map(jpeg)).then((pictures) => {
+    if (kept !== of) return
+    const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
+    localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2]].join(' '))
+  })
 }

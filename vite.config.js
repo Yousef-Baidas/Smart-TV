@@ -18,6 +18,15 @@ const modern = process.env.TARGET === 'modern'
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const src = (p) => resolve(import.meta.dirname, 'src', p)
 
+// The page's policy on Xbox refuses inline scripts.
+const startScript = {
+  name: 'start-script',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => html.replace('<!-- src/start.js -->', () => (platform === 'xbox' ? '' : `<script>${readFileSync(src('start.js'), 'utf8')}</script>`)),
+  },
+}
+
 const shared = {
   base: './',
   define: {
@@ -118,6 +127,7 @@ const classicScript = {
 const legacyConfig = {
   ...shared,
   plugins: [
+    startScript,
     solidPlugin,
     legacy({
       targets: ['chrome >= 38'],
@@ -184,6 +194,7 @@ const tvEngines = [tizen ? 'chrome >= 85' : 'chrome >= 98']
 const modernTvConfig = {
   ...shared,
   plugins: [
+    startScript,
     solidPlugin,
     // The plugin's own modernTargets would bring back the class field helpers.
     legacy({ targets: tvEngines, modernTargets: tvEngines, renderModernChunks: false, polyfills: false, ...(tizen && { assumptions: BABEL_ASSUMPTIONS }) }),
@@ -198,7 +209,7 @@ const modernTvConfig = {
 
 const modernScriptConfig = {
   ...shared,
-  plugins: [solidPlugin, classicScript],
+  plugins: [startScript, solidPlugin, classicScript],
   build: { ...modernBuild, rollupOptions: { output: { format: 'iife', codeSplitting: false } } },
   // An IIFE finds its assets from its own script tag's src, which only exists while that tag runs.
   // Sounds that load later, like AfterHours', would resolve beside index.html and miss. Asset URLs
