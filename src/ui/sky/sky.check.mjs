@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { dayTimes, moonAt, standing, sunAt } from './sun.js'
 import { KINDS, fresh, kindOf, toReading } from './reading.js'
-import { STRIPS, cloudLook, colorsOf, landLook, mistLook, sunSpot, toneOf } from './light.js'
+import { STRIPS, airOf, cloudLook, landLook, mistLook, sunSpot, toneOf } from './light.js'
 import { skyPictures } from './paint.js'
 import { FALLING, MISTS, drift, fall, flash, moveAll, stepOf, twinkle } from './motion.js'
 
@@ -72,14 +72,14 @@ KINDS.forEach((kind) => {
   for (let m = 0; m < 1440; m += 5) {
     for (const rtl of [false, true]) {
       const s = { kind, rtl, ...standing(now + m * MIN) }
-      const c = colorsOf(s)
-      const land = landLook(s, c)
-      numbers([c, mistLook(s), land.f, land.dusk, land.spill])
+      const air = airOf(s)
+      const land = landLook(s, air)
+      numbers([Object.values(air), mistLook(s).map((mist) => [mist.color, mist.alpha]), land.blend, land.dusk, land.spill])
       if (STRIPS[kind]) {
-        numbers(cloudLook(s, c))
+        numbers(Object.values(cloudLook(s, air)))
         ;['a', 'h', 'l'].forEach((p) => pictures.add(`${STRIPS[kind]}-${p}`))
       }
-      pictures.add(land.a).add(land.b)
+      pictures.add(land.from).add(land.to)
       skyPictures(s).forEach((name) => pictures.add(name))
       assert.ok(sunSpot(s).y > 20, 'the sun stays on the picture')
     }

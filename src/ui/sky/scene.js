@@ -1,4 +1,4 @@
-import { STRIPS, cloudLook, colorsOf, landLook, mistLook, moonSpot, ramp, starry, sunSpot, toneOf } from './light.js'
+import { STRIPS, airOf, cloudLook, landLook, mistLook, moonSpot, ramp, starry, sunSpot, toneOf } from './light.js'
 import { LAND_Y, loadPictures, paintClouds, paintLand, paintSky, releasePictures, skyPictures } from './paint.js'
 import { FALLING, FALLS, FLASH_Y, MISTS, OPEN_H, W, drift, fall, flash, holdStill, mist, moveAll, stepOf, twinkle } from './motion.js'
 
@@ -83,7 +83,7 @@ export const createScene = (stage, parent, { still, onTone }) => {
   }
 
   const jobsOf = (v, s) => {
-    const c = colorsOf(s)
+    const air = airOf(s)
     const jobs = []
     const job = (id, look, names, draw) => {
       const key = keyOf(look)
@@ -91,25 +91,25 @@ export const createScene = (stage, parent, { still, onTone }) => {
     }
     const sun = sunSpot(s)
     const moon = moonSpot(s.moon)
-    job('sky', [c.slice(0, 5), sun.x, sun.y, moon.x, moon.y, s.moon.lit, ramp(-6, -13, s.alt)], skyPictures(s), (got) => paintSky(s, c, got))
+    job('sky', [air.top, air.middle, air.low, air.glow, air.glowStrength, sun.x, sun.y, moon.x, moon.y, s.moon.lit, ramp(-6, -13, s.alt)], skyPictures(s), (got) => paintSky(s, air, got))
     const asIs = (id, name) => job(id, 1, [name], (got) => got[name])
     if (v.layers.twinkle) asIs('twinkle', 'twinkle')
     if (v.layers.clouds) {
-      const look = cloudLook(s, c)
+      const look = cloudLook(s, air)
       const [body, tops, unders] = ['a', 'h', 'l'].map((part) => `${STRIPS[s.kind]}-${part}`)
-      job('clouds', look.slice(0, 4), [body, tops, unders], (got) => paintClouds(got[body], got[tops], got[unders], look))
+      job('clouds', [look.shade, look.light, look.highSun, look.lowSun], [body, tops, unders], (got) => paintClouds(got[body], got[tops], got[unders], look))
     }
     if (v.layers.flash) asIs('flash', 'flash')
-    const land = landLook(s, c)
-    job('land', land, [land.a, land.b], (got) => paintLand(got[land.a], got[land.b], land))
+    const land = landLook(s, air)
+    job('land', land, [land.from, land.to], (got) => paintLand(got[land.from], got[land.to], land))
     if (v.layers.mist) asIs('mist', 'mist-a')
     ;(FALLING[s.kind] || []).forEach((name) => asIs(name, name))
     return jobs
   }
 
   const tint = (v, s) => {
-    mistLook(s).forEach(([color, a], i) => v.layers.mist.nodes.slice(2 * i, 2 * i + 2).forEach((n) => (n.color = hex(color, a))))
-    if (v.layers.clouds) v.layers.clouds.nodes.forEach((n) => (n.alpha = cloudLook(s, colorsOf(s))[4]))
+    mistLook(s).forEach(({ color, alpha }, i) => v.layers.mist.nodes.slice(2 * i, 2 * i + 2).forEach((n) => (n.color = hex(color, alpha))))
+    if (v.layers.clouds) v.layers.clouds.nodes.forEach((n) => (n.alpha = cloudLook(s, airOf(s)).solid))
   }
 
   const breath = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -202,9 +202,9 @@ export const createScene = (stage, parent, { still, onTone }) => {
       const tone = toneOf(s.kind, s.alt)
       const key = [s.kind, tone, starry(s.kind, s.alt), s.rtl].join()
       if (!view) {
-        const c = colorsOf(s)
-        plain.colorTop = hex(c[0])
-        plain.colorBottom = hex(c[2])
+        const air = airOf(s)
+        plain.colorTop = hex(air.top)
+        plain.colorBottom = hex(air.low)
       }
       let v = coming || view
       if (!v || v.key !== key) {

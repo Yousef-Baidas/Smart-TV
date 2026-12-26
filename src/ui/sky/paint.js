@@ -121,14 +121,14 @@ const VEIL = { clear: 1, cloud: 1, overcast: 0.7, fog: 0.7, dust: 0.6 }
 const starlight = (s) => (clearAir(s.kind) ? ramp(-6, -13, s.alt) : 0)
 export const skyPictures = (s) => ['grain'].concat(starlight(s) > 0 ? 'stars' : [], clearAir(s.kind) ? 'moon' : [])
 const GRAIN = 256
-export const paintSky = (s, c, got) => {
+export const paintSky = (s, air, got) => {
   const { kind, alt } = s
   const out = canvas(W, SKY_H)
   const g = out.getContext('2d')
   const q = g.createLinearGradient(0, 0, 0, 290)
-  q.addColorStop(0, css(c[0]))
-  q.addColorStop(0.52, css(c[1]))
-  q.addColorStop(0.97, css(c[2]))
+  q.addColorStop(0, css(air.top))
+  q.addColorStop(0.52, css(air.middle))
+  q.addColorStop(0.97, css(air.low))
   g.fillStyle = q
   g.fillRect(0, 0, W, SKY_H)
   if (got.stars) {
@@ -138,19 +138,18 @@ export const paintSky = (s, c, got) => {
   }
   if (VEIL[kind]) moon(g, got.moon, s.moon, alt, VEIL[kind])
   const p = sunSpot(s)
-  const k = c[4]
-  if (k > 0.01) {
+  if (air.glowStrength > 0.01) {
     const low = ramp(16, -1, alt)
     const y = Math.min(p.y, 292)
-    oval(g, p.x, y, mix(620, 980, low), mix(420, 170, low), faded(c[3], k, [[0, 0.62], [0.18, 0.44], [0.45, 0.17], [0.75, 0.04], [1, 0]]))
-    oval(g, p.x, y, 260, mix(260, 190, low), faded(c[3], k, [[0, 0.75], [0.3, 0.34], [0.65, 0.08], [1, 0]]))
+    oval(g, p.x, y, mix(620, 980, low), mix(420, 170, low), faded(air.glow, air.glowStrength, [[0, 0.62], [0.18, 0.44], [0.45, 0.17], [0.75, 0.04], [1, 0]]))
+    oval(g, p.x, y, 260, mix(260, 190, low), faded(air.glow, air.glowStrength, [[0, 0.75], [0.3, 0.34], [0.65, 0.08], [1, 0]]))
   }
   for (let y = 0; y < SKY_H; y += GRAIN) for (let x = 0; x < W; x += GRAIN) g.drawImage(got.grain, x, y)
   if (alt > -3 && (clearAir(kind) || kind === 'fog' || kind === 'dust')) sunDisc(g, p, kind, alt)
   return out
 }
 
-export const paintClouds = (body, tops, unders, [shade, light, high, low]) => {
+export const paintClouds = (body, tops, unders, { shade, light, highSun, lowSun }) => {
   const a = canvas(STRIP_W, STRIP_H).getContext('2d')
   const b = canvas(STRIP_W, STRIP_H).getContext('2d')
   const ink = (g, img, color) => {
@@ -164,32 +163,32 @@ export const paintClouds = (body, tops, unders, [shade, light, high, low]) => {
   ink(a, body, shade)
   a.globalCompositeOperation = 'source-atop'
   ink(b, tops, light)
-  a.globalAlpha = high
+  a.globalAlpha = highSun
   a.drawImage(b.canvas, 0, 0)
   ink(b, unders, light)
-  a.globalAlpha = low
+  a.globalAlpha = lowSun
   a.drawImage(b.canvas, 0, 0)
   return a.canvas
 }
 
-export const paintLand = (a, b, o) => {
+export const paintLand = (from, to, look) => {
   const out = canvas(W, LAND_H)
   const g = out.getContext('2d')
-  g.drawImage(a, 0, 0)
+  g.drawImage(from, 0, 0)
   g.globalCompositeOperation = 'source-atop'
-  if (a !== b) {
-    g.globalAlpha = o.f
-    g.drawImage(b, 0, 0)
+  if (from !== to) {
+    g.globalAlpha = look.blend
+    g.drawImage(to, 0, 0)
     g.globalAlpha = 1
   }
-  if (o.dusk > 0.01) {
+  if (look.dusk > 0.01) {
     const q = g.createLinearGradient(0, 10, 0, LAND_H)
-    q.addColorStop(0, css(mix(o.low, o.glow, 0.1), 0.5 * o.dusk))
-    q.addColorStop(0.3, css(o.low, 0.24 * o.dusk))
-    q.addColorStop(1, css(o.low, 0.04 * o.dusk))
+    q.addColorStop(0, css(mix(look.duskColor, look.glow, 0.1), 0.5 * look.dusk))
+    q.addColorStop(0.3, css(look.duskColor, 0.24 * look.dusk))
+    q.addColorStop(1, css(look.duskColor, 0.04 * look.dusk))
     g.fillStyle = q
     g.fillRect(0, 0, W, LAND_H)
   }
-  if (o.spill > 0.01) oval(g, o.x, Math.min(o.y, 290) - LAND_Y, 330, 120, faded(o.glow, o.spill, [[0, 1], [0.3, 0.45], [0.65, 0.12], [1, 0]]))
+  if (look.spill > 0.01) oval(g, look.sunX, Math.min(look.sunY, 290) - LAND_Y, 330, 120, faded(look.glow, look.spill, [[0, 1], [0.3, 0.45], [0.65, 0.12], [1, 0]]))
   return out
 }
