@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 const code = readFileSync(new URL('./start.js', import.meta.url), 'utf8')
 const PLACE = '46,352,644,352,272,5,7'
 
-const start = (place = PLACE, hours = '0-1440') => {
+const start = (place = PLACE, hours = '0-1440', kept = place && [hours, 'data:whole', place, 'data:row', 'data:lit', 'a%7Cb,c'].join(' ')) => {
   // Node leaves a stopped event stopped when it's sent again, where a page starts it afresh.
   const heard = []
   const window = {
@@ -39,7 +39,7 @@ const start = (place = PLACE, hours = '0-1440') => {
   const waiting = []
   const draw = () => waiting.splice(0).forEach((fn) => fn())
   const document = { body, createElement: element }
-  const localStorage = { getItem: () => (place ? [hours, 'data:whole', place, 'data:row', 'data:lit', 'a%7Cb,c'].join(' ') : null) }
+  const localStorage = { getItem: () => kept }
   const asked = []
   class XMLHttpRequest {
     open(method, src) {
@@ -128,4 +128,6 @@ assert.deepEqual([s.up(), s.got], [false, []])
 const later = (new Date().getHours() * 60 + 120) % 1440
 assert.equal(start(PLACE, later + '-' + ((later + 1) % 1440)).still, undefined)
 assert.equal(start(null).still, undefined)
+// The form an older version kept.
+assert.equal(start(null, '', '0-1440,data:whole').still, undefined)
 console.log('start ok')

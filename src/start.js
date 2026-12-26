@@ -7,6 +7,7 @@
   var request = window.tizen && tizen.application.getCurrentApplication().getRequestedAppControl()
   if (request && request.appControl.data.some(function (d) { return d.key === 'PAYLOAD' })) return
   var part = kept.split(' ')
+  if (part.length < 6) return
   var hours = part[0].split('-')
   var clock = new Date()
   var now = clock.getHours() * 60 + clock.getMinutes()
