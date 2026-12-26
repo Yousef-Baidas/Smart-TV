@@ -1,6 +1,7 @@
 import { Index, Show, createEffect, createMemo, createSignal, on, onCleanup, untrack } from 'solid-js'
 import { ease } from '../fx.js'
 import { hex } from '../color.js'
+import { theme } from '../theme.js'
 import { cardImage } from './cardImage.js'
 import HzText from './HzText.jsx'
 import { mx, rtl } from './mirror.js'
@@ -58,15 +59,15 @@ export default function Shelf(props) {
   })
   const at = (i) => (rtl() ? -i * STEP - CARD_W : i * STEP)
   return (
-    <view x={rtl() ? 1860 + first() * STEP : 60 - first() * STEP} y={props.y} transition={{ x: RISE }}>
+    <view x={rtl() ? 1860 + first() * STEP : 60 - first() * STEP} y={props.y} width={0} height={0} transition={{ x: RISE }}>
       <Index each={cells()}>
         {(c) => {
           const on = createMemo(() => props.focused && props.cur === c().i)
           const watched = () => watchedOf(c().item)
           return (
             <view x={at(c().i)} y={on() ? LIFT : 0} width={CARD_W} height={CARD_H} alpha={c().there ? 1 : 0} transition={{ y: RISE }}>
-              <view width={CARD_W} height={CARD_H} borderRadius={14} color={hz().dock} />
-              <view width={CARD_W} height={CARD_H} borderRadius={14} src={cardImage(c().item) || undefined} textureOptions={COVER} alpha={c().item ? 1 : 0} />
+              <view width={CARD_W} height={CARD_H} borderRadius={14} color={hz().tint} />
+              <view width={CARD_W} height={CARD_H} borderRadius={14} src={cardImage(c().item, props.captions !== false) || undefined} textureOptions={COVER} border={{ width: 1, color: hex(theme().isLight ? '#0000001a' : '#ffffff1a') }} alpha={c().item ? 1 : 0} />
               <Show when={watched() > 0}>
                 <view y={CARD_H - 10} width={CARD_W} height={10} borderRadius={[0, 0, 10, 10]} color="#10161dff" />
                 <view x={mx(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={hz().glow} />
