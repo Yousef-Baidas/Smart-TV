@@ -43,7 +43,7 @@ export default function HorizonPreview(props) {
           <Strip kind="headings" y={654} items={[{ key: 'similar', label: word('More from your library') }]} cur={0} />
           <Shelf y={720} items={row() ? row().items : null} cur={0} captions={false} />
         </Show>
-        <Dock still={props.details ? 'none' : 'home'} />
+        <Dock litCell={props.details ? 'none' : 'home'} />
       </view>
     </view>
   )
