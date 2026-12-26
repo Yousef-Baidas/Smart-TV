@@ -31,7 +31,7 @@ export default function HorizonHome(props) {
   const [shown, setShown] = createSignal(null)
   const [next, setNext] = createSignal(null)
   const [warm, setWarm] = createSignal(false)
-  const [posed, setPosed] = createSignal(null)
+  const [litCard, setLitCard] = createSignal(null)
   let root
 
   const at = createMemo(() => Math.max(0, rows().findIndex((r) => r.key === key())))
@@ -84,9 +84,9 @@ export default function HorizonHome(props) {
     isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
   )
   createEffect(() => {
-    const of = opening()
-    if (!of) return
-    const rest = setTimeout(() => keepStill(of, items().length, setPosed, () => opening() === of), STILL_AFTER_MS)
+    const homeKey = opening()
+    if (!homeKey) return
+    const rest = setTimeout(() => keepStill(homeKey, items().length, setLitCard, () => opening() === homeKey), STILL_AFTER_MS)
     onCleanup(() => clearTimeout(rest))
   })
 
@@ -167,7 +167,7 @@ export default function HorizonHome(props) {
       <Show when={props.empty}>
         <HzText start={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={groundColors().ink2} />
       </Show>
-      <Shelf y={664} items={items()} cur={posed() ?? cur()} focused={posed() === null ? focused() && zone() === 'cards' : posed() >= 0} />
+      <Shelf y={664} items={items()} cur={litCard() ?? cur()} focused={litCard() === null ? focused() && zone() === 'cards' : litCard() >= 0} />
     </view>
   )
 }

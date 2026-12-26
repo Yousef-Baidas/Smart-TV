@@ -87,11 +87,11 @@ const jpeg = (c) =>
   )
 
 // Nothing of this shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
-export const keepStill = async (of, count, pose, stays) => {
-  if (of === kept) return
+export const keepStill = async (homeKey, count, lightCard, unchanged) => {
+  if (homeKey === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))
   if (!mayKeepStill(settings.all(), getStore(), hasPin)) return
-  kept = of
+  kept = homeKey
   const { stage } = getRenderer()
   const drawn = document.querySelector('#app canvas')
   const seen = Math.min(SEEN, count)
@@ -101,12 +101,12 @@ export const keepStill = async (of, count, pose, stays) => {
   const row = canvas(1920, ROW_H)
   const lit = canvas(seen * STEP, ROW_H)
   const draw = (card) => {
-    pose(card)
+    lightCard(card)
     stage.drawFrame()
   }
   const take = (card, copy) =>
     new Promise((resolve) => setTimeout(resolve, POSE_GAP_MS)).then(() => {
-      if (kept !== of || !stays()) return false
+      if (kept !== homeKey || !unchanged()) return false
       Config.animationsEnabled = false
       draw(card)
       copy()
@@ -122,7 +122,7 @@ export const keepStill = async (of, count, pose, stays) => {
   for (let i = 0; i < seen; i++) poses.push([i, () => lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)])
   for (const [card, copy] of poses) {
     if (await take(card, copy)) continue
-    if (kept === of) kept = ''
+    if (kept === homeKey) kept = ''
     return
   }
   const chip = chipBox()
@@ -130,7 +130,7 @@ export const keepStill = async (of, count, pose, stays) => {
   whole.fillRect(chip.x + 14, 60, chip.w - 28, 56)
 
   const pictures = await Promise.all([whole, row, lit].map(jpeg))
-  if (kept !== of) return
+  if (kept !== homeKey) return
   const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
   localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], picturesOf(getRenderer())].join(' '))
 }
