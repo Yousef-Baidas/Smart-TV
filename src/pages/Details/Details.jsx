@@ -305,7 +305,7 @@ export default function Details(props) {
     const rec = props.mediatype ? await loadSeerrOnlyRecord(props.mediatype, props.id) : await (pre || loadRecord(props.id, null, props.server))
     if (!ctx.alive()) return
     if (!rec || rec.blocked) {
-      if (!rec) toast($L('Failed to load details'))
+      if (!rec && !props.parked) toast($L('Failed to load details'))
       batch(() => {
         setBlocked(!!rec)
         setLoading(false)

@@ -8,7 +8,7 @@ import HzText from './HzText.jsx'
 import Shelf from './Shelf.jsx'
 import Strip from './Strip.jsx'
 import WorldSky from './WorldSky.jsx'
-import { dockFocus, keepDockAtFoot } from './state.js'
+import { dockFocus, keepDockAtFoot, setRestingOn } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
@@ -47,6 +47,7 @@ export default function HorizonHome(props) {
     return r && items() ? Math.max(0, Math.min(items().length - 1, places()[r.key] || 0)) : 0
   })
   const item = createMemo(() => (items() && items()[cur()]) || null)
+  createEffect(() => setRestingOn(props.active ? shown() : null))
   const world = () => props.active && dockFocus()
   keepDockAtFoot(() => props.active)
 
