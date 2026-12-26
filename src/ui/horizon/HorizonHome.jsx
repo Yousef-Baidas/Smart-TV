@@ -22,6 +22,7 @@ const UNSEEN_AFTER_MS = 2500
 const UNSEEN_FOR_MS = 1500
 const UNSEEN_AGAIN_MS = 30 * 60000
 const STILL_AFTER_MS = 5000
+
 export default function HorizonHome(props) {
   const rows = createMemo(() => props.rows.filter(rowName))
   const [key, setKey] = createSignal('')
