@@ -39,7 +39,7 @@ const start = (place = PLACE, hours = '0-1440') => {
   const waiting = []
   const draw = () => waiting.splice(0).forEach((fn) => fn())
   const document = { body, createElement: element }
-  const localStorage = { getItem: () => (place ? [hours, 'data:whole', place, 'data:row', 'data:lit', 'a%7Cb,c!'].join(' ') : null) }
+  const localStorage = { getItem: () => (place ? [hours, 'data:whole', place, 'data:row', 'data:lit', 'a%7Cb,c'].join(' ') : null) }
   const asked = []
   class XMLHttpRequest {
     open(method, src) {
@@ -70,7 +70,7 @@ const start = (place = PLACE, hours = '0-1440') => {
 let s = start()
 assert.deepEqual(s.still.pictures.map((p) => p.src), ['a|b', 'c'])
 s.asked.forEach((xhr) => xhr.onload())
-assert.deepEqual(await Promise.all(s.still.pictures.map((p) => p.bitmap)), ['premultiply a|b', 'none c'])
+assert.deepEqual(await Promise.all(s.still.pictures.map((p) => p.bitmap)), ['premultiply a|b', 'premultiply c'])
 s.press(39, 39, 37)
 assert.equal(s.lit(), '398px')
 assert.deepEqual(s.got, [])

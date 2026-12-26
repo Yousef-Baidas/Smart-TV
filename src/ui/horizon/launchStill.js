@@ -27,14 +27,14 @@ const drop = () => {
   localStorage.removeItem(STILL_KEY)
 }
 
-// Home's pictures and font atlases from last time, which src/start.js decodes while the app loads, go up before Home asks
+// Home's pictures from last time, which src/start.js decodes while the app loads, go up before Home asks
 // for them. One an update replaced, or an engine that ignores the premultiply option, loads as usual.
 export const takeStillPictures = ({ stage: { txManager } }) => {
   if (!window.__moonfinStill) return
   const take = () =>
-    window.__moonfinStill.pictures.forEach(({ src, premultiplyAlpha, bitmap }) =>
+    window.__moonfinStill.pictures.forEach(({ src, bitmap }) =>
       bitmap.then((data) => {
-        const texture = txManager.createTexture('ImageTexture', { src, premultiplyAlpha })
+        const texture = txManager.createTexture('ImageTexture', { src })
         if (texture.state !== 'initial' || assetUrl(src) !== src || txManager.imageBitmapSupported.premultiplyHonored === false) return
         texture.textureData = { data, premultiplyAlpha: false }
         texture.setRenderableOwner('launch', true)
@@ -48,8 +48,7 @@ const picturesOf = ({ stage }) => {
   const out = []
   stage.txManager.keyCache.forEach((t) => {
     const n = t.shownBy
-    // A font's atlas is held by its text rather than shown by a node.
-    if (t.props.src && (n ? n.renderState === 8 && n.worldAlpha > 0 : t.renderableOwners.size)) out.push(encodeURIComponent(t.props.src) + (t.props.premultiplyAlpha ? '' : '!'))
+    if (n && n.renderState === 8 && n.worldAlpha > 0 && t.props.src && t.props.premultiplyAlpha) out.push(encodeURIComponent(t.props.src))
   })
   return out.join()
 }
