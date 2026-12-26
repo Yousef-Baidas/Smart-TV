@@ -1,4 +1,4 @@
-// The light of the hour: Couch TV's "Valley" tables (tv-home/web/valley.js), so the two skies match.
+// Couch TV's "Valley" tables (tv-home/web/valley.js), so the two skies match.
 export const mix = (a, b, f) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], f)) : a + (b - a) * f)
 export const ramp = (a, b, v) => {
   const f = Math.max(0, Math.min(1, (v - a) / (b - a)))
@@ -8,7 +8,6 @@ const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16))
 export const css = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${+a.toFixed(4)})`
 const table = (rows) => rows.map((r) => r.map((v) => (typeof v === 'string' ? rgb(v) : v)))
 
-// Rows are [sun altitude, value, value, ...], low to high.
 const between = (rows, alt) => {
   if (alt <= rows[0][0]) return rows[0].slice(1)
   for (let i = 1; i < rows.length; i++) {
@@ -18,8 +17,7 @@ const between = (rows, alt) => {
   return rows[rows.length - 1].slice(1)
 }
 
-// Clear air: top, middle, along the hills, then the color and strength of the light around the sun.
-const AM = table([
+const CLEAR_AM = table([
   [-15, '#060c1b', '#0c1830', '#16253f', '#6a6f9a', 0],
   [-9, '#0b1631', '#1b2c52', '#4a4f78', '#b9767a', 0.3],
   [-5, '#1a2d5b', '#4a5a8c', '#c18f96', '#f09a80', 0.55],
@@ -29,7 +27,7 @@ const AM = table([
   [17, '#4384c8', '#86b7de', '#d3e2ea', '#fff8e6', 0.6],
   [32, '#3578c2', '#6fa9db', '#c0d9e9', '#fffaf0', 0.55],
 ])
-const PM = table([
+const CLEAR_PM = table([
   [-15, '#060c1b', '#0c1830', '#16253f', '#6a5f8a', 0],
   [-9, '#0c1534', '#232c5a', '#54456f', '#a45a64', 0.32],
   [-5, '#18285a', '#50497e', '#b0616e', '#ea6f52', 0.6],
@@ -40,9 +38,7 @@ const PM = table([
   [32, '#3578c2', '#6fa9db', '#c0d9e9', '#fffaf0', 0.55],
 ])
 
-// Other weather: top, middle, low, sun glow, its strength, then for the clouds their shade, their
-// light, how much of it from a high sun and how much from a low one.
-const AIR = {
+const WEATHER_AIR = {
   overcast: table([
     [-10, '#1a2029', '#232a35', '#2d343f', '#000000', 0, '#181e28', '#434a57', 0.85, 0.3],
     [-2, '#3a3f55', '#5c5a70', '#a08487', '#e8a98c', 0.3, '#454558', '#d09a8a', 0.2, 0.7],
@@ -75,7 +71,6 @@ const AIR = {
   ]),
 }
 
-// Which relit picture goes with which height of the sun.
 const LAND = {
   am: [[-13, 'night'], [-5, 'first'], [1.5, 'rise'], [11, 'morn'], [25, 'day']],
   pm: [[-13, 'night'], [-5, 'dusk'], [0.5, 'set'], [8, 'gold'], [24, 'day']],
@@ -87,26 +82,27 @@ const LAND = {
   dust: [[-9, 'dustnight'], [6, 'dustday']],
 }
 export const STRIPS = { clear: 'cirrus', cloud: 'heap', overcast: 'deck', rain: 'deck', storm: 'storm', snow: 'deck', dust: 'deck' }
-// How solid the clouds are under each weather that isn't clear air.
 const SOLID = { overcast: 0.94, rain: 1, storm: 1, snow: 0.85, dust: 0.3 }
 
 // Pale weather takes dark text. The hills pass the grey where neither reads in about two minutes, and
 // the text turns there.
-const TURN = -1.6
-const PALE = { fog: [0.31, 0.64], snow: [0.27, 0.77] }
-const gate = (kind, alt) => {
-  const [low, high] = PALE[kind]
-  return alt < TURN ? low * ramp(-9, TURN, alt) : high + (1 - high) * ramp(TURN - 0.5, 6, alt)
+const DARK_INK_ALT = -1.6
+const UNREADABLE_BLEND = { fog: [0.31, 0.64], snow: [0.27, 0.77] }
+const dayBlend = (kind, alt) => {
+  const [low, high] = UNREADABLE_BLEND[kind]
+  return alt < DARK_INK_ALT ? low * ramp(-9, DARK_INK_ALT, alt) : high + (1 - high) * ramp(DARK_INK_ALT - 0.5, 6, alt)
 }
-export const toneOf = (kind, alt) => (PALE[kind] && alt >= TURN ? 'dark' : 'light')
+export const toneOf = (kind, alt) => (UNREADABLE_BLEND[kind] && alt >= DARK_INK_ALT ? 'dark' : 'light')
 export const clearAir = (kind) => kind === 'clear' || kind === 'cloud'
 export const starry = (kind, alt) => clearAir(kind) && alt < -8
 
-export const colorsOf = ({ kind, alt, ha }) => between(clearAir(kind) ? (ha < 0 ? AM : PM) : AIR[kind], alt)
+export const airOf = ({ kind, alt, ha }) => {
+  const rows = clearAir(kind) ? (ha < 0 ? CLEAR_AM : CLEAR_PM) : WEATHER_AIR[kind]
+  const [top, middle, low, glow, glowStrength, cloudShade, cloudLight, highSunOnCloud, lowSunOnCloud] = between(rows, alt)
+  return { top, middle, low, glow, glowStrength, cloudShade, cloudLight, highSunOnCloud, lowSunOnCloud }
+}
 
-// Where they stand on the 1920 x 560 picture. The sun keeps to the open middle: left in the morning,
-// right in the evening. Height grows fast near the hills and slowly near the top, so a winter noon and
-// a summer noon both fit.
+// Height grows fast near the hills and slowly near the top, so a winter noon and a summer noon both fit.
 const climb = (alt) => 250 * (1 - Math.exp(-(alt + 0.83) / 26))
 export const sunSpot = (s) => {
   const f = Math.max(-0.06, Math.min(1.06, s.dayFrac))
@@ -117,10 +113,9 @@ export const moonSpot = (m) => {
   return { x: 1145 + 345 * f, y: Math.min(290 - 14 * (f + 1) - climb(m.alt), 420), tilt: f * 0.9 }
 }
 
-// The clouds' shade, their light, how much light from a high sun, from a low sun, and how solid.
-export const cloudLook = (s, c) => {
+export const cloudLook = (s, air) => {
   const { kind, alt, moon } = s
-  if (!clearAir(kind)) return [c[5], c[6], c[7], c[8], SOLID[kind]]
+  if (!clearAir(kind)) return { shade: air.cloudShade, light: air.cloudLight, highSun: air.highSunOnCloud, lowSun: air.lowSunOnCloud, solid: SOLID[kind] }
   const night = ramp(-4, -12, alt)
   const low = ramp(14, 1, alt)
   const am = s.ha < 0
@@ -129,34 +124,40 @@ export const cloudLook = (s, c) => {
   if (alt < 1) light = mix(light, mix(am ? [240, 160, 150] : [238, 120, 92], light, ramp(-5, -12, alt)), ramp(1, -4, alt))
   let shade = mix(mix([150, 168, 190], am ? [138, 128, 156] : [124, 104, 128], low), [18, 26, 44], ramp(2, -12, alt))
   if (kind === 'clear') shade = mix(shade, light, 0.55)
-  return [shade, light, mix(1, 0.25, low), low * mix(1, 0.8, night), kind === 'clear' ? mix(0.62, 0.42, night) : 1]
+  return { shade, light, highSun: mix(1, 0.25, low), lowSun: low * mix(1, 0.8, night), solid: kind === 'clear' ? mix(0.62, 0.42, night) : 1 }
 }
 
-// The two pictures of the valley for this height of the sun, how far between them, and the light on them.
-export const landLook = (s, c) => {
+export const landLook = (s, air) => {
   const { kind, alt } = s
   const rows = LAND[kind] || (s.ha < 0 ? LAND.am : LAND.pm)
   let i = 0
   while (i < rows.length - 2 && alt > rows[i + 1][0]) i++
-  const f = PALE[kind] ? gate(kind, alt) : ramp(rows[i][0], rows[i + 1][0], alt)
+  const blend = UNREADABLE_BLEND[kind] ? dayBlend(kind, alt) : ramp(rows[i][0], rows[i + 1][0], alt)
   const side = s.rtl ? '-r' : ''
-  const a = rows[f === 1 ? i + 1 : i][1] + side
-  const b = rows[f === 0 ? i : i + 1][1] + side
-  const p = sunSpot(s)
-  // Under cloud the far hills still take the evening's color.
-  const dusk = LAND[kind] && !PALE[kind] ? ramp(-9, -1, alt) * ramp(9, 1, alt) : 0
-  // The sun's light spills over the ridge it stands on.
-  const spill = clearAir(kind) ? 0.5 * c[4] * ramp(20, 0, alt) * ramp(-9, -1, alt) : 0
-  return { a, b, f: a === b ? 0 : f, dusk, spill, low: dusk > 0.01 ? c[2] : 0, glow: dusk > 0.01 || spill > 0.01 ? c[3] : 0, x: spill > 0.01 ? p.x : 0, y: spill > 0.01 ? p.y : 0 }
+  const from = rows[blend === 1 ? i + 1 : i][1] + side
+  const to = rows[blend === 0 ? i : i + 1][1] + side
+  const sun = sunSpot(s)
+  const dusk = LAND[kind] && !UNREADABLE_BLEND[kind] ? ramp(-9, -1, alt) * ramp(9, 1, alt) : 0
+  const spill = clearAir(kind) ? 0.5 * air.glowStrength * ramp(20, 0, alt) * ramp(-9, -1, alt) : 0
+  return {
+    from,
+    to,
+    blend: from === to ? 0 : blend,
+    dusk,
+    duskColor: dusk > 0.01 ? air.low : 0,
+    spill,
+    glow: dusk > 0.01 || spill > 0.01 ? air.glow : 0,
+    sunX: spill > 0.01 ? sun.x : 0,
+    sunY: spill > 0.01 ? sun.y : 0,
+  }
 }
 
-// The colors and strengths of the two banks of mist, back one first.
 export const mistLook = ({ kind, alt }) => {
-  const n = PALE[kind] ? 1 - gate(kind, alt) : ramp(4, -8, alt)
-  if (kind === 'fog') return [0.75, 0.7].map((a) => [mix([222, 228, 230], [62, 74, 92], n), a])
+  const night = UNREADABLE_BLEND[kind] ? 1 - dayBlend(kind, alt) : ramp(4, -8, alt)
+  if (kind === 'fog') return [0.75, 0.7].map((alpha) => ({ color: mix([222, 228, 230], [62, 74, 92], night), alpha }))
   if (kind !== 'dust') return []
   return [
-    [mix([222, 180, 124], [92, 70, 50], n), 0.75],
-    [mix([146, 106, 64], [62, 46, 33], n), 0.55],
+    { color: mix([222, 180, 124], [92, 70, 50], night), alpha: 0.75 },
+    { color: mix([146, 106, 64], [62, 46, 33], night), alpha: 0.55 },
   ]
 }

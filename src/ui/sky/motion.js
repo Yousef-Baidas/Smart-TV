@@ -1,20 +1,14 @@
-// What moves in the sky, as plain numbers scene.js writes to its nodes. Every mover is one object made
-// with its node, and `move` only reads it, so a step allocates nothing.
+// Every mover is one object made with its node, and `move` only reads it, so a step allocates nothing.
 
 export const W = 1920
 export const OPEN_H = 560
-// The cloud and mist pictures, which repeat across.
 export const STRIP_H = 145
 
-// Seconds for the clouds to cross one screen width.
-const DRIFT = { clear: 900, cloud: 420, overcast: 480, rain: 300, storm: 240, snow: 540, dust: 260 }
-// Each bank of mist, back one first: top, height, seconds for a screen width.
+const DRIFT_SECS = { clear: 900, cloud: 420, overcast: 480, rain: 300, storm: 240, snow: 540, dust: 260 }
 export const MISTS = {
   fog: [{ y: 210, h: 230, secs: 300 }, { y: 300, h: 300, secs: 170 }],
   dust: [{ y: 60, h: 270, secs: 75 }, { y: 250, h: 330, secs: 42 }],
 }
-// Rain and snow in two depths. A picture (scripts/skyPictures.mjs) repeats every `period` down and
-// `slant` across, so it slides that far in `secs` and starts over. Snow also sways, `sway` px each way.
 export const FALLS = {
   'rain-far': { period: 112, slant: 16, secs: 0.24, sway: 0 },
   'rain-near': { period: 196, slant: 28, secs: 0.24, sway: 0 },
@@ -28,7 +22,7 @@ export const FLASH_Y = -10
 // in between. What falls or blows needs 30 a second.
 export const stepOf = (kind) => (FALLING[kind] || kind === 'dust' ? 33 : kind === 'clear' ? 200 : 100)
 
-export const drift = (node, kind) => ({ node, does: 'drift', ms: DRIFT[kind] * 1000, back: kind === 'dust' })
+export const drift = (node, kind) => ({ node, does: 'drift', ms: DRIFT_SECS[kind] * 1000, back: kind === 'dust' })
 export const mist = (node, m, kind) => ({ node, does: 'drift', ms: m.secs * 1000, back: kind === 'dust' })
 export const fall = (node, name) => {
   const f = FALLS[name]
@@ -37,8 +31,6 @@ export const fall = (node, name) => {
 export const twinkle = (node) => ({ node, does: 'twinkle', ms: 6000 })
 export const flash = (node) => ({ node, does: 'flash', ms: 13000 })
 
-// One soft swell of light every 13 s, each in another part of the cloud: where it is, then its
-// strength at each ms from its start.
 const FLASHES = [
   { x: 620, at: [0, 312, 546, 1014], to: [0, 0.5, 0.36, 0] },
   { x: 1010, at: [0, 273, 975], to: [0, 0.36, 0] },
@@ -68,7 +60,6 @@ const move = (m, t) => {
 export const moveAll = (movers, t) => {
   for (let i = 0; i < movers.length; i++) move(movers[i], t)
 }
-// Where everything stands on a set that shows no motion.
 export const holdStill = (movers) => {
   moveAll(movers, 0)
   movers.forEach((m) => {

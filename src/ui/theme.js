@@ -74,8 +74,6 @@ const corners = (r) => [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft]
 const shadows = (list) =>
   (list || []).map((s) => ({ color: lc(s.color), x: s.offsetX || 0, y: s.offsetY || 0, blur: s.blurRadius || 0, spread: s.spreadRadius || 0 }))
 
-// The Horizon look is a setting of this device's own. It isn't synced, so a server that still holds the
-// look the family had before can't bring that one back, and a pick in Settings turns it off here for good.
 export const isHorizon = (s = settings.all()) => s.look === HORIZON
 
 export const activeThemeId = (s) => {

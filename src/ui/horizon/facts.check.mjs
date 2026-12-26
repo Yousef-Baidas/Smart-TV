@@ -1,5 +1,3 @@
-// Self-check for the line of facts under a title in the Horizon look, and for a page that Xbox accepts:
-//   node --conditions=browser src/ui/horizon/facts.check.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { stubUnloadable } from '../../../scripts/stubUnloadable.mjs'

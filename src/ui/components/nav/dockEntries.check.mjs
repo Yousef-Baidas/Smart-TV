@@ -1,5 +1,3 @@
-// Self-check for what Horizon's dock holds and what waits under More:
-//   node src/ui/components/nav/dockEntries.check.mjs
 import assert from 'node:assert/strict'
 import { dockEntries } from './dockEntries.js'
 

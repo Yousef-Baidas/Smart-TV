@@ -1,5 +1,3 @@
-// Self-check that Requests reaches the nav as soon as the server says it has Seerr:
-//   node --conditions=browser src/ui/components/nav/requests.check.mjs
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { createMemo, createRoot } from 'solid-js'

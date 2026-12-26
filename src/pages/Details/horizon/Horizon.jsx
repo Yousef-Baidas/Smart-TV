@@ -9,7 +9,7 @@ import HzText from '../../../ui/horizon/HzText.jsx'
 import Shelf from '../../../ui/horizon/Shelf.jsx'
 import Strip from '../../../ui/horizon/Strip.jsx'
 import { titleOf, watchedOf } from '../../../ui/horizon/facts.js'
-import { hz } from '../../../ui/horizon/look.js'
+import { groundColors } from '../../../ui/horizon/look.js'
 import { onward } from '../../../ui/horizon/mirror.js'
 import { keepDockAtFoot } from '../../../ui/horizon/state.js'
 import { word } from '../../../ui/horizon/words.js'
@@ -19,12 +19,10 @@ import { openingPlace, sectionsOf, stripActions } from './horizonRules.js'
 const FULL = { x: 0, y: 0, k: 1, w: 1920, h: 1080 }
 const asCard = (person) => ({ ...person, Type: 'Person', ImageTags: person.PrimaryImageTag ? { Primary: person.PrimaryImageTag } : {} })
 
-// A title's page in the Horizon look. The sky is the one Home was showing, so opening a title changes
-// only the ground: its actions, then one row at a time of its episodes, titles like it and its cast.
 export default function Horizon(props) {
   const page = props.page
   const stacked = usePage()
-  const [bag, setBag] = createSignal(null)
+  const [details, setDetails] = createSignal(null)
   const [zone, setZone] = createSignal('actions')
   const [act, setAct] = createSignal(0)
   const [picked, setPicked] = createSignal('')
@@ -34,12 +32,11 @@ export default function Horizon(props) {
   let shownId = null
   let opened = false
 
-  const item = () => (bag() ? bag().item : page.card)
-  const actions = createMemo(() => (bag() && !props.held ? stripActions(actionRow(bag().actionInput).buttons, word) : []))
+  const item = () => (details() ? details().item : page.card)
+  const actions = createMemo(() => (details() && !props.held ? stripActions(actionRow(details().actionInput).buttons, word) : []))
   const sections = createMemo(() => {
-    const v = bag()
-    if (!v || props.held) return []
-    return sectionsOf({ ...v, cast: (v.cast || []).map(asCard), extrasName: $L('Extras') }, word)
+    if (!details() || props.held) return []
+    return sectionsOf({ ...details(), cast: (details().cast || []).map(asCard), extrasName: $L('Extras') }, word)
   })
   const at = createMemo(() => Math.max(0, sections().findIndex((s) => s.id === picked())))
   const section = () => sections()[at()]
@@ -57,26 +54,25 @@ export default function Horizon(props) {
     return it.Role ? `${it.Name} · ${it.Role}` : titleOf(it)
   }
 
-  // Focus moves to where the title is up to once its episodes are in, unless a key was pressed first.
   const openAt = () => {
     if (opened) return
-    const place = openingPlace(bag(), sections())
+    const place = openingPlace(details(), sections())
     if (!place) return
     opened = true
     setPicked(place.section)
     setPlaces({ ...places(), [place.section]: place.i })
   }
-  const paint = (v) =>
+  const paint = (drawn) =>
     batch(() => {
-      if (shownId !== v.item.Id) {
-        shownId = v.item.Id
+      if (shownId !== drawn.item.Id) {
+        shownId = drawn.item.Id
         opened = false
         setZone('actions')
         setAct(0)
         setPicked('')
         setPlaces({})
       }
-      setBag(v)
+      setDetails(drawn)
       openAt()
     })
   props.ref({ paint, setFocus: () => root && root.setFocus(), skeletonBoxes: () => [] })
@@ -140,10 +136,10 @@ export default function Horizon(props) {
     >
       <FilmSky item={item()} visible />
       <Ground watched={watchedOf(item())} />
-      <Strip y={586} solid items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
-      <Strip y={654} plain items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
+      <Strip kind="actions" y={586} items={actions()} cur={action()} focused={focused() && zone() === 'actions'} />
+      <Strip kind="headings" y={654} items={sections().map((s) => ({ key: s.id, label: s.name }))} cur={at()} focused={focused() && zone() === 'sections'} />
       <Show when={caption()}>
-        <HzText end x={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={hz().ink2} />
+        <HzText end={1860} y={664} w={620} size={28} lh={36} weight="regular" text={caption()} color={groundColors().ink2} />
       </Show>
       <Show when={sections().length}>
         <Shelf y={720} items={items()} cur={cur()} focused={focused() && zone() === 'cards'} captions={false} />

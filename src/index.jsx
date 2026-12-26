@@ -125,8 +125,7 @@ const boot = async () => {
   auth.startRestore(readSignInAhead)
   const horizon = isHorizon()
   if (horizon) startGround()
-  // The advances are measured before the first text lays out (ui/text.js). The faces load while the
-  // renderer starts, and the ones Horizon never draws once Home has shown.
+  // The advances are measured before the first text lays out (ui/text.js).
   const faces = [measureFonts(FONTS, horizon && ((f) => f.font === 'Jost'))]
   if (horizon) faces.push(themeFacesReady('Jost'))
   // Canvas text doesn't draw again when a face lands late, so an Arabic launch waits for its letters.

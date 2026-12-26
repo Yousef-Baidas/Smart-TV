@@ -8,8 +8,8 @@ import { audio } from '../../../state/audioPlayer.js'
 import * as settings from '../../../state/settings.js'
 import { isKidsMode } from '../../../utils/kidsMode.js'
 import HzText from '../../horizon/HzText.jsx'
-import { hz, DOCK_Y } from '../../horizon/look.js'
-import { mx, onward, rtl } from '../../horizon/mirror.js'
+import { groundColors, DOCK_Y } from '../../horizon/look.js'
+import { mirrorX, onward, rtl } from '../../horizon/mirror.js'
 import { dockAtFoot, setDockFocus } from '../../horizon/state.js'
 import { word } from '../../horizon/words.js'
 import { badgeText, libraryEntry, navEntries, navVisibility, openEntry } from './navEntries.js'
@@ -24,9 +24,6 @@ const COLS = 3
 const CELL = 584
 const ROW = 80
 
-// Horizon's nav: one row of cells along the foot of the screen, or along its top on a page whose own
-// content reaches the foot. More opens the rest over the page. `still` names the cell lit in the one
-// Settings previews.
 export default function Dock(props) {
   const store = getStore()
   const nav = { $store: store, $router: router }
@@ -43,7 +40,7 @@ export default function Dock(props) {
   const cells = () => dock().cells
   const more = () => dock().more
   const open = () => picked() >= 0
-  const here = () => props.still ? cells().findIndex((e) => e.key === props.still) : cells().findIndex((e) => e.view && e.view === store.navSection)
+  const here = () => props.litCell ? cells().findIndex((e) => e.key === props.litCell) : cells().findIndex((e) => e.view && e.view === store.navSection)
   const cellW = () => (W - 16) / cells().length
   const rows = () => Math.ceil(more().length / COLS)
   const panelH = () => rows() * (ROW + 8) + 8
@@ -57,7 +54,6 @@ export default function Dock(props) {
     } else setCur(Math.max(0, Math.min(cells().length - 1, cur() + d)))
     return true
   }
-  // Down leaves the panel for the dock when the dock is under it, and Up does when it's over it.
   const along = (d) => {
     const away = dockAtFoot() ? -1 : 1
     if (!open()) {
@@ -96,7 +92,7 @@ export default function Dock(props) {
     <view
       ref={props.ref}
       x={60}
-      y={props.still || dockAtFoot() ? DOCK_Y : TOP_Y}
+      y={props.litCell || dockAtFoot() ? DOCK_Y : TOP_Y}
       width={W}
       height={H}
       alpha={props.hidden ? 0 : 1}
@@ -111,35 +107,35 @@ export default function Dock(props) {
         return true
       }}
     >
-      <view width={W} height={H} borderRadius={24} color={hz().dock} />
+      <view width={W} height={H} borderRadius={24} color={groundColors().dock} />
       <Index each={cells()}>
         {(e, i) => {
           const on = () => focused() && !open() && cur() === i
-          const ink = () => (on() ? hz().on : hz().ink)
+          const ink = () => (on() ? groundColors().on : groundColors().ink)
           const x = () => (cellW() - 48 - textWidth(e().label, 28, 'medium')) / 2
           return (
-            <view x={mx(8 + i * cellW(), cellW(), W)} y={8} width={cellW()} height={80}>
-              <view width={cellW()} height={80} borderRadius={16} color={on() ? hz().focus : hz().tint} alpha={on() || here() === i || (open() && cur() === i) ? 1 : 0} />
-              <view x={mx(x(), 34, cellW())} y={23} width={34} height={34} scaleX={rtl() && e().key === 'search' ? -1 : 1} src={e().icon} color={ink()} />
-              <HzText x={x() + 48} y={23} room={cellW()} size={28} lh={34} text={e().label} color={ink()} />
+            <view x={mirrorX(8 + i * cellW(), cellW(), W)} y={8} width={cellW()} height={80}>
+              <view width={cellW()} height={80} borderRadius={16} color={on() ? groundColors().focus : groundColors().tint} alpha={on() || here() === i || (open() && cur() === i) ? 1 : 0} />
+              <view x={mirrorX(x(), 34, cellW())} y={23} width={34} height={34} scaleX={rtl() && e().key === 'search' ? -1 : 1} src={e().icon} color={ink()} />
+              <HzText start={x() + 48} y={23} within={cellW()} size={28} lh={34} text={e().label} color={ink()} />
             </view>
           )
         }}
       </Index>
       <Show when={open()}>
         <view y={dockAtFoot() ? -panelH() - 12 : H + 12} width={W} height={panelH()}>
-          <view x={-3} y={-3} width={W + 6} height={panelH() + 6} borderRadius={27} color={hz().line} />
-          <view width={W} height={panelH()} borderRadius={24} color={hz().dock} />
+          <view x={-3} y={-3} width={W + 6} height={panelH() + 6} borderRadius={27} color={groundColors().line} />
+          <view width={W} height={panelH()} borderRadius={24} color={groundColors().dock} />
           <Index each={more()}>
             {(e, i) => {
               const on = () => picked() === i
-              const ink = () => (on() ? hz().on : hz().ink)
+              const ink = () => (on() ? groundColors().on : groundColors().ink)
               const label = () => (e().badge > 0 ? `${e().label} (${badgeText(e().badge)})` : e().label)
               return (
-                <view x={mx(8 + (i % COLS) * (CELL + 16), CELL, W)} y={8 + Math.floor(i / COLS) * (ROW + 8)} width={CELL} height={ROW}>
-                  <view width={CELL} height={ROW} borderRadius={16} color={hz().focus} alpha={on() ? 1 : 0} />
-                  <view x={mx(24, 34, CELL)} y={23} width={34} height={34} src={e().icon} color={ink()} />
-                  <HzText x={76} y={23} room={CELL} w={CELL - 100} size={28} lh={34} text={label()} color={ink()} />
+                <view x={mirrorX(8 + (i % COLS) * (CELL + 16), CELL, W)} y={8 + Math.floor(i / COLS) * (ROW + 8)} width={CELL} height={ROW}>
+                  <view width={CELL} height={ROW} borderRadius={16} color={groundColors().focus} alpha={on() ? 1 : 0} />
+                  <view x={mirrorX(24, 34, CELL)} y={23} width={34} height={34} src={e().icon} color={ink()} />
+                  <HzText start={76} y={23} within={CELL} w={CELL - 100} size={28} lh={34} text={label()} color={ink()} />
                 </view>
               )
             }}

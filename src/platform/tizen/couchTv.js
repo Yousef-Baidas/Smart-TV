@@ -1,7 +1,3 @@
-// Tells Couch TV, the family's home screen on this TV, what is part way through, for the row it shows.
-// The list goes to Couch TV's own background service on this TV (samsung/watch/watch.js there), which hands it
-// to the home when that comes up. A TV where one app can't reach another's address gets it by message port.
-/* global tizen */
 import {getServerUrl, getUserId, getServerType, userRoutes} from '@moonfin/app/src/services/jellyfinApi';
 import {withoutBlockedItems} from '../../services/parentalControls';
 import {appHidden, onBrowseRefresh} from '../../state/browseCache';
@@ -38,6 +34,7 @@ const byPort = (text) => {
 	}
 };
 
+// A TV where one app can't reach another's address gets the list by message port.
 const send = () => {
 	const text = JSON.stringify(list);
 	fetch(SERVICE, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: text}).catch(() => byPort(text));
@@ -63,7 +60,7 @@ const read = async () => {
 		if (mine !== run || who !== account() || !allowed()) return;
 		list = handover(withoutBlockedItems(resume.Items || []), withoutBlockedItems(recent || []), imageOf, Date.now());
 		owner = who;
-		if (playing === was && !(was && was.session())) playing = null;
+		if (playing === was && !(was && was.readSession())) playing = null;
 		send();
 	} catch (e) {
 		console.warn('[CouchTv] Couldn\'t read the list:', e.message);
@@ -75,16 +72,15 @@ const readSoon = () => {
 	timer = setTimeout(read, SETTLE_MS);
 };
 
-// The title being played, read while there is time, so that leaving in the middle of it can put it in the row.
-const notePlaying = (session) => {
-	const now = session();
+const notePlaying = (readSession) => {
+	const now = readSession();
 	const server = now && now.serverCredentials && now.serverCredentials.serverUrl;
 	if (!now || !allowed() || (server && server !== getServerUrl())) return;
 	if (playing && playing.id === now.itemId) {
 		playing.last = now;
 		return;
 	}
-	const mine = playing = {id: now.itemId, session, last: now, card: null, length: 0};
+	const mine = playing = {id: now.itemId, readSession, last: now, card: null, length: 0};
 	setTimeout(() => {
 		if (playing !== mine) return;
 		apiRequest(`${userRoutes.item(mine.id)}${FIELDS}`).then((item) => {
@@ -97,7 +93,7 @@ const notePlaying = (session) => {
 
 const leave = () => {
 	if (!list || owner !== account() || !allowed()) return;
-	const now = playing && playing.session();
+	const now = playing && playing.readSession();
 	const at = now && now.itemId === playing.id ? now : playing && playing.last;
 	if (playing && playing.card && at && at.positionTicks) list = stoppedAt(list, playing.card, at.positionTicks, playing.length, Date.now());
 	sendNow();

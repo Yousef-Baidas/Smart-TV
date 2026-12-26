@@ -22,7 +22,6 @@ const readyPromise = () => {
 export const whenHomeShown = () => shown || (shown = new Promise((resolve) => (markShown = resolve)));
 
 const homeListeners = [];
-// Hears every time Home has loaded, where the promises above answer once.
 export const onHomeReady = (fn) => homeListeners.push(fn);
 
 export const markHomeReady = () => {

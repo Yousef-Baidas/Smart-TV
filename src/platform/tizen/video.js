@@ -271,21 +271,11 @@ const setScreenSaver = (state) => {
 	}
 };
 
-const lockScreen = (locked) => {
-	try {
-		if (locked) window.tizen.power.request('SCREEN', 'SCREEN_NORMAL');
-		else window.tizen.power.release('SCREEN');
-	} catch (e) {
-		console.warn('[tizenVideo] screen lock failed:', e.message);
-	}
-};
-
 let _keepScreenInterval = null;
 
 const holdScreen = () => {
 	if (_keepScreenInterval) return;
 	const suppressScreenSaver = () => setScreenSaver('SCREEN_SAVER_OFF');
-	lockScreen(true);
 	suppressScreenSaver();
 	_keepScreenInterval = setInterval(suppressScreenSaver, 30000);
 };
@@ -295,10 +285,8 @@ const releaseScreen = () => {
 	clearInterval(_keepScreenInterval);
 	_keepScreenInterval = null;
 	setScreenSaver('SCREEN_SAVER_ON');
-	lockScreen(false);
 };
 
-// setupTizenLifecycle holds the screen for as long as the app is in front, so playing holds nothing more.
 export const keepScreenOn = async () => true;
 
 export const avplayOpen = (url) => {

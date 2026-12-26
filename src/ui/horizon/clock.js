@@ -2,20 +2,25 @@ import { createSignal } from 'solid-js'
 import { shiftedNow } from '../../utils/clock.js'
 import * as settings from '../../state/settings.js'
 
-const [now, setNow] = createSignal(Date.now())
-let running = false
-const tick = () => {
-  setNow(Date.now())
-  setTimeout(tick, 60050 - (Date.now() % 60000))
-}
+const MINUTE_MS = 60000
+const LATE_MS = 50
 
-// The time to the minute, in ms. The first reader starts it.
-export const minute = () => {
+const [time, setTime] = createSignal(Date.now())
+let running = false
+const waitForMinute = () =>
+  setTimeout(() => {
+    setTime(Date.now())
+    waitForMinute()
+  }, MINUTE_MS + LATE_MS - (Date.now() % MINUTE_MS))
+
+export const nowMs = () => {
   if (!running) {
     running = true
-    setTimeout(tick, 60050 - (Date.now() % 60000))
+    waitForMinute()
   }
-  return now()
+  return time()
 }
-// The time on the wall, which a setting can shift on a set whose own clock is off.
-export const wallTime = () => (minute(), shiftedNow(settings.all().timeOffsetHours).getTime())
+export const wallTime = () => {
+  nowMs()
+  return shiftedNow(settings.all().timeOffsetHours).getTime()
+}

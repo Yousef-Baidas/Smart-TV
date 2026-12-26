@@ -727,8 +727,7 @@ const loadPicked = async (ctx, section) => {
   return [pageable(row(section.id, title, itemsOf(first), 'poster', { isPluginRow: true, collection }), first, PICKED_ROW_LIMIT, readHead)]
 }
 
-// The sections [s] puts on Home in the user's order, and which of them are the calendars. The
-// Horizon look has three of its own.
+// The sections [s] puts on Home in the user's order, and which of them are the calendars.
 export const homeSections = (s) => {
   if (isHorizon(s) && !isKidsMode(s)) {
     const watching = mergesContinueWatchingNextUp(s) ? 'continue-nextup' : 'resume'

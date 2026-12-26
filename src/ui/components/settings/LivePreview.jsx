@@ -198,7 +198,6 @@ export default function LivePreview(props) {
   })
   const options = keyed(() => ins().options, (o) => o.k, sameFields)
   const focusedChip = () => (active() ? cur() : -1)
-  // The chosen chip is white, but Horizon keeps it as quiet as a chosen tab until it has focus.
   const chosen = (chip) => {
     const p = palette()
     return !theme().ground || chip.i === focusedChip() ? { fill: p.tabFocus, ink: p.tabFocusInk } : { fill: p.tabOn, ink: p.tabOnInk }

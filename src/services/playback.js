@@ -1490,7 +1490,7 @@ export const reportStart = async (positionTicks = 0) => {
 	} catch (e) {
 		console.warn('[playback] Failed to report start:', e.message);
 	}
-	playbackStarted(getCurrentSession); // eslint-disable-line no-use-before-define
+	playbackStarted(getCurrentSession);
 };
 
 export const reportProgress = async (positionTicks, options = {}) => {

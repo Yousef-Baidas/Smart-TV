@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { RTL_CHARS } from '../src/ui/letterSpacing.js'
 
 const root = process.env.PATCH_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..')
 let failed = false
@@ -1826,7 +1827,7 @@ patch(
   core + 'text-rendering/CanvasTextRenderer.js',
   '/* moonfin: rtl ignores letterSpacing */',
   `    const letterSpacing = props.letterSpacing;`,
-  `    /* moonfin: rtl ignores letterSpacing */ const letterSpacing = props.letterSpacing !== 0 && /[\\u0590-\\u065f\\u066a-\\u06ef\\u06fa-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufefc]/.test(text) ? 0 : props.letterSpacing;`
+  `    /* moonfin: rtl ignores letterSpacing */ const letterSpacing = props.letterSpacing !== 0 && /${RTL_CHARS.source}/.test(text) ? 0 : props.letterSpacing;`
 )
 patch(
   core + 'text-rendering/CanvasTextRenderer.js',

@@ -1,5 +1,3 @@
-// Self-check for the ground's colors through a day and for what a title's page offers in the Horizon look:
-//   node --conditions=browser src/ui/horizon/horizon.check.mjs
 import assert from 'node:assert/strict'
 import { contrastRatio } from '../../theme/themeSpec.js'
 import { openingPlace, sectionsOf, stripActions } from '../../pages/Details/horizon/horizonRules.js'
@@ -14,7 +12,7 @@ assert.deepEqual(day.map((h) => groundOf('dust', at(h), sun)), ['dusty', 'dusty'
 Object.keys(GROUNDS).forEach((k) => {
   const g = GROUNDS[k]
   const reads = (ink, fill, least) => assert.ok(contrastRatio('#FF' + ink.slice(1), '#FF' + fill.slice(1)) >= least, `${k}: ${ink} on ${fill}`)
-  ;[g.a, g.b, g.dock].forEach((fill) => {
+  ;[g.top, g.foot, g.dock].forEach((fill) => {
     reads(g.ink, fill, 4.5)
     reads(g.ink2, fill, 4.5)
     reads(g.focus, fill, 3)

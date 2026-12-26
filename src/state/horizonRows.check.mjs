@@ -1,5 +1,3 @@
-// Self-check for the three rows Home has in the Horizon look:
-//   node --conditions=browser src/state/horizonRows.check.mjs
 import assert from 'node:assert/strict'
 import { stubUnloadable } from '../../scripts/stubUnloadable.mjs'
 

@@ -13,17 +13,16 @@ import { dockFocus, keepDockAtFoot, setRestingOn } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
-import { SETTLE_MS, hz } from './look.js'
+import { SETTLE_MS, groundColors } from './look.js'
 import { ground } from './ground.js'
 import { keepStill } from './launchStill.js'
 
 const NEAR_END = 6
-const WARM_AFTER_MS = 2500
-const WARM_FOR_MS = 1500
-const WEATHER_MS = 30 * 60000
+const UNSEEN_AFTER_MS = 2500
+const UNSEEN_FOR_MS = 1500
+const UNSEEN_AGAIN_MS = 30 * 60000
 const STILL_AFTER_MS = 5000
-// Home's rows as Horizon draws them: one row at a time under the names of them all, with the title in
-// focus in the sky. Home.jsx loads the rows and hears what's picked.
+
 export default function HorizonHome(props) {
   const rows = createMemo(() => props.rows.filter(rowName))
   const [key, setKey] = createSignal('')
@@ -32,8 +31,8 @@ export default function HorizonHome(props) {
   const [places, setPlaces] = createSignal({})
   const [shown, setShown] = createSignal(null)
   const [next, setNext] = createSignal(null)
-  const [warm, setWarm] = createSignal(false)
-  const [posed, setPosed] = createSignal(null)
+  const [worldUnseen, setWorldUnseen] = createSignal(false)
+  const [litCard, setLitCard] = createSignal(null)
   let root
 
   const at = createMemo(() => Math.max(0, rows().findIndex((r) => r.key === key())))
@@ -52,7 +51,6 @@ export default function HorizonHome(props) {
   const world = () => props.active && dockFocus()
   keepDockAtFoot(() => props.active)
 
-  // The picture and the words wait until the presses stop, and the title after it loads ahead then.
   let timer = null
   let ahead = 1
   createEffect(
@@ -66,31 +64,30 @@ export default function HorizonHome(props) {
     }),
   )
 
-  // The valley is built unseen once Home has drawn, and again now and then for its weather.
-  let warmTimer = null
-  const warmUp = (wait) => {
-    warmTimer = setTimeout(() => {
-      setWarm(true)
-      warmTimer = setTimeout(() => {
-        setWarm(false)
-        warmUp(WEATHER_MS)
-      }, WARM_FOR_MS)
+  let unseenTimer = null
+  const drawWorldUnseen = (wait) => {
+    unseenTimer = setTimeout(() => {
+      setWorldUnseen(true)
+      unseenTimer = setTimeout(() => {
+        setWorldUnseen(false)
+        drawWorldUnseen(UNSEEN_AGAIN_MS)
+      }, UNSEEN_FOR_MS)
     }, wait)
   }
-  whenHomeShown().then(() => root && warmUp(WARM_AFTER_MS))
+  whenHomeShown().then(() => root && drawWorldUnseen(UNSEEN_AFTER_MS))
   onCleanup(() => {
     root = null
     clearTimeout(timer)
-    clearTimeout(warmTimer)
+    clearTimeout(unseenTimer)
   })
 
   const opening = createMemo(() =>
     isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
   )
   createEffect(() => {
-    const of = opening()
-    if (!of) return
-    const rest = setTimeout(() => keepStill(of, items().length, setPosed, () => opening() === of), STILL_AFTER_MS)
+    const homeKey = opening()
+    if (!homeKey) return
+    const rest = setTimeout(() => keepStill(homeKey, items().length, setLitCard, () => opening() === homeKey), STILL_AFTER_MS)
     onCleanup(() => clearTimeout(rest))
   })
 
@@ -165,13 +162,13 @@ export default function HorizonHome(props) {
       }}
     >
       <FilmSky item={shown()} next={next()} visible={!world()} />
-      <WorldSky visible={world()} warm={warm()} />
+      <WorldSky visible={world()} unseen={worldUnseen()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
-      <Strip y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
+      <Strip kind="rows" y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
       <Show when={props.empty}>
-        <HzText x={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={hz().ink2} />
+        <HzText start={60} y={664} size={28} lh={36} text={word('Nothing here yet')} color={groundColors().ink2} />
       </Show>
-      <Shelf y={664} items={items()} cur={posed() ?? cur()} focused={posed() === null ? focused() && zone() === 'cards' : posed() >= 0} />
+      <Shelf y={664} items={items()} cur={litCard() ?? cur()} focused={litCard() === null ? focused() && zone() === 'cards' : litCard() >= 0} />
     </view>
   )
 }

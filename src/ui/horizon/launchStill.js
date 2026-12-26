@@ -5,13 +5,13 @@ import { getStore } from '../../state/store.js'
 import { router } from '../../app/router.js'
 import { assetUrl } from '../../utils/assetUrl.js'
 import { afterDraw } from '../afterDraw.js'
-import { whenBackdrop } from '../whenBackdrop.js'
+import { whenPicturesAndFonts } from '../whenBackdrop.js'
 import { afterHomeReady, whenHomeShown } from '../../utils/homeReady.js'
 import { isSignInPinEnabled, signInPinFor } from '../../utils/signInPin.js'
 import { sunTimes } from '../sky/index.jsx'
 import { chipBox } from './Chip.jsx'
-import { CARD_W, STEP, hz } from './look.js'
-import { mx, rtl } from './mirror.js'
+import { CARD_W, STEP, groundColors } from './look.js'
+import { mirrorX, rtl } from './mirror.js'
 import { STILL_KEY, mayKeepStill, stillHours } from './still.js'
 
 const GATES = ['/login', '/pin', '/setup']
@@ -27,8 +27,6 @@ const drop = () => {
   localStorage.removeItem(STILL_KEY)
 }
 
-// Home's pictures from last time, which src/start.js decodes while the app loads, go up before Home asks
-// for them. One an update replaced, or an engine that ignores the premultiply option, loads as usual.
 export const takeStillPictures = ({ stage: { txManager } }) => {
   if (!window.__moonfinStill) return
   const take = () =>
@@ -66,7 +64,7 @@ export const startLaunchStill = () => {
   })
   if (!still) return
   setTimeout(() => still.hand(still.end), LONGEST_MS)
-  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenBackdrop(getRenderer(), 0).then(still.end))))
+  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenPicturesAndFonts(getRenderer()).then(still.end))))
 }
 
 const canvas = (w, h) => {
@@ -88,29 +86,27 @@ const jpeg = (c) =>
     ),
   )
 
-// Keeps Home as it stands for src/start.js, with its first row once with no card lit and once with each.
-// [pose] lights the card it's given, and [stays] says whether Home still stands as it did. Nothing of this
-// shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
-export const keepStill = async (of, count, pose, stays) => {
-  if (of === kept) return
+// Nothing of this shows, since the screen only gets a task's last frame, and a key waits for one pose at the most.
+export const keepStill = async (homeKey, count, lightCard, unchanged) => {
+  if (homeKey === kept) return
   const hasPin = isSignInPinEnabled(signInPinFor(settings.all(), getStore().userId))
   if (!mayKeepStill(settings.all(), getStore(), hasPin)) return
-  kept = of
+  kept = homeKey
   const { stage } = getRenderer()
   const drawn = document.querySelector('#app canvas')
   const seen = Math.min(SEEN, count)
-  const first = mx(60, CARD_W) - (STEP - CARD_W) / 2
+  const first = mirrorX(60, CARD_W) - (STEP - CARD_W) / 2
   const step = rtl() ? -STEP : STEP
   const whole = canvas(1920, 1080)
   const row = canvas(1920, ROW_H)
   const lit = canvas(seen * STEP, ROW_H)
   const draw = (card) => {
-    pose(card)
+    lightCard(card)
     stage.drawFrame()
   }
   const take = (card, copy) =>
     new Promise((resolve) => setTimeout(resolve, POSE_GAP_MS)).then(() => {
-      if (kept !== of || !stays()) return false
+      if (kept !== homeKey || !unchanged()) return false
       Config.animationsEnabled = false
       draw(card)
       copy()
@@ -126,15 +122,15 @@ export const keepStill = async (of, count, pose, stays) => {
   for (let i = 0; i < seen; i++) poses.push([i, () => lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)])
   for (const [card, copy] of poses) {
     if (await take(card, copy)) continue
-    if (kept === of) kept = ''
+    if (kept === homeKey) kept = ''
     return
   }
   const chip = chipBox()
-  whole.fillStyle = hz().dock
+  whole.fillStyle = groundColors().dock
   whole.fillRect(chip.x + 14, 60, chip.w - 28, 56)
 
   const pictures = await Promise.all([whole, row, lit].map(jpeg))
-  if (kept !== of) return
+  if (kept !== homeKey) return
   const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
   localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], picturesOf(getRenderer())].join(' '))
 }

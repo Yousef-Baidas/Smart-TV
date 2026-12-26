@@ -4,7 +4,6 @@ const TICKS = 600000000
 
 export const isEpisode = (it) => !!it && it.Type === 'Episode'
 export const titleOf = (it) => (it ? (isEpisode(it) || it.Type === 'Season' ? it.SeriesName : '') || it.Name || '' : '')
-// How much of a title is watched, 0 to 1.
 export const watchedOf = (it) => {
   const data = (it && it.UserData) || {}
   return data.PlayedPercentage > 0 ? Math.min(1, data.PlayedPercentage / 100) : 0
@@ -12,7 +11,6 @@ export const watchedOf = (it) => {
 
 const minutesOf = (it) => (it.RunTimeTicks > 0 ? Math.round(it.RunTimeTicks / TICKS) : 0)
 
-// The facts line under a title, in the order a viewer asks: which one, how long, how much is left.
 export const factsOf = (it, now) => {
   if (!it) return []
   const out = []

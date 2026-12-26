@@ -33,7 +33,6 @@ export const STYLES = {
   v10: Marquee,
   // Kids Mode's own page for a show or movie, which no setting picks.
   kids: Kids,
-  // The Horizon look's, picked with it.
   horizon: Horizon,
   layout: Layout,
   personLayout: PersonLayout,

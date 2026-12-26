@@ -1,15 +1,14 @@
-// Self-check for couchCards.js: node --conditions=browser src/utils/couchCards.check.mjs
 import assert from 'node:assert/strict'
-import { cardOf, handover, plainImage, stoppedAt } from './couchCards.js'
+import { cardOf, handover, imageWithoutLogin, stoppedAt } from './couchCards.js'
 
 const TOKEN = 'secret-token-value'
 const pic = 'http://10.0.0.5:8096/Items/a/Images/Thumb?fillHeight=182&fillWidth=324&quality=90&tag=abc&format=jpg'
-assert.equal(plainImage(pic), pic)
-assert.equal(plainImage(`${pic}&api_key=${TOKEN}`), null)
-assert.equal(plainImage(`${pic}&ApiKey=${TOKEN}`), null)
-assert.equal(plainImage(`http://user:${TOKEN}@10.0.0.5/Items/a/Images/Thumb`), null)
-assert.equal(plainImage('data:image/png;base64,AAAA'), null)
-assert.equal(plainImage(null), null)
+assert.equal(imageWithoutLogin(pic), pic)
+assert.equal(imageWithoutLogin(`${pic}&api_key=${TOKEN}`), null)
+assert.equal(imageWithoutLogin(`${pic}&ApiKey=${TOKEN}`), null)
+assert.equal(imageWithoutLogin(`http://user:${TOKEN}@10.0.0.5/Items/a/Images/Thumb`), null)
+assert.equal(imageWithoutLogin('data:image/png;base64,AAAA'), null)
+assert.equal(imageWithoutLogin(null), null)
 
 const episode = {
   Id: 'e1', Type: 'Episode', Name: 'Pilot', SeriesName: 'A show', SeriesId: 's1', ServerId: 'srv', ParentIndexNumber: 0, IndexNumber: 4,
@@ -31,7 +30,6 @@ const text = JSON.stringify(handover([episode], [episode], () => `${pic}&api_key
 assert.equal(text.indexOf(TOKEN), -1)
 assert.equal(text.indexOf('srv'), -1)
 
-// Leaving in the middle of a title puts it first, and one that ran to its credits is gone.
 const mid = stoppedAt(list, list.resume[3], 30, 60, 99)
 assert.deepEqual([mid.resume[0].id, mid.resume[0].progress, mid.resume[0].played, mid.resume.length, mid.at], ['m9', 0.5, 99, 10, 99])
 assert.equal(stoppedAt(list, list.resume[3], 58, 60, 99).resume.some((c) => c.id === 'm9'), false)

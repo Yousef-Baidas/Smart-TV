@@ -1,6 +1,3 @@
-// Self-check that the page's start script answers the arrows on Home's kept picture and gives the app
-// every key once:
-//   node src/start.check.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -80,14 +77,12 @@ assert.equal(s.up(), false)
 s.press(39)
 assert.deepEqual(s.got.slice(6), ['39', '-39'])
 
-// Right to left the row starts at the other end.
 s = start('1522,-352,644,352,272,5,7')
 s.press(39)
 assert.equal(s.lit(), null)
 s.press(37)
 assert.equal(s.lit(), '1170px')
 
-// Past the last kept card, or off the row, only the app can answer.
 s = start()
 s.press(39, 39, 39, 39, 39, 37)
 assert.equal(s.lit(), '1454px')
@@ -102,7 +97,6 @@ s.draw()
 assert.equal(s.up(), false)
 assert.equal(s.got.length, 6)
 
-// Repeats wait for the frame between them, and a key pressed meanwhile stays behind them.
 s = start()
 s.send('keydown', 39)
 s.send('keydown', 39, true)
@@ -113,13 +107,11 @@ s.send('keyup', 39)
 for (let i = 0; i < 4; i++) s.draw()
 assert.deepEqual(s.got, ['39', '39r', '39r', '-39'])
 
-// Between the hand-over and the last picture both answer.
 s = start()
 s.still.hand(() => {})
 s.press(39)
 assert.deepEqual([s.lit(), s.got], ['398px', ['39', '-39']])
 
-// Signed out: what was pressed on the picture isn't for the sign-in screen.
 s = start()
 s.press(39, 13)
 s.still.end()
@@ -128,6 +120,5 @@ assert.deepEqual([s.up(), s.got], [false, []])
 const later = (new Date().getHours() * 60 + 120) % 1440
 assert.equal(start(PLACE, later + '-' + ((later + 1) % 1440)).still, undefined)
 assert.equal(start(null).still, undefined)
-// The form an older version kept.
 assert.equal(start(null, '', '0-1440,data:whole').still, undefined)
 console.log('start ok')

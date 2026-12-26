@@ -42,7 +42,6 @@ export const FONTS = [
   { family: 'moonfin-marks', type: 'web', file: 'fonts/MoonfinMarks.otf', webos: true },
 ]
 
-// Horizon's Latin face. Its Arabic one is in arabicFace.js, since it shares these families.
 const JOST_METRICS = { ascender: 1070, descender: -375, lineGap: 0, unitsPerEm: 1000 }
 const JOST = [
   { family: 'jost', type: 'msdf', file: 'fonts/Jost-Regular.ttf', font: 'Jost' },
@@ -67,7 +66,6 @@ const themeAtlas = (f) => f.type === 'msdf' && !!f.font
 
 // What launch loads. The theme atlases are 10 MB of the 27 MB of textures the atlases take, so each
 // waits until the active theme sets text in its font (themeFonts).
-// Under Horizon Roboto's three atlases wait too, for the odd text that still asks for them.
 export const rendererFonts = (webos, horizon) =>
   FONTS.filter((f) => (themeAtlas(f) ? horizon && f.font === 'Jost' : !f.lazy && !(horizon && f.type === 'msdf')) && (!f.webos || webos)).map(forRenderer)
 

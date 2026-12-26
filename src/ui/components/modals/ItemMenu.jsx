@@ -71,7 +71,6 @@ export default function ItemMenu(props) {
   const focusButton = () => (confirm() ? laid().buttons[cur()] || null : null)
   createComputed(on(() => props.menu, () => setCur(0)))
   const guard = holdGuard(props.held)
-  // Horizon fills what has focus and sets its words in the dark ink.
   const horizon = () => !!theme().ground
   const inkOf = (k) => (horizon() && focusRow() && focusRow().k === k ? theme().onButtonFocused : t().onBackground)
 

@@ -1,6 +1,3 @@
-// Renders Horizon's line icons to 68px white WebP in public/icons, for the renderer to tint, and the
-// weather's again in the 64px thinner cut that stands by the big temperature. Needs
-// rsvg-convert and ImageMagick. The icons are checked in, so a build doesn't need it.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

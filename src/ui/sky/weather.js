@@ -1,8 +1,6 @@
-// Amman's weather and hour, shared by every ValleySky. While one is active it looks at the clock each
-// minute and asks Open-Meteo each half hour. With none active no timer runs.
 import { createSignal } from 'solid-js'
-import { currentLocale } from '../../services/i18n.js'
-import { AMMAN, dayTimes, standing, sunAt } from './sun.js'
+import { rtl } from '../horizon/mirror.js'
+import { AMMAN, dayTimes, sunAndMoonAt, sunAt } from './sun.js'
 import { fresh, toReading } from './reading.js'
 import { toneOf } from './light.js'
 
@@ -30,41 +28,35 @@ const store = (r) => {
   } catch (e) {}
 }
 
-// Set by the lab page only: { kind, at, tempC }.
-let pin = null
 let last = stored()
 let tried = 0
 let asking = false
 let holders = 0
 let timer = null
 
-const clock = () => (pin && pin.at) || Date.now()
-const current = (now) =>
-  pin && pin.kind ? { tempC: pin.tempC === undefined ? 14 : pin.tempC, kind: pin.kind, place: 'Amman', at: now } : fresh(last, now)
-
 // While the sun is well up or well down five minutes change nothing you can see, and each new picture
 // of the sky is an upload.
 const settled = (now) => (Math.abs(sunAt(now).alt) < 12 ? now : now - (now % (5 * MIN)))
 
 const look = () => {
-  const now = clock()
-  const r = current(now)
-  return { kind: r ? r.kind : 'clear', rtl: /^(ar|fa|ur)\b/i.test(currentLocale()), ...standing(settled(now)) }
+  const now = Date.now()
+  const r = fresh(last, now)
+  return { kind: r ? r.kind : 'clear', rtl: rtl(), ...sunAndMoonAt(settled(now)) }
 }
 
 const same = (a, b) => a === b || (!!a && !!b && a.at === b.at && a.kind === b.kind && a.tempC === b.tempC)
 const sameTimes = (a, b) => a.rise === b.rise
 const sameLook = (a, b) => a.kind === b.kind && a.at === b.at && a.rtl === b.rtl
 
-const [weather, setWeather] = createSignal(current(clock()), { equals: same })
-const [sunTimes, setTimes] = createSignal(dayTimes(clock()), { equals: sameTimes })
+const [weather, setWeather] = createSignal(fresh(last, Date.now()), { equals: same })
+const [sunTimes, setTimes] = createSignal(dayTimes(Date.now()), { equals: sameTimes })
 const [sky, setSky] = createSignal(look(), { equals: sameLook })
 const [skyTone, setTone] = createSignal(toneOf(sky().kind, sky().alt))
 export { weather, sunTimes, sky, skyTone, setTone }
 
 const refresh = () => {
-  const now = clock()
-  setWeather(current(now))
+  const now = Date.now()
+  setWeather(fresh(last, now))
   setTimes(dayTimes(now))
   setSky(look())
 }
@@ -82,7 +74,7 @@ const ask = () => {
   const now = Date.now()
   // A clock set back after launch must not hold the next ask for hours.
   const since = (then) => (then > now ? Infinity : now - then)
-  if (pin || asking || since(tried) < RETRY || since(last ? last.at : 0) < EVERY) return
+  if (asking || since(tried) < RETRY || since(last ? last.at : 0) < EVERY) return
   asking = true
   tried = now
   Promise.all([getJson(FORECAST, FORECAST_MS), getJson(AIR, AIR_MS)]).then(([forecast, air]) => {
@@ -101,15 +93,9 @@ const tick = () => {
   timer = setTimeout(tick, MIN - (Date.now() % MIN))
 }
 
-// Keeps the clock and the weather going until the returned function is called.
 export const hold = () => {
   if (holders++ === 0) tick()
   return () => {
     if (--holders === 0) clearTimeout(timer)
   }
-}
-
-export const pinSky = (p) => {
-  pin = p
-  refresh()
 }

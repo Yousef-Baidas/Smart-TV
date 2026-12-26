@@ -1,7 +1,3 @@
-// Makes the Valley sky's pictures that are the same in every light, into public/sky: rain and snow, the
-// stars, the lightning's glow, the moon's face, the grain and white mist. Needs Chrome and ImageMagick.
-// The pictures are checked in, so a build doesn't need it.
-//   node scripts/skyPictures.mjs [chrome]
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,7 +7,7 @@ import { FALLS, OPEN_H, STRIP_H, W } from '../src/ui/sky/motion.js'
 
 const out = fileURLToPath(new URL('../public/sky/', import.meta.url))
 
-// Runs in the page. Returns each picture as a PNG data URL.
+// Runs in the page.
 const draw = async (FALLS, W, OPEN_H, STRIP_H, stormTops, mistShape) => {
   const css = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${+a.toFixed(4)})`
   const oval = (g, x, y, rx, ry, stops) => {
@@ -30,13 +26,11 @@ const draw = async (FALLS, W, OPEN_H, STRIP_H, stormTops, mistShape) => {
     c.height = h
     return c
   }
-  // The same numbers every time, so a new run makes the same pictures.
   const random = (seed) => (a, b) => {
     seed = (seed * 16807) % 2147483647
     return a + (seed / 2147483647) * (b - a)
   }
 
-  // Evenly scattered spots on a w x h tile.
   const spread = (n, r, w, h, each) => {
     let x = r(0, 1)
     let y = r(0, 1)
@@ -114,7 +108,6 @@ const draw = async (FALLS, W, OPEN_H, STRIP_H, stormTops, mistShape) => {
     return c
   }
 
-  // The few bright stars that breathe.
   const twinkle = () => {
     const c = canvas(W, 200)
     const g = c.getContext('2d')
@@ -200,7 +193,6 @@ const draw = async (FALLS, W, OPEN_H, STRIP_H, stormTops, mistShape) => {
     return g
   }
 
-  // Light inside one part of the cloud, never a flash of the whole screen.
   const flash = (tops) => {
     const c = canvas(500, STRIP_H)
     c.getContext('2d').drawImage(tops, 230, 0, 500, STRIP_H, 0, 0, 500, STRIP_H)

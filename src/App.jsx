@@ -66,7 +66,7 @@ const AvatarPicker = lazy(() => import('./ui/components/shell/AvatarPicker.jsx')
 const ServerMessages = lazy(() => import('./ui/components/shell/ServerMessages.jsx'))
 const UpdateNotification = lazy(() => import('./ui/components/shell/UpdateNotification.jsx'))
 const Screensaver = lazy(() => import('./ui/components/shell/Screensaver.jsx'))
-const WARM_FOR_MS = 3000
+const TITLE_UNSEEN_MS = 3000
 const PRELOADS = [Details, DetailModals, AccountMenu, ShuffleOverlay, PartyLayer, ServerMessages, AvatarPicker, UpdateNotification, Screensaver]
 
 if (import.meta.env.VITE_LAB) import('./ui/components/shell/lab/Lab.jsx')
@@ -391,14 +391,12 @@ const Shell = (props) => {
     qlBypass = true
     router.to(pick.seerr ? `/seerr/item/${pick.seerr.type}/${pick.seerr.id}` : `/details/${pick.id}`, q && q.server ? { server: q.server } : {})
   }
-  // The first title opened took far longer than the next, compiling its page as it was built. So once
-  // Home rests, the title it rests on is built put away.
-  const warmTitle = () => {
+  const buildTitleUnseen = () => {
     const it = untrack(restingOn)
     if (!it || isExternalItem(it) || untrack(ql) || untrack(qlParked) || routePath() !== '/home') return
-    const warm = { id: it.Id, mt: '', entry: null, previous: null }
-    setQlParked(warm)
-    setTimeout(() => untrack(qlParked) === warm && setQlParked(null), WARM_FOR_MS)
+    const unseen = { id: it.Id, mt: '', entry: null, previous: null }
+    setQlParked(unseen)
+    setTimeout(() => untrack(qlParked) === unseen && setQlParked(null), TITLE_UNSEEN_MS)
   }
 
   const quickLookAfter = () => {
@@ -487,10 +485,10 @@ const Shell = (props) => {
   // two, which a key press would wait out.
   let keyAt = 0
   const preloadNext = (i = 0) => {
-    if (i > PRELOADS.length) return
-    if (i === PRELOADS.length) setPartyLayer(true)
+    const loaded = i === PRELOADS.length
+    if (loaded) setPartyLayer(true)
     if (GATE_ROUTES.indexOf(routePath()) < 0 && Date.now() - keyAt > 1500) {
-      if (i === PRELOADS.length) return warmTitle()
+      if (loaded) return buildTitleUnseen()
       PRELOADS[i]
         .preload()
         .catch((e) => console.warn('[app] preload', e))
