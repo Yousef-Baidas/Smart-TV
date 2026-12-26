@@ -29,30 +29,30 @@ export const stripActions = (buttons, word) => {
 
 const byNumber = (a, b) => (a.IndexNumber || 0) - (b.IndexNumber || 0)
 
-export const sectionsOf = (v, word) => {
-  const it = v.item
-  const L = v.lists
+export const sectionsOf = (details, word) => {
+  const it = details.item
+  const lists = details.lists
   const out = []
   const add = (id, name, kind, items) => items && items.length && out.push({ id, name, kind, items })
   if (it.Type === 'Series') {
-    const all = L.seriesEpisodes || []
-    ;(L.seasons || []).forEach((sn) => {
+    const all = lists.seriesEpisodes || []
+    ;(lists.seasons || []).forEach((sn) => {
       const mine = all.filter((e) => (e.SeasonId ? e.SeasonId === sn.Id : e.ParentIndexNumber === sn.IndexNumber)).sort(byNumber)
       add('season:' + sn.Id, sn.Name, 'episode', mine)
     })
-    if (!out.length) add('seasons', word('Seasons'), 'season', L.seasons)
-    if (!out.length) add('seerrSeasons', word('Seasons'), 'seerrSeason', v.seerrSeasons)
-  } else if (it.Type === 'Season' || it.Type === 'Episode') add('episodes', word('Episodes'), 'episode', L.episodes)
-  else if (it.Type === 'BoxSet') add('titles', it.Name, 'card', v.collectionItems)
-  add('similar', word('More from your library'), 'card', v.similar)
-  add('cast', word('Cast'), 'person', v.cast)
-  add('extras', v.extrasName, 'extra', v.extras)
-  ;(v.collectionSections || []).forEach((c) => add('collection:' + c.id, c.name, 'card', c.items))
+    if (!out.length) add('seasons', word('Seasons'), 'season', lists.seasons)
+    if (!out.length) add('seerrSeasons', word('Seasons'), 'seerrSeason', details.seerrSeasons)
+  } else if (it.Type === 'Season' || it.Type === 'Episode') add('episodes', word('Episodes'), 'episode', lists.episodes)
+  else if (it.Type === 'BoxSet') add('titles', it.Name, 'card', details.collectionItems)
+  add('similar', word('More from your library'), 'card', details.similar)
+  add('cast', word('Cast'), 'person', details.cast)
+  add('extras', details.extrasName, 'extra', details.extras)
+  ;(details.collectionSections || []).forEach((c) => add('collection:' + c.id, c.name, 'card', c.items))
   return out
 }
 
-export const openingPlace = (v, sections) => {
-  const next = (v.nextUp && v.nextUp[0]) || (v.item.Type === 'Episode' ? v.item : null)
+export const openingPlace = (details, sections) => {
+  const next = (details.nextUp && details.nextUp[0]) || (details.item.Type === 'Episode' ? details.item : null)
   if (!next) return null
   for (const s of sections) {
     const i = s.kind === 'episode' ? s.items.findIndex((e) => e.Id === next.Id) : -1
