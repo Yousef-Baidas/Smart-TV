@@ -36,8 +36,9 @@ export default function FilmSky(props) {
   })
   const facts = createMemo(() => {
     let x = 60
-    return factsOf(props.item, wallTime()).map((said) => {
-      const out = { said, x }
+    const lasting = factsOf(props.item).length
+    return factsOf(props.item, wallTime()).map((said, i) => {
+      const out = { said, x, timed: i >= lasting }
       x += textWidth(said, factsSize(), 'medium') + 32
       return out
     })
@@ -53,7 +54,13 @@ export default function FilmSky(props) {
         <view x={mirrorX(1090, 250)} width={250} height={LINE_Y} {...along(colors().sky + '99', colors().sky + '00')} />
       </view>
       <Index each={title()}>{(line) => <HzText start={60} y={line().y} size={76} lh={line().lh} spacing={spacing()} text={line().said} color={colors().ink} />}</Index>
-      <Index each={facts()}>{(f) => <HzText start={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={colors().ink} />}</Index>
+      <Index each={facts()}>
+        {(f) => (
+          <view alpha={f().timed && props.timeless ? 0 : 1}>
+            <HzText start={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={colors().ink} />
+          </view>
+        )}
+      </Index>
       <HzText start={60} y={ABOUT_Y} w={TEXT_W} lines={3} size={26} lh={37} weight="regular" text={(props.item && props.item.Overview) || ''} color={colors().ink2} />
       <Chip />
       <view width={1} height={1} alpha={UNSEEN_ALPHA} src={backdropFor(props.next) || undefined} />

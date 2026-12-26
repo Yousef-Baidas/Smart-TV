@@ -22,7 +22,7 @@ export const factsOf = (it, now) => {
   else if (it.ProductionYear) out.push(String(it.ProductionYear))
   if (!series && !isEpisode(it) && total) out.push(durationText(total))
   if (left) out.push(leftText(left))
-  if (left && !isEpisode(it)) out.push(endsText(now + left * 60000))
+  if (left && !isEpisode(it)) out.push(now ? endsText(now + left * 60000) : '')
   else if (it.Genres && it.Genres.length) out.push(genresText(it.Genres.slice(0, 2)))
   const said = out.filter(Boolean)
   return said.length ? said : series ? [word('Series')] : []

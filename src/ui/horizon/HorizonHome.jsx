@@ -91,7 +91,7 @@ export default function HorizonHome(props) {
   })
   onCleanup(() => setFirstRow(null))
   const opening = createMemo(() =>
-    isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
+    isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id + watchedOf(it)) : '',
   )
   createEffect(() => {
     const homeKey = opening()
@@ -179,7 +179,7 @@ export default function HorizonHome(props) {
         return true
       }}
     >
-      <FilmSky item={shown()} next={next()} visible={!world()} />
+      <FilmSky item={shown()} next={next()} visible={!world()} timeless={litCard() !== null} />
       <WorldSky visible={world()} unseen={worldUnseen()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
       <Strip kind="rows" y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />

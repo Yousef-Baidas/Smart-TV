@@ -122,13 +122,13 @@ export const keepStill = async (homeKey, count, lightCard, unchanged) => {
       Config.animationsEnabled = false
       draw(card)
       copy()
-      if (card !== null) draw(null)
+      draw(null)
       Config.animationsEnabled = true
       return true
     })
 
   const poses = [
-    [null, () => whole.drawImage(drawn, 0, 0)],
+    [0, () => whole.drawImage(drawn, 0, 0)],
     [-1, () => row.drawImage(drawn, 0, -ROW_TOP)],
   ]
   for (let i = 0; i < seen; i++) poses.push([i, () => lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)])
