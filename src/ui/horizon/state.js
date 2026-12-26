@@ -16,3 +16,6 @@ export const keepDockAtFoot = (active) => {
 }
 
 export const [restingOn, setRestingOn] = createSignal(null)
+
+// The titles Home's first row shows, or null while that isn't known.
+export const [firstRow, setFirstRow] = createSignal(null)

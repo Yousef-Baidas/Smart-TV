@@ -5,6 +5,7 @@ export const DOCK_Y = 924
 export const CARD_W = 324
 export const CARD_H = 182
 export const STEP = 352
+export const SEEN = 5
 // The renderer loads no picture under a view at alpha 0, so what loads ahead of being shown is drawn at this.
 export const UNSEEN_ALPHA = 0.001
 export const FADE = { alpha: { duration: 200, easing: 'ease' } }
