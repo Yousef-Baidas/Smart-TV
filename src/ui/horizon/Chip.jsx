@@ -3,13 +3,13 @@ import { textWidth } from '../text.js'
 import { sunTimes, weather } from '../sky/index.jsx'
 import HzText from './HzText.jsx'
 import { mirrorX } from './mirror.js'
-import { minute, wallTime } from './clock.js'
+import { nowMs, wallTime } from './clock.js'
 import { clockText } from './words.js'
 import { groundColors } from './look.js'
 
 export const weatherIcon = (kind, cut = 'hz') => {
   const { rise, set } = sunTimes()
-  const clear = minute() >= rise && minute() < set ? 'sun' : 'moon'
+  const clear = nowMs() >= rise && nowMs() < set ? 'sun' : 'moon'
   return `icons/${cut}_${{ clear, overcast: 'cloud' }[kind] || kind}.webp`
 }
 export const degrees = (w) => `${Math.round(w.tempC)}°`

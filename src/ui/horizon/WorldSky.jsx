@@ -4,7 +4,7 @@ import { ValleySky, skyTone, sunTimes, weather } from '../sky/index.jsx'
 import HzText from './HzText.jsx'
 import { degrees, weatherIcon } from './Chip.jsx'
 import { mirrorX, rtl } from './mirror.js'
-import { minute, wallTime } from './clock.js'
+import { nowMs, wallTime } from './clock.js'
 import { clockParts, clockText, dayText, word } from './words.js'
 import { LINE_Y } from './look.js'
 
@@ -19,7 +19,7 @@ export default function WorldSky(props) {
   const clockW = () => (0.568 * (time().time.length - 1) + 0.3) * CLOCK + time().time.length * spacing()
   const sun = () => {
     const { rise, set } = sunTimes()
-    const up = minute() < rise || minute() >= set
+    const up = nowMs() < rise || nowMs() >= set
     return `${word(up ? 'Sunrise' : 'Sunset')} ${clockText(up ? rise : set)}`
   }
   return (

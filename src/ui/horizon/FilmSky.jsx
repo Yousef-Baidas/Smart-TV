@@ -8,7 +8,7 @@ import Chip from './Chip.jsx'
 import HzText from './HzText.jsx'
 import { along, mirrorX, rtl } from './mirror.js'
 import { factsOf, titleOf } from './facts.js'
-import { minute, wallTime } from './clock.js'
+import { nowMs, wallTime } from './clock.js'
 import { phaseOf } from './grounds.js'
 import { LINE_Y } from './look.js'
 
@@ -22,7 +22,7 @@ const DAY = { sky: '#10211f', ink: '#f6f8f7', ink2: '#bccac7', scene: 'images/sc
 const NIGHT = { sky: '#0d1620', ink: '#f6f0ef', ink2: '#bcc3cd', scene: 'images/scene_night.webp' }
 
 export default function FilmSky(props) {
-  const c = createMemo(() => (/^(dawn|day)$/.test(phaseOf(minute(), sunTimes())) ? DAY : NIGHT))
+  const c = createMemo(() => (/^(dawn|day)$/.test(phaseOf(nowMs(), sunTimes())) ? DAY : NIGHT))
   const wanted = createMemo(() => backdropFor(props.item) || (props.item && settings.all().showHomeBackdrop !== false ? c().scene : ''))
   const [low, setLow] = createSignal(untrack(wanted))
   const [high, setHigh] = createSignal('')
