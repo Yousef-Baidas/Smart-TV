@@ -23,6 +23,10 @@ import * as auth from './state/auth.js'
 import { readSignInAhead } from './state/session.js'
 import { router } from './app/router.js'
 import App from './App.jsx'
+// Every launch asks for these through services/platformModule.js, which would fetch them one by one.
+import '@moonfin/platform/storage'
+import '@moonfin/platform/video'
+import '@moonfin/platform/deviceProfile'
 
 // Render resolution, off by default. The layout is always 1920x1080 and the canvas always fills the
 // screen at that size, but the GPU can draw it at fewer pixels and let the browser stretch it. On a
@@ -104,8 +108,6 @@ const boot = async () => {
   if (isTizen()) enforceTizenViewport()
   // A held arrow's repeats wait for the last move to draw, so focus stops when the key is let go.
   paceArrowKeys()
-  // Roboto's advances are measured before the first text lays out (ui/text.js), loading meanwhile.
-  const measured = measureFonts(FONTS)
   try {
     await initStorage()
     const stored = (await getFromStorage('settings')) || {}
@@ -123,7 +125,10 @@ const boot = async () => {
   auth.startRestore(readSignInAhead)
   const horizon = isHorizon()
   if (horizon) startGround()
-  const faces = horizon ? [themeFacesReady('Jost')] : []
+  // The advances are measured before the first text lays out (ui/text.js). The faces load while the
+  // renderer starts, and the ones Horizon never draws once Home has shown.
+  const faces = [measureFonts(FONTS, horizon && ((f) => f.font === 'Jost'))]
+  if (horizon) faces.push(themeFacesReady('Jost'))
   // Canvas text doesn't draw again when a face lands late, so an Arabic launch waits for its letters.
   const arabic = loadArabicFace()
   if (horizon && isArabic()) faces.push(arabic)
@@ -134,7 +139,6 @@ const boot = async () => {
   // A reload keeps the hash (webOS restarts a page that ran out of memory), and a page opened
   // straight from it has no session yet, so the app always starts over.
   if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search)
-  await Promise.all([measured, ...faces])
 
   installColorProps()
   // textShadow={{ color, x, y, blur }} on a <text> goes to the renderer's text node as it is
@@ -200,6 +204,7 @@ const boot = async () => {
   // A handle for DevTools, tools/cdp.mjs and the component lab.
   window.__moonfin = { getActivePage, getStore, auth, router, renderer, activeElement }
 
+  await Promise.all(faces)
   render(() => <App />)
   startLaunchStill()
 
