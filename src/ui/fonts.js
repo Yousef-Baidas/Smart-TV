@@ -53,6 +53,7 @@ const JOST = [
   { family: 'jost-bold-web', type: 'web', file: 'fonts/Jost-SemiBold.ttf', metrics: JOST_METRICS },
   { family: 'jost-light-web', type: 'web', file: 'fonts/Jost-Light.ttf', metrics: JOST_METRICS },
   { family: 'jost-clock-web', type: 'web', file: 'fonts/Jost-Light-Clock.otf', metrics: JOST_METRICS },
+  { family: 'jost-medium-clock-web', type: 'web', file: 'fonts/Jost-Medium-Clock.otf', metrics: JOST_METRICS },
 ]
 FONTS.push(...JOST)
 

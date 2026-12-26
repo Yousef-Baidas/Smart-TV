@@ -43,6 +43,29 @@ const AR = {
   dust: 'غبار في عمّان',
   'Nothing here yet': 'لا يوجد شيء هنا بعد',
 }
+const GENRES = {
+  Action: 'حركة',
+  'Action & Adventure': 'حركة ومغامرة',
+  Adventure: 'مغامرة',
+  Animation: 'رسوم متحركة',
+  Comedy: 'كوميديا',
+  Crime: 'جريمة',
+  Documentary: 'وثائقي',
+  Drama: 'دراما',
+  Family: 'عائلي',
+  Fantasy: 'فانتازيا',
+  History: 'تاريخ',
+  Horror: 'رعب',
+  Kids: 'أطفال',
+  Music: 'موسيقى',
+  Mystery: 'غموض',
+  Romance: 'رومانسية',
+  'Sci-Fi & Fantasy': 'خيال علمي وفانتازيا',
+  'Science Fiction': 'خيال علمي',
+  Thriller: 'إثارة',
+  War: 'حرب',
+  'War & Politics': 'حرب وسياسة',
+}
 const EN = {
   clear: 'Clear in Amman',
   cloud: 'Partly cloudy in Amman',
@@ -95,7 +118,7 @@ export const episodeText = (season, episode) => {
   if (ar()) return [season != null && `الموسم ${season}`, episode != null && `الحلقة ${episode}`].filter(Boolean).join('، ')
   return [season != null && `Season ${season}`, episode != null && `${season != null ? 'episode' : 'Episode'} ${episode}`].filter(Boolean).join(', ')
 }
-export const seasonsText = (n) => (ar() ? arCount(n, 'موسم', 'موسمان', 'مواسم') : n === 1 ? '1 season' : `${n} seasons`)
+export const genresText = (names) => (ar() ? names.map((g) => GENRES[g] || g).join('، ') : names.join(', '))
 
 const ROWS = {
   resume: 'Continue watching',

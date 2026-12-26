@@ -1,4 +1,4 @@
-import { durationText, endsText, episodeText, leftText, seasonsText, word } from './words.js'
+import { durationText, endsText, episodeText, genresText, leftText, word } from './words.js'
 
 const TICKS = 600000000
 
@@ -17,16 +17,15 @@ export const factsOf = (it, now) => {
   if (!it) return []
   const out = []
   const total = minutesOf(it)
-  const done = it.UserData && it.UserData.PlaybackPositionTicks > 0 ? Math.round(it.UserData.PlaybackPositionTicks / TICKS) : Math.round(total * watchedOf(it))
-  const left = done > 0 ? Math.max(0, total - done) : 0
+  const done = it.UserData && it.UserData.PlaybackPositionTicks > 0 ? it.UserData.PlaybackPositionTicks : it.RunTimeTicks * watchedOf(it)
   const series = it.Type === 'Series'
+  const left = done > 0 && !series ? Math.max(0, Math.round((it.RunTimeTicks - done) / TICKS)) : 0
   if (isEpisode(it)) out.push(episodeText(it.ParentIndexNumber, it.IndexNumber))
   else if (it.ProductionYear) out.push(String(it.ProductionYear))
-  if (series && it.ChildCount > 0) out.push(seasonsText(it.ChildCount))
   if (!series && !isEpisode(it) && total) out.push(durationText(total))
   if (left) out.push(leftText(left))
   if (left && !isEpisode(it)) out.push(endsText(now + left * 60000))
-  else if (it.Genres && it.Genres.length) out.push(it.Genres.slice(0, 2).join(', '))
+  else if (it.Genres && it.Genres.length) out.push(genresText(it.Genres.slice(0, 2)))
   const said = out.filter(Boolean)
   return said.length ? said : series ? [word('Series')] : []
 }

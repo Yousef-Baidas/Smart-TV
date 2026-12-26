@@ -22,7 +22,7 @@ export const textWidth = (text, size, weight = 'regular', spacing = 0) => {
 // ("out-of-" | "this"), the same rule the patched renderer follows. Hard breaks start a new line.
 // With `maxLines` it stops there, so text past the lines that show is never measured.
 const HYPHEN_BREAK = /([^\s-]-)(?=[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff])/g
-export const wrapLines = (text, size, weight, maxW, maxLines) => {
+export const wrapLines = (text, size, weight, maxW, maxLines, spacing) => {
   const out = []
   const cap = maxLines || Infinity
   const paras = String(text || '').split('\n')
@@ -34,7 +34,7 @@ export const wrapLines = (text, size, weight, maxW, maxLines) => {
       const pieces = words[w].replace(HYPHEN_BREAK, '$1\u200b').split('\u200b')
       for (let i = 0; i < pieces.length; i++) {
         const next = line ? line + (i ? '' : ' ') + pieces[i] : pieces[i]
-        if (!line || textWidth(next, size, weight) <= maxW) {
+        if (!line || textWidth(next, size, weight, spacing) <= maxW) {
           line = next
           continue
         }
@@ -52,7 +52,7 @@ export const lineCount = (text, size, weight, maxW) => (text ? wrapLines(text, s
 
 // A paragraph clamped to `n` lines with musicGrid's clampLines, the same rule the patched renderer's
 // maxLines follows, for a layout that needs the clamped text before it draws.
-export const clampText = (text, size, weight, maxW, n) => clampLines(wrapLines(text, size, weight, maxW, n + 1), n, (s) => textWidth(s, size, weight) <= maxW)
+export const clampText = (text, size, weight, maxW, n, spacing) => clampLines(wrapLines(text, size, weight, maxW, n + 1, spacing), n, (s) => textWidth(s, size, weight, spacing) <= maxW)
 
 // A details page's overview: plain copy when it fits `cap` lines, else a box 36px narrower with Read
 // More under it. Shut, it wraps only cap+1 lines, enough to know it runs on, so `lines` is cap+1.

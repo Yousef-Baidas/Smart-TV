@@ -201,7 +201,7 @@ const boot = async () => {
   window.__moonfin = { getActivePage, getStore, auth, router, renderer, activeElement }
 
   render(() => <App />)
-  startLaunchStill()
+  if (isTizen()) startLaunchStill()
 
   // The watch party engine loads once the first screens have drawn.
   setTimeout(() => {
