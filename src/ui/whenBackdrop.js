@@ -28,6 +28,7 @@ const whenCalm = (renderer, waiting) =>
     }
     afterDraw(renderer, check)
   })
+
 // Resolves once no backdrop on screen has been waited on for two frames running. The font atlases go
 // up right after it, and the logo and icons a few frames later.
 export const whenBackdrop = (renderer) => whenCalm(renderer, waiting)
