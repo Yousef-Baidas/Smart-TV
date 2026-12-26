@@ -4,16 +4,14 @@ import { FALLING, FALLS, FLASH_Y, MISTS, OPEN_H, W, drift, fall, flash, holdStil
 
 const FADE_MS = 1200
 const KEEP = { preventCleanup: true }
-const GROUND = [0x121d2dff, 0x0a111cff]
 
 const hex = (c, a = 1) => ((Math.round(c[0]) << 24) | (Math.round(c[1]) << 16) | (Math.round(c[2]) << 8) | Math.round(a * 255)) >>> 0
 const keyOf = (look) => JSON.stringify(look, (k, v) => (typeof v === 'number' ? (Math.abs(v) > 2 ? Math.round(v) : Math.round(v * 100) / 100) : v))
 
 export const createScene = (stage, parent, { still, onTone }) => {
   const tx = stage.txManager
-  const root = stage.createNode({ parent, x: 0, y: 0, w: W, h: OPEN_H, pivot: 0, clipping: true, color: 0 })
+  const root = stage.createNode({ parent, x: 0, y: 0, w: W, h: OPEN_H, clipping: true, color: 0 })
   const plain = stage.createNode({ parent: root, w: W, h: OPEN_H, color: 0xffffffff })
-  const ground = stage.createNode({ parent, x: 0, w: W, h: 0, pivot: 0, colorTop: GROUND[0], colorBottom: GROUND[1] })
   let view = null
   let coming = null
   let leaving = null
@@ -223,14 +221,6 @@ export const createScene = (stage, parent, { still, onTone }) => {
       if (!on) endFade()
       wake()
     },
-    size(w, h) {
-      const scale = w / W
-      root.scale = scale
-      root.h = Math.min(OPEN_H, h / scale)
-      ground.scale = scale
-      ground.y = OPEN_H * scale
-      ground.h = Math.max(0, h / scale - OPEN_H)
-    },
     destroy() {
       dead = true
       running = false
@@ -239,7 +229,6 @@ export const createScene = (stage, parent, { still, onTone }) => {
       drop(leaving)
       drop(view)
       root.destroy()
-      ground.destroy()
     },
   }
 }

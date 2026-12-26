@@ -23,7 +23,7 @@ export default function WorldSky(props) {
   }
   return (
     <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : props.unseen ? UNSEEN_ALPHA : 0} transition={FADE}>
-      <ValleySky width={1920} height={LINE_Y} active={props.visible || props.unseen} />
+      <ValleySky active={props.visible || props.unseen} />
       <HzText start={clockX()} y={274} size={CLOCK} lh={166} font="jost-clock-web" spacing={spacing()} text={time().time} color={ink()} />
       <HzText start={clockX() + clockW() + 20} y={382} size={56} lh={56} weight="regular" text={time().half} color={ink()} />
       <HzText start={60} y={477} size={36} lh={47} text={dayText(wallTime())} color={ink()} />
