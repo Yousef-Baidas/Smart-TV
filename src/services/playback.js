@@ -19,7 +19,7 @@ import {corsFreeFetch} from './secureFetch';
 import {isTizen} from '../platform';
 import {siloEndedOnServer} from './siloPlayback';
 import {growingEmbyRecordingHls} from '../utils/growingRecording';
-import {playbackStarted} from '../utils/playbackStarts';
+import {playbackStarted, playbackStopping} from '../utils/playbackStarts';
 
 export const PlayMethod = {
 	DirectPlay: 'DirectPlay',
@@ -1661,6 +1661,7 @@ export const reportStop = async (positionTicks) => {
 				PositionTicks: positionTicks
 			});
 			stopsOnTheirWay.set(session.itemId, stopping);
+			playbackStopping(stopping);
 			// Silo found an admin had already ended it: a fallback or reload starting the item again is turned away.
 			// A start that gave up waiting for this stop already plays the item again, so its player is told.
 			if ((await stopping)?.endedOnServer && holdEndedOnServer(session.itemId, generation) &&

@@ -73,6 +73,7 @@ Object.defineProperty(globalThis, 'navigator', {
   configurable: true,
 })
 const playback = await import('./playback.js')
+const { whenPlaybackStopped } = await import('../utils/playbackStarts.js')
 const { __log: log, __state: state } = globalThis
 
 const open = (stream = 'a', creds = {}) => {
@@ -87,6 +88,17 @@ await playback.reportStart(0)
 await playback.reportProgress(1)
 await playback.reportStop(1)
 assert.deepEqual(taken(), [['start', 'a'], ['progress', 'a'], ['stop', 'a']])
+
+// Whoever waits for a stop hears once the server has answered it.
+await open()
+await playback.reportStart(0)
+playback.reportStop(1)
+let stopped = false
+const heard = whenPlaybackStopped().then(() => (stopped = true))
+await null
+assert.equal(stopped, false)
+await heard
+assert.deepEqual(taken(), [['start', 'a'], ['stop', 'a']])
 
 // A stream no start named is closed instead.
 await open()
