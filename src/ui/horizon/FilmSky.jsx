@@ -1,6 +1,6 @@
 import { Index, createMemo } from 'solid-js'
 import * as settings from '../../state/settings.js'
-import { clampText } from '../components/details/measure.js'
+import { clampText, splitWideWords } from '../components/details/measure.js'
 import { backdropFor } from '../components/home/rowStack.js'
 import { sunTimes } from '../sky/index.jsx'
 import { textWidth } from '../text.js'
@@ -30,7 +30,8 @@ export default function FilmSky(props) {
   const spacing = () => (rtl() ? 0 : -0.02 * 76)
   const title = createMemo(() => {
     const lh = 76 * (rtl() ? 1.12 : 1.02)
-    const lines = clampText(titleOf(props.item), 76, 'medium', TEXT_W, TITLE_LINES, spacing()).split('\n')
+    const said = splitWideWords(titleOf(props.item), 76, 'medium', TEXT_W, spacing())
+    const lines = clampText(said, 76, 'medium', TEXT_W, TITLE_LINES, spacing()).split('\n')
     return lines.map((said, i) => ({ said, lh, y: factsY() - 20 - (lines.length - i) * lh }))
   })
   const facts = createMemo(() => {

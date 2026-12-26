@@ -48,6 +48,15 @@ export const wrapLines = (text, size, weight, maxW, maxLines, spacing) => {
   return out
 }
 
+// The text with places to break in a word wider than the line, after its dots, underscores and
+// hyphens or else between any two letters. wrapLines takes a zero-width space as such a place.
+const BREAK = '\u{200b}'
+export const splitWideWords = (text, size, weight, maxW, spacing) => {
+  const fits = (s) => textWidth(s, size, weight, spacing) <= maxW
+  const split = (word) => word.match(/[^._-]*[._-]*/g).map((part) => (fits(part) ? part : Array.from(part).join(BREAK))).join(BREAK)
+  return text.replace(/\S+/g, (word) => (fits(word) ? word : split(word)))
+}
+
 export const lineCount = (text, size, weight, maxW) => (text ? wrapLines(text, size, weight, maxW).length : 0)
 
 // A paragraph clamped to `n` lines with musicGrid's clampLines, the same rule the patched renderer's
