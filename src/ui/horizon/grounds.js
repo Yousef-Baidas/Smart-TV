@@ -25,7 +25,7 @@ const HIGH = 50 * MIN
 
 export const turnsOf = ({ rise, set }) => [rise - DARK, rise + HIGH, set - HIGH, set + DARK]
 
-const phaseOf = (now, sun) => {
+export const phaseOf = (now, sun) => {
   const [dawn, day, dusk, night] = turnsOf(sun)
   if (now < dawn || now > night) return 'night'
   if (now < day) return 'dawn'

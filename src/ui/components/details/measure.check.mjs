@@ -27,6 +27,7 @@ assert.ok(!globalThis.measured.some((s) => s.indexOf('fff') >= 0), 'only the wor
 assert.deepEqual(wrapLines('aaa bbb', 20, 'regular', 70, 2), ['aaa bbb'], 'text shorter than the cap keeps its one line')
 assert.deepEqual(wrapLines('aaa\nbbb\nccc', 20, 'regular', 70, 2), ['aaa', 'bbb'], 'hard breaks count toward the cap')
 assert.deepEqual(wrapLines('', 20, 'regular', 70, 2), [''])
+assert.deepEqual(wrapLines('aaa bbbb', 20, 'regular', 70, 2, -2), ['aaa bbbb'], 'tight letters fit more on a line')
 // The overview box wraps cap+1 lines while shut, and the whole text only once it opens.
 globalThis.measured = []
 let box = overviewBox(long, 20, 70, 4, false)
