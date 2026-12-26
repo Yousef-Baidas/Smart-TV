@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createRoot, on } from 'solid-js'
-import { Config, getRenderer } from '@solidtv/solid'
+import { Config, activeElement, getRenderer } from '@solidtv/solid'
 import * as settings from '../../state/settings.js'
 import { getStore } from '../../state/store.js'
 import { router } from '../../app/router.js'
@@ -12,13 +12,12 @@ import { sunTimes } from '../sky/index.jsx'
 import { chipBox } from './Chip.jsx'
 import { CARD_W, STEP, groundColors } from './look.js'
 import { mirrorX, rtl } from './mirror.js'
+import { firstRow } from './state.js'
 import { STILL_KEY, mayKeepStill, stillHours } from './still.js'
 
 const GATES = ['/login', '/pin', '/setup']
-const LONGEST_MS = 4000
 const ROW_TOP = 644
 const ROW_H = 272
-const SEEN = 5
 const POSE_GAP_MS = 60
 let kept = ''
 
@@ -51,11 +50,19 @@ const picturesOf = ({ stage }) => {
   return out.join()
 }
 
+const keptRow = () => (localStorage.getItem(STILL_KEY) || '').split(' ')[6]
+const lightTitle = (id) => {
+  let n = activeElement()
+  while (n && !n.lightTitle) n = n.parent
+  return !!n && n.lightTitle(id)
+}
+
 export const startLaunchStill = () => {
   const still = window.__moonfinStill
   createRoot(() => {
     createEffect(on(() => getStore().userId, (id, was) => was && drop()))
     createEffect(on(createMemo(() => JSON.stringify(settings.all())), drop, { defer: true }))
+    createEffect(() => firstRow() !== null && firstRow() !== keptRow() && drop())
     createEffect(() => {
       if (GATES.indexOf(router.state.path) < 0) return
       drop()
@@ -63,8 +70,12 @@ export const startLaunchStill = () => {
     })
   })
   if (!still) return
-  setTimeout(() => still.hand(still.end), LONGEST_MS)
-  whenHomeShown().then(() => afterDraw(getRenderer(), () => still.hand(() => whenPicturesAndFonts(getRenderer()).then(still.end))))
+  whenHomeShown().then(() =>
+    afterDraw(getRenderer(), () => {
+      still.hand(lightTitle, () => whenPicturesAndFonts(getRenderer()).then(still.end))
+      createRoot(() => createEffect(() => firstRow() !== still.row && still.end()))
+    }),
+  )
 }
 
 const canvas = (w, h) => {
@@ -94,7 +105,8 @@ export const keepStill = async (homeKey, count, lightCard, unchanged) => {
   kept = homeKey
   const { stage } = getRenderer()
   const drawn = document.querySelector('#app canvas')
-  const seen = Math.min(SEEN, count)
+  const titles = firstRow()
+  const seen = titles.split(',').length
   const first = mirrorX(60, CARD_W) - (STEP - CARD_W) / 2
   const step = rtl() ? -STEP : STEP
   const whole = canvas(1920, 1080)
@@ -110,13 +122,13 @@ export const keepStill = async (homeKey, count, lightCard, unchanged) => {
       Config.animationsEnabled = false
       draw(card)
       copy()
-      if (card !== null) draw(null)
+      draw(null)
       Config.animationsEnabled = true
       return true
     })
 
   const poses = [
-    [null, () => whole.drawImage(drawn, 0, 0)],
+    [0, () => whole.drawImage(drawn, 0, 0)],
     [-1, () => row.drawImage(drawn, 0, -ROW_TOP)],
   ]
   for (let i = 0; i < seen; i++) poses.push([i, () => lit.drawImage(drawn, first + i * step, ROW_TOP, STEP, ROW_H, i * STEP, 0, STEP, ROW_H)])
@@ -131,6 +143,6 @@ export const keepStill = async (homeKey, count, lightCard, unchanged) => {
 
   const pictures = await Promise.all([whole, row, lit].map(jpeg))
   if (kept !== homeKey) return
-  const place = [first, step, ROW_TOP, STEP, ROW_H, seen, count].join()
-  localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], picturesOf(getRenderer())].join(' '))
+  const place = [first, step, ROW_TOP, STEP, ROW_H, count].join()
+  localStorage.setItem(STILL_KEY, [stillHours(Date.now(), sunTimes()), pictures[0], place, pictures[1], pictures[2], picturesOf(getRenderer()), titles].join(' '))
 }

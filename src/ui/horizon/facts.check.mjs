@@ -14,6 +14,7 @@ const show = { Type: 'Series', ProductionYear: 2021, ChildCount: 2, RunTimeTicks
 
 assert.deepEqual(factsOf(film, now), ['2016', '2 hr 10 min', 'Animation, Drama'])
 assert.deepEqual(factsOf(halfway, now), ['2016', '2 hr 10 min', '1 hr 50 min left', 'Ends at 1:50 PM'], 'what is left is rounded once')
+assert.deepEqual(factsOf(halfway), ['2016', '2 hr 10 min', '1 hr 50 min left'], 'no clock, no end time')
 assert.deepEqual(factsOf(show, now), ['2021', 'Animation, Crime'], 'a show has no time left')
 assert.deepEqual(factsOf({ Type: 'Series' }, now), ['Series'])
 assert.deepEqual(factsOf({ Type: 'Movie', UserData: { PlayedPercentage: 50 } }, now), [], 'no length, no time left')

@@ -5,14 +5,14 @@ import * as settings from '../../state/settings';
 import {cardOf, handover, stoppedAt} from '../../utils/couchCards';
 import {onHomeReady} from '../../utils/homeReady';
 import {isKidsMode} from '../../utils/kidsMode';
-import {onPlaybackStarted} from '../../utils/playbackStarts';
+import {onPlaybackStarted, whenPlaybackStopped} from '../../utils/playbackStarts';
 import {apiRequest, getTileImageUrl} from './smarthub';
 
 const SERVICE = 'http://127.0.0.1:8787/keep';
 const PORT = 'couchtv.keep';
 const WATCH = 'CouchTVApp.Watch';
 const FIELDS = 'Fields=OfficialRating&ImageTypeLimit=1&EnableImageTypes=Primary,Backdrop,Thumb';
-// Home's own rows and pictures go first, and a stop gets this long to reach the server.
+// Home's own rows and pictures go first.
 const SETTLE_MS = 1500;
 const CARD = {fillHeight: 182, fillWidth: 324, quality: 90};
 
@@ -48,6 +48,7 @@ const sendNow = () => {
 };
 
 const read = async () => {
+	await whenPlaybackStopped();
 	if (!allowed()) return;
 	const mine = ++run;
 	const who = account();

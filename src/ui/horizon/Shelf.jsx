@@ -6,9 +6,8 @@ import { cardImage } from './cardImage.js'
 import HzText from './HzText.jsx'
 import { mirrorX, rtl } from './mirror.js'
 import { titleOf, watchedOf } from './facts.js'
-import { CARD_H, CARD_W, COVER, RISE, STEP, groundColors } from './look.js'
+import { CARD_H, CARD_W, COVER, RISE, SEEN, STEP, groundColors } from './look.js'
 
-const SEEN = 5
 const SLOTS = 8
 const LIFT = -6
 

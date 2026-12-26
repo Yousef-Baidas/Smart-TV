@@ -22,9 +22,14 @@ const readyPromise = () => {
 export const whenHomeShown = () => shown || (shown = new Promise((resolve) => (markShown = resolve)));
 
 const homeListeners = [];
-export const onHomeReady = (fn) => homeListeners.push(fn);
+let homeReady = false;
+export const onHomeReady = (fn) => {
+	homeListeners.push(fn);
+	if (homeReady) fn();
+};
 
 export const markHomeReady = () => {
+	homeReady = true;
 	readyPromise();
 	markReady();
 	whenHomeShown();

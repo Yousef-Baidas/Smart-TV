@@ -9,11 +9,11 @@ import HzText from './HzText.jsx'
 import Shelf from './Shelf.jsx'
 import Strip from './Strip.jsx'
 import WorldSky from './WorldSky.jsx'
-import { dockFocus, keepDockAtFoot, setRestingOn } from './state.js'
+import { dockFocus, keepDockAtFoot, setFirstRow, setRestingOn } from './state.js'
 import { watchedOf } from './facts.js'
 import { onward } from './mirror.js'
 import { rowName, word } from './words.js'
-import { SETTLE_MS, groundColors } from './look.js'
+import { SEEN, SETTLE_MS, groundColors } from './look.js'
 import { ground } from './ground.js'
 import { keepStill } from './launchStill.js'
 
@@ -44,7 +44,10 @@ export default function HorizonHome(props) {
   })
   const cur = createMemo(() => {
     const r = row()
-    return r && items() ? Math.max(0, Math.min(items().length - 1, places()[r.key] || 0)) : 0
+    const place = r && places()[r.key]
+    if (!place || !items()) return 0
+    const now = items().findIndex((it) => it.Id === place.id)
+    return now < 0 ? Math.max(0, Math.min(items().length - 1, place.at)) : now
   })
   const item = createMemo(() => (items() && items()[cur()]) || null)
   createEffect(() => setRestingOn(props.active ? shown() : null))
@@ -81,8 +84,14 @@ export default function HorizonHome(props) {
     clearTimeout(unseenTimer)
   })
 
+  createEffect(() => {
+    const r = rows()[0]
+    if (r && !r.isPlaceholder) setFirstRow(r.items.slice(0, SEEN).map((it) => it.Id).join())
+    else if (props.empty) setFirstRow('')
+  })
+  onCleanup(() => setFirstRow(null))
   const opening = createMemo(() =>
-    isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id) : '',
+    isTizen() && props.active && focused() && zone() === 'cards' && at() === 0 && cur() === 0 && item() ? ground() + items().slice(0, 6).map((it) => it.Id + watchedOf(it)) : '',
   )
   createEffect(() => {
     const homeKey = opening()
@@ -104,13 +113,16 @@ export default function HorizonHome(props) {
     props.onRowsNear(props.rows.indexOf(r))
     tell()
   }
+  const light = (r, i) => {
+    setPlaces({ ...places(), [r.key]: { at: i, id: r.items[i].Id } })
+    tell()
+  }
   const move = (d) => {
     if (zone() === 'names') return toRow(at() + d)
     const to = cur() + d
     if (!items() || to < 0 || to >= items().length) return
     ahead = d
-    setPlaces({ ...places(), [row().key]: to })
-    tell()
+    light(row(), to)
   }
   const hold = menuHold(
     () => (zone() === 'cards' ? item() : null),
@@ -129,6 +141,12 @@ export default function HorizonHome(props) {
             setZone('cards')
           })
           tell()
+        }
+        n.lightTitle = (id) => {
+          const r = rows()[0]
+          const i = r ? r.items.findIndex((it) => it.Id === id) : -1
+          if (i >= 0) light(r, i)
+          return i >= 0
         }
         n.cur = () => Math.max(0, props.rows.indexOf(row()))
         n.focused = () => focused()
@@ -161,7 +179,7 @@ export default function HorizonHome(props) {
         return true
       }}
     >
-      <FilmSky item={shown()} next={next()} visible={!world()} />
+      <FilmSky item={shown()} next={next()} visible={!world()} timeless={litCard() !== null} />
       <WorldSky visible={world()} unseen={worldUnseen()} />
       <Ground watched={world() ? 0 : watchedOf(shown())} />
       <Strip kind="rows" y={586} items={rows().map((r) => ({ key: r.key, label: rowName(r) }))} cur={at()} focused={focused() && zone() === 'names'} />
