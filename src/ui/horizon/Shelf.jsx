@@ -4,7 +4,7 @@ import { hex } from '../color.js'
 import { theme } from '../theme.js'
 import { cardImage } from './cardImage.js'
 import HzText from './HzText.jsx'
-import { mx, rtl } from './mirror.js'
+import { mirrorX, rtl } from './mirror.js'
 import { titleOf, watchedOf } from './facts.js'
 import { CARD_H, CARD_W, COVER, RISE, STEP, hz } from './look.js'
 
@@ -66,7 +66,7 @@ export default function Shelf(props) {
               <view width={CARD_W} height={CARD_H} borderRadius={14} src={cardImage(c().item, props.captions !== false) || undefined} textureOptions={COVER} border={{ width: 1, color: hex(theme().isLight ? '#0000001a' : '#ffffff1a') }} alpha={c().item ? 1 : 0} />
               <Show when={watched() > 0}>
                 <view y={CARD_H - 10} width={CARD_W} height={10} borderRadius={[0, 0, 10, 10]} color="#10161dff" />
-                <view x={mx(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={hz().glow} />
+                <view x={mirrorX(0, CARD_W * watched(), CARD_W)} y={CARD_H - 10} width={CARD_W * watched()} height={10} borderRadius={rtl() ? [0, 0, 10, 0] : [0, 0, 0, 10]} color={hz().glow} />
               </Show>
               <Show when={props.captions !== false && c().item}>
                 <HzText x={0} y={CARD_H + 16} room={CARD_W} w={CARD_W} size={26} lh={34} text={titleOf(c().item)} color={on() ? hz().ink : hz().ink2} />

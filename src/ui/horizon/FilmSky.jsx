@@ -6,7 +6,7 @@ import { sunTimes } from '../sky/index.jsx'
 import { textWidth } from '../text.js'
 import Chip from './Chip.jsx'
 import HzText from './HzText.jsx'
-import { along, mx, rtl } from './mirror.js'
+import { along, mirrorX, rtl } from './mirror.js'
 import { factsOf, titleOf } from './facts.js'
 import { minute, wallTime } from './clock.js'
 import { phaseOf } from './grounds.js'
@@ -64,11 +64,11 @@ export default function FilmSky(props) {
     <view width={1920} height={LINE_Y} alpha={props.visible ? 1 : 0} transition={FADE}>
       <view width={1920} height={LINE_Y} color={c().sky} />
       <view alpha={shown() ? 1 : 0.001} transition={FADE}>
-        <view x={mx(1920 - ART_W, ART_W)} width={ART_W} height={LINE_Y} src={low() || undefined} textureOptions={ART} alpha={low() ? 1 : 0} onEvent={{ loaded: () => drawn(low(), false) }} />
-        <view x={mx(1920 - ART_W, ART_W)} width={ART_W} height={LINE_Y} src={high() || undefined} textureOptions={ART} alpha={!high() ? 0 : up() ? 1 : 0.001} transition={FADE} onEvent={{ loaded: () => drawn(high(), true) }} />
-        <view x={mx(1920 - ART_W, 380)} width={380} height={LINE_Y} color={c().sky} />
-        <view x={mx(900, 190)} width={190} height={LINE_Y} {...along(c().sky + 'ff', c().sky + '99')} />
-        <view x={mx(1090, 250)} width={250} height={LINE_Y} {...along(c().sky + '99', c().sky + '00')} />
+        <view x={mirrorX(1920 - ART_W, ART_W)} width={ART_W} height={LINE_Y} src={low() || undefined} textureOptions={ART} alpha={low() ? 1 : 0} onEvent={{ loaded: () => drawn(low(), false) }} />
+        <view x={mirrorX(1920 - ART_W, ART_W)} width={ART_W} height={LINE_Y} src={high() || undefined} textureOptions={ART} alpha={!high() ? 0 : up() ? 1 : 0.001} transition={FADE} onEvent={{ loaded: () => drawn(high(), true) }} />
+        <view x={mirrorX(1920 - ART_W, 380)} width={380} height={LINE_Y} color={c().sky} />
+        <view x={mirrorX(900, 190)} width={190} height={LINE_Y} {...along(c().sky + 'ff', c().sky + '99')} />
+        <view x={mirrorX(1090, 250)} width={250} height={LINE_Y} {...along(c().sky + '99', c().sky + '00')} />
       </view>
       <Index each={title()}>{(line) => <HzText x={60} y={line().y} size={76} lh={line().lh} spacing={spacing()} text={line().said} color={c().ink} />}</Index>
       <Index each={facts()}>{(f) => <HzText x={f().x} y={factsY()} size={factsSize()} lh={factsSize() * 1.35} text={f().said} color={c().ink} />}</Index>

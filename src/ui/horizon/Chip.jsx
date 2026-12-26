@@ -2,7 +2,7 @@ import { Show, createMemo } from 'solid-js'
 import { textWidth } from '../text.js'
 import { sunTimes, weather } from '../sky/index.jsx'
 import HzText from './HzText.jsx'
-import { mx } from './mirror.js'
+import { mirrorX } from './mirror.js'
 import { minute, wallTime } from './clock.js'
 import { clockText } from './words.js'
 import { hz } from './look.js'
@@ -22,7 +22,7 @@ export const chipBox = () => {
   const temp = weatherNow ? degrees(weatherNow) : ''
   const timeX = temp ? 22 + 32 + 10 + evenWidth(temp) + 24 : 22
   const w = Math.round(timeX + evenWidth(time) + 22)
-  return { temp, icon: weatherNow ? weatherIcon(weatherNow.kind) : '', time, timeX, w, x: mx(1860 - w, w) }
+  return { temp, icon: weatherNow ? weatherIcon(weatherNow.kind) : '', time, timeX, w, x: mirrorX(1860 - w, w) }
 }
 
 export default function Chip() {
@@ -30,7 +30,7 @@ export default function Chip() {
   return (
     <view x={box().x} y={60} width={box().w} height={56} borderRadius={14} color={hz().dock}>
       <Show when={box().temp}>
-        <view x={mx(22, 32, box().w)} y={12} width={32} height={32} src={box().icon} color={hz().ink} />
+        <view x={mirrorX(22, 32, box().w)} y={12} width={32} height={32} src={box().icon} color={hz().ink} />
         <HzText x={64} y={11} room={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().temp} color={hz().ink} />
       </Show>
       <HzText x={box().timeX} y={11} room={box().w} size={28} lh={34} font="jost-medium-clock-web" text={box().time} color={hz().ink} />

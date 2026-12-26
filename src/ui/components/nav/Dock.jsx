@@ -9,7 +9,7 @@ import * as settings from '../../../state/settings.js'
 import { isKidsMode } from '../../../utils/kidsMode.js'
 import HzText from '../../horizon/HzText.jsx'
 import { hz, DOCK_Y } from '../../horizon/look.js'
-import { mx, onward, rtl } from '../../horizon/mirror.js'
+import { mirrorX, onward, rtl } from '../../horizon/mirror.js'
 import { dockAtFoot, setDockFocus } from '../../horizon/state.js'
 import { word } from '../../horizon/words.js'
 import { badgeText, libraryEntry, navEntries, navVisibility, openEntry } from './navEntries.js'
@@ -114,9 +114,9 @@ export default function Dock(props) {
           const ink = () => (on() ? hz().on : hz().ink)
           const x = () => (cellW() - 48 - textWidth(e().label, 28, 'medium')) / 2
           return (
-            <view x={mx(8 + i * cellW(), cellW(), W)} y={8} width={cellW()} height={80}>
+            <view x={mirrorX(8 + i * cellW(), cellW(), W)} y={8} width={cellW()} height={80}>
               <view width={cellW()} height={80} borderRadius={16} color={on() ? hz().focus : hz().tint} alpha={on() || here() === i || (open() && cur() === i) ? 1 : 0} />
-              <view x={mx(x(), 34, cellW())} y={23} width={34} height={34} scaleX={rtl() && e().key === 'search' ? -1 : 1} src={e().icon} color={ink()} />
+              <view x={mirrorX(x(), 34, cellW())} y={23} width={34} height={34} scaleX={rtl() && e().key === 'search' ? -1 : 1} src={e().icon} color={ink()} />
               <HzText x={x() + 48} y={23} room={cellW()} size={28} lh={34} text={e().label} color={ink()} />
             </view>
           )
@@ -132,9 +132,9 @@ export default function Dock(props) {
               const ink = () => (on() ? hz().on : hz().ink)
               const label = () => (e().badge > 0 ? `${e().label} (${badgeText(e().badge)})` : e().label)
               return (
-                <view x={mx(8 + (i % COLS) * (CELL + 16), CELL, W)} y={8 + Math.floor(i / COLS) * (ROW + 8)} width={CELL} height={ROW}>
+                <view x={mirrorX(8 + (i % COLS) * (CELL + 16), CELL, W)} y={8 + Math.floor(i / COLS) * (ROW + 8)} width={CELL} height={ROW}>
                   <view width={CELL} height={ROW} borderRadius={16} color={hz().focus} alpha={on() ? 1 : 0} />
-                  <view x={mx(24, 34, CELL)} y={23} width={34} height={34} src={e().icon} color={ink()} />
+                  <view x={mirrorX(24, 34, CELL)} y={23} width={34} height={34} src={e().icon} color={ink()} />
                   <HzText x={76} y={23} room={CELL} w={CELL - 100} size={28} lh={34} text={label()} color={ink()} />
                 </view>
               )

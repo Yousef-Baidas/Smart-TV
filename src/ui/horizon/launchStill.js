@@ -11,7 +11,7 @@ import { isSignInPinEnabled, signInPinFor } from '../../utils/signInPin.js'
 import { sunTimes } from '../sky/index.jsx'
 import { chipBox } from './Chip.jsx'
 import { CARD_W, STEP, hz } from './look.js'
-import { mx, rtl } from './mirror.js'
+import { mirrorX, rtl } from './mirror.js'
 import { STILL_KEY, mayKeepStill, stillHours } from './still.js'
 
 const GATES = ['/login', '/pin', '/setup']
@@ -95,7 +95,7 @@ export const keepStill = async (of, count, pose, stays) => {
   const { stage } = getRenderer()
   const drawn = document.querySelector('#app canvas')
   const seen = Math.min(SEEN, count)
-  const first = mx(60, CARD_W) - (STEP - CARD_W) / 2
+  const first = mirrorX(60, CARD_W) - (STEP - CARD_W) / 2
   const step = rtl() ? -STEP : STEP
   const whole = canvas(1920, 1080)
   const row = canvas(1920, ROW_H)

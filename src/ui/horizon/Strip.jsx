@@ -1,7 +1,7 @@
 import { Index, Show, createMemo } from 'solid-js'
 import { textWidth } from '../text.js'
 import HzText from './HzText.jsx'
-import { mx, rtl } from './mirror.js'
+import { mirrorX, rtl } from './mirror.js'
 import { RISE, hz } from './look.js'
 
 const H = 56
@@ -37,10 +37,10 @@ export default function Strip(props) {
           const on = () => cur() && props.focused
           const ink = () => (on() ? hz().on : cur() || props.solid ? hz().ink : hz().ink2)
           return (
-            <view x={mx(edge() + p().x, p().w)} width={p().w} height={H} alpha={inside(p()) ? 1 : 0}>
+            <view x={mirrorX(edge() + p().x, p().w)} width={p().w} height={H} alpha={inside(p()) ? 1 : 0}>
               <view width={p().w} height={H} borderRadius={14} color={on() ? hz().focus : props.solid ? hz().dock : hz().tint} alpha={props.solid || on() || (cur() && !props.plain) ? 1 : 0} />
               <Show when={p().icon}>
-                <view x={mx(PAD, 28, p().w)} y={14} width={28} height={28} src={p().icon} color={ink()} />
+                <view x={mirrorX(PAD, 28, p().w)} y={14} width={28} height={28} src={p().icon} color={ink()} />
               </Show>
               <HzText x={PAD + p().lead} y={11} room={p().w} size={28} lh={34} text={p().label} color={ink()} />
             </view>
