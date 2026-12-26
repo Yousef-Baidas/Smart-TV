@@ -22,7 +22,7 @@ const asCard = (person) => ({ ...person, Type: 'Person', ImageTags: person.Prima
 export default function Horizon(props) {
   const page = props.page
   const stacked = usePage()
-  const [bag, setBag] = createSignal(null)
+  const [details, setDetails] = createSignal(null)
   const [zone, setZone] = createSignal('actions')
   const [act, setAct] = createSignal(0)
   const [picked, setPicked] = createSignal('')
@@ -32,12 +32,11 @@ export default function Horizon(props) {
   let shownId = null
   let opened = false
 
-  const item = () => (bag() ? bag().item : page.card)
-  const actions = createMemo(() => (bag() && !props.held ? stripActions(actionRow(bag().actionInput).buttons, word) : []))
+  const item = () => (details() ? details().item : page.card)
+  const actions = createMemo(() => (details() && !props.held ? stripActions(actionRow(details().actionInput).buttons, word) : []))
   const sections = createMemo(() => {
-    const v = bag()
-    if (!v || props.held) return []
-    return sectionsOf({ ...v, cast: (v.cast || []).map(asCard), extrasName: $L('Extras') }, word)
+    if (!details() || props.held) return []
+    return sectionsOf({ ...details(), cast: (details().cast || []).map(asCard), extrasName: $L('Extras') }, word)
   })
   const at = createMemo(() => Math.max(0, sections().findIndex((s) => s.id === picked())))
   const section = () => sections()[at()]
@@ -57,23 +56,23 @@ export default function Horizon(props) {
 
   const openAt = () => {
     if (opened) return
-    const place = openingPlace(bag(), sections())
+    const place = openingPlace(details(), sections())
     if (!place) return
     opened = true
     setPicked(place.section)
     setPlaces({ ...places(), [place.section]: place.i })
   }
-  const paint = (v) =>
+  const paint = (drawn) =>
     batch(() => {
-      if (shownId !== v.item.Id) {
-        shownId = v.item.Id
+      if (shownId !== drawn.item.Id) {
+        shownId = drawn.item.Id
         opened = false
         setZone('actions')
         setAct(0)
         setPicked('')
         setPlaces({})
       }
-      setBag(v)
+      setDetails(drawn)
       openAt()
     })
   props.ref({ paint, setFocus: () => root && root.setFocus(), skeletonBoxes: () => [] })
