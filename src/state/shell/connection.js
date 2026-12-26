@@ -13,17 +13,20 @@ const recoveryDelay = (attempt) => (attempt < BACKOFF_DELAYS.length ? BACKOFF_DE
 let checking = false
 let lastRevalidate = 0
 let recovery = null
+let recheck = null
 
 // Retry asks the server again rather than reading the flag back, so a set that never changes its
-// mind still has a way through.
+// mind still has a way through. The screen asks again by itself too, so it goes once the server answers.
 export const checkOffline = async () => {
   if (checking) return
+  clearTimeout(recheck)
   checking = true
   try {
     shell.offline = await confirmOffline({ probe: () => api.getPublicInfo(), serverUrl: getServerUrl() })
   } finally {
     checking = false
   }
+  if (shell.offline) recheck = setTimeout(checkOffline, BACKOFF_DELAYS[0])
 }
 
 // An empty 200 from a reverse proxy resolves without throwing, so reachable means a body.
@@ -93,6 +96,7 @@ export const startConnection = () => {
   if (!navigator.onLine) checkOffline()
   window.addEventListener('offline', checkOffline)
   window.addEventListener('online', () => {
+    clearTimeout(recheck)
     shell.offline = false
   })
   document.addEventListener('visibilitychange', () => {

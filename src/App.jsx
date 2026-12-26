@@ -99,6 +99,7 @@ const Shell = (props) => {
   const store = getStore()
   let exitRef
   let timesUpRef
+  let noConnectionRef
   let pickerRef
   const routePath = createMemo(() => router.state.path || '/')
   const atPlayer = createMemo(() => routePath().indexOf('/player') === 0)
@@ -479,6 +480,11 @@ const Shell = (props) => {
       { defer: true },
     ),
   )
+  // Pages still open under it, sign-in for one when the start finds no server, and focus themselves.
+  createEffect(() => {
+    const el = activeElement()
+    if (shell.offline && noConnectionRef && !isInside(el, noConnectionRef)) noConnectionRef.setFocus()
+  })
 
   // What launch left out loads in the background once Home has shown, one at a time and only while the
   // remote has been still a moment. Compiling Details holds the main thread on webOS for a second or
@@ -701,7 +707,7 @@ const Shell = (props) => {
       </view>
       <view>
         <Show when={shell.offline}>
-          <NoConnection />
+          <NoConnection ref={(n) => (noConnectionRef = n)} />
         </Show>
       </view>
       <ItemMenuHost />
