@@ -98,6 +98,7 @@ export const defaultSettings = {
 	cinemaModeEnabled: false,
 	cinemaModeSkipEnabled: false,
 	theme: 'dark',
+	look: 'horizon',
 	visualTheme: 'moonfin',
 	customThemeId: '',
 	homeRows: DEFAULT_HOME_ROWS,

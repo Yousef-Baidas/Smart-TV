@@ -9,6 +9,7 @@ import {
 import { getServerPinStatus, signInPinStillUnlocked } from '../../services/serverPinApi.js'
 import { deferThisLaunch, shouldRun } from '../../utils/setupWizardGate.js'
 import * as settings from '../settings.js'
+import { isHorizon } from '../../ui/theme.js'
 import { getStore } from '../store.js'
 import { forgetPrevious, leaveSession, readUser, returnToPrevious, saveSiloHasPin, siloProfileLocked } from '../auth.js'
 import { afterSignIn, settingsRead } from '../session.js'
@@ -65,6 +66,7 @@ const checkPin = async () => {
 // that doesn't arrive in time defers the wizard to a later launch. The stored answer comes first,
 // so an account that's set up never waits on the profile.
 const wizardDue = async () => {
+  if (isHorizon()) return false
   const s = store()
   const active = await getActiveServer().catch(() => null)
   const due = () => shouldRun(active && active.id, s.serverUrl, s.userId).catch(() => false)

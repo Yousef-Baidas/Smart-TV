@@ -4,6 +4,7 @@ import { Dynamic, getRenderer } from '@solidtv/solid'
 import { barComponent } from '../ui/components/home/bars.js'
 import StackBackdrop from '../ui/components/home/StackBackdrop.jsx'
 import HomeRows from '../ui/components/home/HomeRows.jsx'
+import HorizonHome from '../ui/horizon/HorizonHome.jsx'
 import DetailSection from '../ui/components/home/DetailSection.jsx'
 import HomeSkeleton, { skeletonBoxes } from '../ui/components/home/HomeSkeleton.jsx'
 import WatchPartyAlert from '../ui/components/home/WatchPartyAlert.jsx'
@@ -18,6 +19,7 @@ import { onScreen } from '../ui/components/home/onScreen.js'
 import { backdropFor, createBackdropFocus, createRowLooks, createRowPreview, infoBand, sameBand, shapeRows } from '../ui/components/home/rowStack.js'
 import { setNavFeatured } from '../ui/components/nav/navEntries.js'
 import { uiFont } from '../ui/text.js'
+import { isHorizon } from '../ui/theme.js'
 import { forgetSharedReads, homeRowsKey, isExternalItem, loadHomeSection, noteHomeRows, pageRow, parseHiddenMap, placeholderRow, planHomeRows, readHomeSection, serverLibraries, withHiddenLists } from '../state/homeRows.js'
 import * as cache from '../state/browseCache.js'
 import * as storage from '../services/storage.js'
@@ -59,7 +61,7 @@ const NEAR_ROWS_BELOW = 5
 const FIRST_PHASE = { resume: true, nextup: true, 'continue-nextup': true, 'library-tiles': true, librarybuttons: true, livetv: true }
 // What refreshVolatileData and refreshRecentRows read again.
 const VOLATILE = { resume: true, nextup: true, 'continue-nextup': true, onnow: true }
-const RECENT = { 'latest-media': true, 'recently-released': true }
+const RECENT = { 'latest-media': true, 'recently-released': true, 'recently-added': true, 'short-films': true }
 // The rows a reread may empty. Their failed reads come back as null, while the other loaders turn a
 // failure into an empty list, so those keep their cards when a reread comes back empty.
 const CLEARABLE = { resume: true, nextup: true, 'continue-nextup': true, resumeaudio: true }
@@ -135,7 +137,8 @@ function FullHome(props) {
   // The rows' node as a signal too, so the band follows the row they're on.
   const [rowsList, setRowsList] = createSignal(null)
   const partyRow = createMemo(() => (partyRooms().length && partiesEnabled() ? partyRowOf(partyRooms(), look(), store.serverType === 'jellyfin') : null))
-  const shaped = whenDrawn(() => (partyRow() ? [partyRow()] : []).concat(shapeRows(rows(), s(), rowTypes(), rowLooks())))
+  const horizon = whenDrawn(() => isHorizon(s()))
+  const shaped = whenDrawn(() => (horizon() ? [] : (partyRow() ? [partyRow()] : []).concat(shapeRows(rows(), s(), rowTypes(), rowLooks()))))
   // The first row's title and the top half of its cards along the bottom of the bar.
   const rowPeek = createMemo(() => {
     const first = shaped()[0]
@@ -194,7 +197,7 @@ function FullHome(props) {
   const showRows = () => !loading() && shaped().length > 0 && (!barOnly() || anyLoaded())
   const empty = () => mode() === 'rows' && !loading() && !rows().length
   const skeleton = createMemo(() => {
-    if (!loading()) return null
+    if (!loading() || horizon()) return null
     const L = look()
     const card = placeholderCard(L, s(), 'portrait')
     return skeletonBoxes({ style: L.style, top: L.left ? 0 : 130, inset: L.inset, cardW: card.w, cardH: card.h, spacing: L.spacing, carousel: L.style === 'carousel' })
@@ -812,6 +815,10 @@ function FullHome(props) {
     loadNear(rowIndex)
     backdropFocus(card.raw, bandRow(), detail)
   }
+  const onRowsNear = (cur) => {
+    touched = true
+    loadNear(cur)
+  }
   // A collection opens its details, a library its grid, a calendar its month.
   const onRowSeeAll = (row) => {
     if (row.collection) {
@@ -925,82 +932,84 @@ function FullHome(props) {
         return false
       }}
     >
-      <StackBackdrop
-        url={backdrop()}
-        s={s()}
-        look={look()}
-        hole={hole() || cardHole()}
-        clear={bgClear()}
-      />
+      <Show
+        when={!horizon()}
+        fallback={<HorizonHome ref={(n) => (list = n)} rows={rows()} empty={empty()} active={active()} onRowFocus={onRowFocus} onRowSelect={onRowSelect} onRowLoadMore={onRowLoadMore} onRowsNear={onRowsNear} />}
+      >
+        <StackBackdrop
+          url={backdrop()}
+          s={s()}
+          look={look()}
+          hole={hole() || cardHole()}
+          clear={bgClear()}
+        />
 
-      <view>
-        <Show when={barComponent(barEnabled() ? barStyle() : 'off', barTree())} keyed>
-          {(Bar) => (
-            <Dynamic
-              component={Bar}
-              ref={(n) => (bar = n)}
-              items={featured()}
-              rowPeek={rowPeek()}
-              tree={barTree()}
-              // Just above 0 while Home loads, so the bar's art loads behind the skeleton and none of
-              // its buttons show over it.
-              alpha={mode() === 'bar' ? (loading() ? 0.001 : 1) : 0}
-              onBarSlide={onBarSlide}
-              onBarInfo={onBarInfo}
-              onBarPlay={onBarPlay}
-              onBarTrailer={onBarTrailer}
+        <view>
+          <Show when={barComponent(barEnabled() ? barStyle() : 'off', barTree())} keyed>
+            {(Bar) => (
+              <Dynamic
+                component={Bar}
+                ref={(n) => (bar = n)}
+                items={featured()}
+                rowPeek={rowPeek()}
+                tree={barTree()}
+                // Just above 0 while Home loads, so the bar's art loads behind the skeleton and none of
+                // its buttons show over it.
+                alpha={mode() === 'bar' ? (loading() ? 0.001 : 1) : 0}
+                onBarSlide={onBarSlide}
+                onBarInfo={onBarInfo}
+                onBarPlay={onBarPlay}
+                onBarTrailer={onBarTrailer}
+              />
+            )}
+          </Show>
+        </view>
+
+        <view>
+          <Show when={hasBand() && !loading()}>
+            <DetailSection ref={(n) => (detail = n)} visible={mode() === 'rows' && bandRow()} left={look().left} onFocusedItemChange={setBackItem} />
+          </Show>
+        </view>
+        <view>
+          <Show when={showRows()}>
+            <HomeRows
+              ref={(n) => setRowsList((list = n))}
+              rows={shaped()}
+              look={look()}
+              band={band()}
+              firstMargin={firstMargin()}
+              preview={previewKey()}
+              alpha={rowsAlpha()}
+              onRowFocus={onRowFocus}
+              onRowSelect={onRowSelect}
+              onRowSeeAll={onRowSeeAll}
+              onRowLoadMore={onRowLoadMore}
+              onCardPreview={rowPreview.onCardPreview}
+              onRowsNear={onRowsNear}
             />
-          )}
-        </Show>
-      </view>
-
-      <view>
-        <Show when={hasBand() && !loading()}>
-          <DetailSection ref={(n) => (detail = n)} visible={mode() === 'rows' && bandRow()} left={look().left} onFocusedItemChange={setBackItem} />
-        </Show>
-      </view>
-      <view>
-        <Show when={showRows()}>
-          <HomeRows
-            ref={(n) => setRowsList((list = n))}
-            rows={shaped()}
-            look={look()}
-            band={band()}
-            firstMargin={firstMargin()}
-            preview={previewKey()}
-            alpha={rowsAlpha()}
-            onRowFocus={onRowFocus}
-            onRowSelect={onRowSelect}
-            onRowSeeAll={onRowSeeAll}
-            onRowLoadMore={onRowLoadMore}
-            onCardPreview={rowPreview.onCardPreview}
-            onRowsNear={(cur) => {
-              touched = true
-              loadNear(cur)
-            }}
-          />
-        </Show>
-      </view>
-      <view>
-        <Show when={skeleton()}>
-          <HomeSkeleton layout={skeleton()} ink={look().skeleton} still={look().tier === 'low'} inset={look().inset} panelW={look().viewW - look().pad * 2} />
-        </Show>
-      </view>
-      <view>
-        <Show when={empty()}>
-          <text
-            x={look().clipX + look().viewW / 2}
-            y={(look().left ? 42 : 130) + 150}
-            mountX={0.5}
-            mountY={0.5}
-            fontFamily={uiFont()}
-            fontSize={32}
-            color={look().overview}
-          >
-            {$L('No content found')}
-          </text>
-        </Show>
-      </view>
+          </Show>
+        </view>
+        <view>
+          <Show when={skeleton()}>
+            <HomeSkeleton layout={skeleton()} ink={look().skeleton} still={look().tier === 'low'} inset={look().inset} panelW={look().viewW - look().pad * 2} />
+          </Show>
+        </view>
+        <view>
+          <Show when={empty()}>
+            <text
+              x={look().clipX + look().viewW / 2}
+              y={(look().left ? 42 : 130) + 150}
+              mountX={0.5}
+              mountY={0.5}
+              fontFamily={uiFont()}
+              fontSize={32}
+              color={look().overview}
+            >
+              {$L('No content found')}
+            </text>
+          </Show>
+        </view>
+      </Show>
       <view>
         <Show when={partyAlert()} keyed>
           {(pa) => <WatchPartyAlert head={pa.head} line={pa.line} host={pa.host} poster={pa.poster} />}

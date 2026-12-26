@@ -54,6 +54,8 @@ import { offerRemoteSearch } from './pages/Search/remoteSearch.js'
 import { startPointer } from './app/pointer.js'
 import PointerRing from './ui/components/PointerRing.jsx'
 import { detailSettingsStyle } from './state/themeTrees.js'
+import { restingOn, standsOnDock } from './ui/horizon/state.js'
+import { isExternalItem } from './state/homeRows.js'
 
 // Home's first frame needs none of these, and they were a quarter of the code a TV compiled before it.
 // Each loads when it's first opened, or in the background once Home has shown (preloadNext).
@@ -64,6 +66,7 @@ const AvatarPicker = lazy(() => import('./ui/components/shell/AvatarPicker.jsx')
 const ServerMessages = lazy(() => import('./ui/components/shell/ServerMessages.jsx'))
 const UpdateNotification = lazy(() => import('./ui/components/shell/UpdateNotification.jsx'))
 const Screensaver = lazy(() => import('./ui/components/shell/Screensaver.jsx'))
+const TITLE_UNSEEN_MS = 3000
 const PRELOADS = [Details, DetailModals, AccountMenu, ShuffleOverlay, PartyLayer, ServerMessages, AvatarPicker, UpdateNotification, Screensaver]
 
 if (import.meta.env.VITE_LAB) import('./ui/components/shell/lab/Lab.jsx')
@@ -96,6 +99,7 @@ const Shell = (props) => {
   const store = getStore()
   let exitRef
   let timesUpRef
+  let noConnectionRef
   let pickerRef
   const routePath = createMemo(() => router.state.path || '/')
   const atPlayer = createMemo(() => routePath().indexOf('/player') === 0)
@@ -114,7 +118,7 @@ const Shell = (props) => {
 
   // No nav over the sign-in gates, the player, the game screens or the pages that bring their own
   // header. A trailer only fades it, through store.navVisible.
-  const chrome = createMemo(() => store.authenticated && GATE_ROUTES.indexOf(routePath()) < 0 && !NO_NAV.test(routePath()))
+  const chrome = createMemo(() => store.authenticated && GATE_ROUTES.indexOf(routePath()) < 0 && (!NO_NAV.test(routePath()) || standsOnDock(routePath())))
   const pageBackground = createMemo(() => {
     const t = theme()
     const playing = routePath().indexOf('/player') === 0
@@ -388,6 +392,14 @@ const Shell = (props) => {
     qlBypass = true
     router.to(pick.seerr ? `/seerr/item/${pick.seerr.type}/${pick.seerr.id}` : `/details/${pick.id}`, q && q.server ? { server: q.server } : {})
   }
+  const buildTitleUnseen = () => {
+    const it = untrack(restingOn)
+    if (!it || isExternalItem(it) || untrack(ql) || untrack(qlParked) || routePath() !== '/home') return
+    const unseen = { id: it.Id, mt: '', entry: null, previous: null }
+    setQlParked(unseen)
+    setTimeout(() => untrack(qlParked) === unseen && setQlParked(null), TITLE_UNSEEN_MS)
+  }
+
   const quickLookAfter = () => {
     const entry = current()
     const q = untrack(ql)
@@ -468,14 +480,21 @@ const Shell = (props) => {
       { defer: true },
     ),
   )
+  // Pages still open under it, sign-in for one when the start finds no server, and focus themselves.
+  createEffect(() => {
+    const el = activeElement()
+    if (shell.offline && noConnectionRef && !isInside(el, noConnectionRef)) noConnectionRef.setFocus()
+  })
 
   // What launch left out loads in the background once Home has shown, one at a time and only while the
   // remote has been still a moment. Compiling Details holds the main thread on webOS for a second or
   // two, which a key press would wait out.
   let keyAt = 0
   const preloadNext = (i = 0) => {
-    if (i >= PRELOADS.length) return setPartyLayer(true)
+    const loaded = i === PRELOADS.length
+    if (loaded) setPartyLayer(true)
     if (GATE_ROUTES.indexOf(routePath()) < 0 && Date.now() - keyAt > 1500) {
+      if (loaded) return buildTitleUnseen()
       PRELOADS[i]
         .preload()
         .catch((e) => console.warn('[app] preload', e))
@@ -688,7 +707,7 @@ const Shell = (props) => {
       </view>
       <view>
         <Show when={shell.offline}>
-          <NoConnection />
+          <NoConnection ref={(n) => (noConnectionRef = n)} />
         </Show>
       </view>
       <ItemMenuHost />

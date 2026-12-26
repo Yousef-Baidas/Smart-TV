@@ -40,7 +40,7 @@ import * as party from '../../state/watchParty.js'
 import { shellApp } from '../../state/shell/shellState.js'
 import { browseRefresh, onBrowseRefresh } from '../../state/browseCache.js'
 import { playThemeMusic, releaseThemeMusic } from '../../state/themeMusic.js'
-import { sideNavRoom, navOnLeft, theme } from '../../ui/theme.js'
+import { isHorizon, sideNavRoom, navOnLeft, theme } from '../../ui/theme.js'
 import { router } from '../../app/router.js'
 import { focusNav } from '../../app/focus.js'
 import { usePage } from '../../app/PageStack.jsx'
@@ -194,13 +194,14 @@ export default function Details(props) {
 
   // Which style draws this item (screenPick.js). Before the record loads, the route's type picks it,
   // so a person or an album doesn't open on one screen and then swap to another.
-  const knownType = routeType(page && page.entry.route.path, props.mediatype)
+  const knownType = routeType(page && page.entry.route.path, props.mediatype) || (props.card && props.card.Type) || ''
   const styleOf = (it) =>
     pickScreen({
       type: it ? it.Type : knownType,
       style: settings().detailScreenStyle,
       quickLook: Boolean(props.quickLook),
       kids: isKidsMode(all()),
+      horizon: isHorizon(all()),
       detailsTree: Boolean(detailsTree(all())),
       personTree: Boolean(personTree(all())),
       has: (st) => Boolean(STYLES[st]),
@@ -304,7 +305,7 @@ export default function Details(props) {
     const rec = props.mediatype ? await loadSeerrOnlyRecord(props.mediatype, props.id) : await (pre || loadRecord(props.id, null, props.server))
     if (!ctx.alive()) return
     if (!rec || rec.blocked) {
-      if (!rec) toast($L('Failed to load details'))
+      if (!rec && !props.parked) toast($L('Failed to load details'))
       batch(() => {
         setBlocked(!!rec)
         setLoading(false)
@@ -1686,6 +1687,7 @@ export default function Details(props) {
 
   // The page's handle, which the other styles and DetailModals call.
   const dt = {
+    card: props.card,
     ctx: () => m.ctx,
     collection: () => m.collection,
     // A style that lays out its own action row says what More Actions holds.

@@ -8,6 +8,8 @@ import { getStore } from '../state/store.js'
 import { MSDF_CHARS } from './msdfChars.js'
 import { MSDF_GAPS } from './msdfGaps.js'
 import { assetUrl } from '../utils/assetUrl.js'
+import { spacedLength } from './letterSpacing.js'
+import { afterHomeReady } from '../utils/homeReady.js'
 
 // A plain object: Chrome 38's native Set won't take a string to iterate.
 const covered = {}
@@ -38,6 +40,7 @@ const families = {
 // glyphs or the Latin ones its TTF lacks (Rajdhani has no "Ž"), draws with the face's canvas twin,
 // which takes each missing glyph from sans-serif.
 const FONT_FACES = {
+  Jost: { light: 'jost-light', regular: 'jost', medium: 'jost-medium', bold: 'jost-bold' },
   ArchivoNarrow: { regular: 'archivo-narrow', medium: 'archivo-narrow-medium', bold: 'archivo-narrow-bold' },
   NeonPulseBody: { regular: 'neon-body', medium: 'neon-body', bold: 'neon-body-bold' },
   NeonPulseDisplay: { regular: 'neon-display', medium: 'neon-display', bold: 'neon-display-bold' },
@@ -154,6 +157,10 @@ export const textReady = () => {
 // A theme face is measured from its own TTF, loaded the first time the theme needs it. Neon Pulse
 // spaces its body text 0.6px, added after each character.
 const THEME_TTF = {
+  'jost-light': 'Jost-Light',
+  jost: 'Jost-Regular',
+  'jost-medium': 'Jost-Medium',
+  'jost-bold': 'Jost-SemiBold',
   'archivo-narrow': 'ArchivoNarrow-Regular',
   'archivo-narrow-medium': 'ArchivoNarrow-Medium',
   'archivo-narrow-bold': 'ArchivoNarrow-Bold',
@@ -164,6 +171,16 @@ const THEME_TTF = {
   'neon-display-bold': 'Orbitron-Bold',
 }
 const themeFaces = {}
+export const themeFacesReady = (name) => {
+  const faces = FONT_FACES[name]
+  if (!faces) return Promise.resolve()
+  return Promise.all(
+    Object.keys(faces).map((weight) => {
+      const family = faces[weight]
+      return loadFace(family, `fonts/${THEME_TTF[family]}.ttf`).then(() => (themeFaces[family] = measureFaces[family].state))
+    }),
+  )
+}
 const loadThemeFace = (family) => {
   if (themeFaces[family]) return
   themeFaces[family] = 'loading'
@@ -206,12 +223,14 @@ const hintedAdvance = (family, size, text) => {
 }
 // index.jsx hands over its font list, so every SDF family is measured from the TTF it's drawn from.
 // Roboto is awaited before launch (textReady) and the rest load in the background.
-export const measureFonts = (fonts) => {
-  fonts.forEach((f) => {
-    if (f.type !== 'msdf') return
-    SDF_FILES[f.family] = f.file
-    if (!ROBOTO_KEY[f.family]) loadFace(f.family, f.file)
-  })
+export const measureFonts = (fonts, first) => {
+  const rest = fonts.filter((f) => f.type === 'msdf' && !ROBOTO_KEY[f.family])
+  fonts.forEach((f) => f.type === 'msdf' && (SDF_FILES[f.family] = f.file))
+  const load = (f) => loadFace(f.family, f.file)
+  if (first) {
+    rest.filter(first).forEach(load)
+    afterHomeReady().then(() => rest.forEach(load))
+  } else rest.forEach(load)
   if (typeof window !== 'undefined') window.__moonfinAdvance = hintedAdvance
   return textReady()
 }
@@ -247,7 +266,7 @@ export const textWidth = (text, size, weight = 'regular') => {
   let w = str.length * size * 0.55
   if (measureCtx) {
     measureCtx.font = `${size}px measure-${family || weight}, sans-serif`
-    w = measureCtx.measureText(str).width + (family && !named ? themeSpacing() * str.length : 0)
+    w = measureCtx.measureText(str).width + (family && !named ? themeSpacing() * spacedLength(str) : 0)
   }
   widthCache.set(key, w)
   if (widthCache.size > 4000) widthCache.delete(widthCache.keys().next().value)
@@ -266,6 +285,7 @@ export const textWidth = (text, size, weight = 'regular') => {
 // line-height shift ((Chrome's ascender - descender) - (the renderer's)) / 2. From the font files.
 const ROBOTO = { asc: 0.927734, desc: 0.244141, sdfAsc: 0.75, shift: 0.0918 }
 const FACE_METRICS = {
+  jost: { asc: 1.07, desc: 0.375, sdfAsc: 1.07, shift: 0 },
   'archivo-narrow': { asc: 1.035, desc: 0.312, sdfAsc: 1.035, shift: 0 },
   'neon-body': { asc: 0.93, desc: 0.346, sdfAsc: 0.93, shift: 0 },
   'neon-display': { asc: 1.011, desc: 0.243, sdfAsc: 1.011, shift: 0 },

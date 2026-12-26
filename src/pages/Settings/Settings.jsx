@@ -7,7 +7,8 @@ import { getStore } from '../../state/store.js'
 import * as settings from '../../state/settings.js'
 import { pageTimers } from '../../ui/components/library/pageKit.js'
 import { fontScale, uiFont, faceDy, textReady, textWidth as uiWidth, themeSpacing } from '../../ui/text.js'
-import { theme } from '../../ui/theme.js'
+import { dockRoom, theme } from '../../ui/theme.js'
+import { focusNav } from '../../app/focus.js'
 import { highMs, perfTier } from '../../ui/tier.js'
 import Keyboard from '../../ui/components/Keyboard.jsx'
 import { openNativeInput, usesNativeKeyboard } from '../../ui/components/account/nativeInput.js'
@@ -50,7 +51,7 @@ const SEARCH_W = dp(300)
 const SEARCH_MIN = dp(180)
 const ENTER_MS = 160
 const LEAVE_MS = 130
-const COL_H = 883
+const colRoom = () => 883 - dockRoom()
 const COL_X = 53.43
 const COL_Y = 156.89
 const PREVIEW_X = 828.1
@@ -79,7 +80,7 @@ export default function Settings(props) {
   onCleanup(() => setColumnWidth(dp(440)))
   const colX = () => (drawer ? 1920 - DRAWER_W : COL_X)
   const colY = () => (drawer ? 0 : COL_Y)
-  const colH = () => (drawer ? 1080 : COL_H)
+  const colH = () => (drawer ? 1080 : colRoom())
   const [zone, setZone] = createSignal(drawer ? 'list' : 'pill')
   const [category, setCategoryId] = createSignal('')
   const [stack, setStack] = createSignal([])
@@ -731,7 +732,7 @@ export default function Settings(props) {
   // A message over the bottom of the screen for four seconds. It rises as it fades in and sinks
   // as it fades out.
   const showToast = (text) => {
-    const restY = 1080 - 60 - 49.09
+    const restY = 1080 - 60 - 49.09 - dockRoom()
     const n = ++toasts
     setToastMs(0)
     setToastAlpha(0)
@@ -816,7 +817,7 @@ export default function Settings(props) {
   onMount(() => {
     store.navSection = 'settings'
     // The drawer leaves the nav up under its scrim.
-    if (!drawer) store.navVisible = false
+    if (!drawer && !dockRoom()) store.navVisible = false
     loadCtx(page)
     if (!shown()) {
       // The screen it opened over shows through while it fades in.
@@ -863,7 +864,8 @@ export default function Settings(props) {
     return true
   }
   const onDown = () => {
-    if (zone() === 'pill' || zone() === 'search') focusList(null)
+    if (zone() !== 'pill' && zone() !== 'search') return false
+    focusList(null)
     return true
   }
   const onEnter = () => {
@@ -1096,7 +1098,7 @@ export default function Settings(props) {
       }}
       onLeft={onLeft}
       onRight={onRight}
-      onUp={() => true}
+      onUp={() => (dockRoom() ? focusNav() : true)}
       onDown={onDown}
       onEnter={onEnter}
       onBack={onBack}
@@ -1105,9 +1107,9 @@ export default function Settings(props) {
         <text
           fontFamily={titleFont()}
           fontSize={40.07}
-          lineHeight={33}
+          lineHeight={57}
           x={53.43}
-          y={65.65 + faceDy(40.07, false, titleFont())}
+          y={53.65 + faceDy(40.07, false, titleFont())}
           letterSpacing={themeSpacing()}
           color={theme().onSurface}
         >
@@ -1129,7 +1131,7 @@ export default function Settings(props) {
                 width={it.w}
                 height={59.72}
                 borderRadius={29.86}
-                color={it.i === pillLit() ? theme().onSurface : it.id === category() ? p().accent : '#00000000'}
+                color={it.i === pillLit() ? p().tabFocus : it.id === category() ? p().tabOn : '#00000000'}
               >
                 <text
                   fontFamily={pillFont()}
@@ -1138,7 +1140,7 @@ export default function Settings(props) {
                   x={26.71}
                   y={15.49 + faceDy(25.04, false, pillFont())}
                   letterSpacing={themeSpacing()}
-                  color={it.i === pillLit() ? theme().page : it.id === category() ? theme().onAccent : theme().os(0.78)}
+                  color={it.i === pillLit() ? p().tabFocusInk : it.id === category() ? p().tabOnInk : theme().os(0.78)}
                 >
                   {it.label}
                 </text>
@@ -1196,7 +1198,7 @@ export default function Settings(props) {
             tried={tried()}
             accent={p().accent}
             stageProps={p()}
-            colH={COL_H}
+            colH={colRoom()}
             multiServer={ctx().hasMultipleServers}
             bg={theme().page}
             hasLiveTv={ctx().hasLiveTv}

@@ -21,11 +21,20 @@ const readyPromise = () => {
 // Resolves once Home has drawn, with no fallback, for Roku's launch beacon.
 export const whenHomeShown = () => shown || (shown = new Promise((resolve) => (markShown = resolve)));
 
+const homeListeners = [];
+let homeReady = false;
+export const onHomeReady = (fn) => {
+	homeListeners.push(fn);
+	if (homeReady) fn();
+};
+
 export const markHomeReady = () => {
+	homeReady = true;
 	readyPromise();
 	markReady();
 	whenHomeShown();
 	markShown();
+	homeListeners.forEach((fn) => fn());
 };
 
 let settled = null;

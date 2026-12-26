@@ -19,17 +19,13 @@ export default function NavAvatar(props) {
         border={{ width: 4, color: hex(theme().focus) }}
         alpha={props.focused ? 1 : 0}
       />
-      {/* A 135 degree gradient runs corner to corner on a square, so the other two corners take the midpoint color. */}
       <view
         x={4}
         y={4}
         width={64}
         height={64}
         borderRadius={32}
-        colorTl={0x00a4dcff}
-        colorTr={0x008ec9ff}
-        colorBl={0x008ec9ff}
-        colorBr={0x0077b6ff}
+        color={theme().accent}
         alpha={avatar() ? 0 : props.opacity}
       >
         <text
@@ -40,7 +36,7 @@ export default function NavAvatar(props) {
           y={20 + faceDy(30)}
           mountX={0.5}
           lineHeight={30}
-          color="#ffffffff"
+          color={theme().onAccent}
         >
           {initial()}
         </text>

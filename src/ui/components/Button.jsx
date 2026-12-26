@@ -1,6 +1,6 @@
 import { Show, createMemo } from 'solid-js'
 import { cssShift, textWidth, uiFont } from '../text.js'
-import { shadowColor } from '../theme.js'
+import { shadowColor, theme } from '../theme.js'
 
 const NONE = '#00000000'
 
@@ -37,11 +37,14 @@ export default function Button(props) {
     const w = props.w || neutralWidth(props.label, props.small)
     return { w, h: s.h, r: 6, font: { fontFamily: neutralFont() }, size: s.size, lh: s.lh, x: s.pad, y: 3 + cssShift(s.size, neutralFont()), maxW: w - s.pad * 2, grow: s.grow }
   })
+  const horizon = () => !!theme().ground
   const fill = () => {
+    if (horizon()) return props.focused ? theme().buttonFocused : props.selected ? theme().surfaceVariant : theme().buttonNormal
     if (!props.neutral) return props.focused ? '#ffffffff' : props.primary ? '#00a4dcff' : '#ffffff26'
     return props.focused ? '#e6e6e6ff' : props.selected ? '#3e454dff' : '#7d848cff'
   }
   const ink = () => {
+    if (horizon()) return props.focused ? theme().onButtonFocused : theme().onSurface
     if (!props.neutral) return props.focused ? '#101010ff' : '#ffffffff'
     return props.focused ? '#4c5059ff' : '#e6e6e6ff'
   }

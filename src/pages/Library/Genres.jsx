@@ -13,7 +13,7 @@ import { fontsReady, textWidth } from '../../ui/components/library/measure.js'
 import { goHome } from '../../ui/components/library/goHome.js'
 import { unifiedMode } from '../../ui/components/library/multiServer.js'
 import { displayFont, displaySpacing, fontFor, hasDisplayFace, uiFont } from '../../ui/text.js'
-import { shadowColor, theme, themeColorKey } from '../../ui/theme.js'
+import { dockRoom, shadowColor, theme, themeColorKey } from '../../ui/theme.js'
 import { hex } from '../../ui/color.js'
 import { reactive } from '../../state/reactive.js'
 import { getStore } from '../../state/store.js'
@@ -40,7 +40,7 @@ const SORT_OPTIONS = [
 const CARD_SIZES = ['small', 'medium', 'large']
 const ITEM_SIZES = { small: [240, 130], medium: [320, 180], large: [400, 230] }
 const CARD_HEIGHTS = { small: 100, medium: 140, large: 180 }
-const VIEW_H = 874
+const viewH = () => 874 - dockRoom()
 // The grid's columns span 1844px from x=38, so a card (10px in from its column) runs from 48 to 1872,
 // in line with the status text. The clipping view around them reaches further each side, room for the
 // focus zoom of the first and last columns.
@@ -338,6 +338,7 @@ export default function Genres(props) {
 
   // The header and its controls hold the theme's colors, so a theme change lays them out again.
   createEffect(on(createMemo(themeColorKey), () => st.controls.length && (header(), layout()), { defer: true }))
+  if (props.page) createEffect(on(props.page.active, (active) => active && (store.navSection = 'genres')))
   onMount(async () => {
     my.sort = (await getFromStorage('genres_sortOrder')) || 'name-asc'
     my.size = (await getFromStorage('genres_cardSize')) || 'medium'
@@ -393,17 +394,17 @@ export default function Genres(props) {
           {(k) => {
             const t = texts.item(k)
             return (
-              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y} lineHeight={33} color={t().color} letterSpacing={t().spacing || 0} textShadow={t().shadow}>
+              <text fontFamily={t().font} fontSize={t().size} x={t().x} y={t().y - 12} lineHeight={57} color={t().color} letterSpacing={t().spacing || 0} textShadow={t().shadow}>
                 {t().text}
               </text>
             )
           }}
         </For>
       </view>
-      <view x={20} y={147} width={1880} height={VIEW_H} clipping onCaptureEnter={hold.down} onCaptureEnterRelease={hold.up} onMenu={hold.menu}>
+      <view x={20} y={147} width={1880} height={viewH()} clipping onCaptureEnter={hold.down} onCaptureEnterRelease={hold.up} onMenu={hold.menu}>
         <Show when={st.cards.length}>
           <Kept gone={() => (grid = null)}>
-            <view x={GRID_X} width={GRID_W} height={VIEW_H}>
+            <view x={GRID_X} width={GRID_W} height={viewH()}>
               <Grid
                 ref={(n) => (grid = n)}
                 items={st.cards}
@@ -412,7 +413,7 @@ export default function Genres(props) {
                 tileW={st.tileW}
                 tileH={st.tileH}
                 gap={20}
-                viewH={VIEW_H}
+                viewH={viewH()}
                 opts={st.opts}
                 slideMs={st.opts.slide}
                 onGridSelect={onGridSelect}

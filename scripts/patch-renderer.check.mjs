@@ -111,6 +111,30 @@ assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: '
 assert.equal(Stage.prototype.resolveTextRenderer.call(fakeStage, { fontFamily: 'lazy-web' }), 'canvas')
 assert.deepEqual(asked, ['lazy', 'lazy-web'])
 
+const { CoreTextureManager } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreTextureManager.js'))
+const uploadsPerFrame = (count, cost) => {
+  let clock = 0
+  const queue = []
+  const txManager = Object.assign(Object.create(CoreTextureManager.prototype), {
+    initialized: true,
+    platform: { getTimeStamp: () => clock },
+    uploadTextureQueue: { get size() { return queue.length }, shift: () => queue.shift() },
+    onScreenFirst() {},
+    uploadTexture() { clock += cost; return true },
+  })
+  for (let i = 0; i < count; i++) queue.push({ state: 'fetched', textureData: {} })
+  Stage.prototype.drawFrame.call(
+    {
+      renderer: { reset() {}, render() {} }, root: { updateType: 0, children: [] }, renderList: [], timedNodes: [],
+      options: { fpsUpdateInterval: 0, textureProcessingTimeLimit: 10 }, txMemManager: {}, txManager, reprocessCallback: null,
+    },
+    true,
+  )
+  return count - queue.length
+}
+assert.equal(uploadsPerFrame(16, 0.1), 16)
+assert.equal(uploadsPerFrame(5, 3), 1)
+
 // Every atlas stores its kerning as the renderer's table, with Roboto's "AV" kerned.
 const { readdirSync, readFileSync } = await import('node:fs')
 const fonts = join(here, '../public/fonts')
@@ -121,4 +145,74 @@ for (const f of readdirSync(fonts).filter((n) => n.endsWith('.msdf.json'))) {
 }
 const roboto = JSON.parse(readFileSync(join(fonts, 'Roboto-Regular.msdf.json'), 'utf8'))
 assert.ok(roboto.kerningSets[roboto.kerningTable[86]][65] < 0)
+
+const { default: CanvasTextRenderer } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/text-rendering/CanvasTextRenderer.js'))
+const { CoreTextNode } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreTextNode.js'))
+const drawn = []
+const makeCtx = () => ({
+  measureText: (s) => ({ width: s.length * 10 }),
+  fillText: (s, x, y) => drawn.push({ text: s, x, y }),
+  fillRect: () => {},
+  getImageData: (x, y, w, h) => ({ width: w, height: h }),
+})
+CanvasTextRenderer.init({
+  platform: { createCanvas: () => ({ width: 0, height: 0, getContext: makeCtx }) },
+})
+const renderCanvas = (text, letterSpacing) => {
+  drawn.length = 0
+  return CanvasTextRenderer.renderText({
+    text,
+    fontFamily: 'sans-serif',
+    fontStyle: 'normal',
+    fontSize: 24,
+    textAlign: 'left',
+    maxLines: 0,
+    lineHeight: 30,
+    verticalAlign: 'top',
+    overflowSuffix: '…',
+    maxWidth: 0,
+    maxHeight: 0,
+    wordBreak: 'break-word',
+    letterSpacing,
+    color: 0xffffffff,
+  })
+}
+const arabic = renderCanvas('سلام', 4)
+assert.deepEqual(drawn.map((d) => d.text), ['سلام'])
+assert.equal(arabic.width, 40)
+assert.equal(arabic.letterSpacing, 0)
+for (const sample of ['مرحبا', '\u0710\u0712', '\u0780\u0781', '\u07ca\u07cb', '\ufe8d\ufe8e']) {
+  const rtl = renderCanvas(sample, 4)
+  assert.deepEqual(drawn.map((d) => d.text), [sample])
+  assert.equal(rtl.width, sample.length * 10)
+  assert.equal(rtl.letterSpacing, 0)
+}
+const latin = renderCanvas('Hello', 4)
+assert.deepEqual(drawn.map((d) => d.text), ['H', 'e', 'l', 'l', 'o'])
+assert.equal(latin.width, 66)
+assert.equal(latin.letterSpacing, 4)
+const range = renderCanvas('\u0661-\u0662', 4)
+assert.deepEqual(drawn.map((d) => d.text), ['\u0661', '-', '\u0662'])
+assert.equal(range.letterSpacing, 4)
+const arabicShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, arabic)
+assert.equal(arabicShadow.runs[0][3], 0)
+const latinShadow = CoreTextNode.prototype.shadowPlan.call({ _type: 'canvas', textProps: { letterSpacing: 4 } }, latin)
+assert.equal(latinShadow.runs[0][3], 4)
+
+const { RTL_CHARS, spacedLength } = await import(join(here, '../src/ui/letterSpacing.js'))
+assert.ok(readFileSync(join(root, 'node_modules/@solidtv/renderer/dist/src/core/text-rendering/CanvasTextRenderer.js'), 'utf8').includes(RTL_CHARS.source))
+assert.equal(spacedLength('\u0661-\u0662'), 3)
+assert.equal(spacedLength('\u0627 \u0661-\u0662'), 0)
+assert.equal(spacedLength('Hello'), 5)
+assert.equal(spacedLength('سلام 2024'), 0)
+
+const { CoreNode } = await import(join(root, 'node_modules/@solidtv/renderer/dist/src/core/CoreNode.js'))
+const placed = (props, parent) => CoreNode.prototype.mirroredX.call({ _mirror: null, props: { mountX: 0, pivotX: 0.5, scaleX: 1, ...props, parent } }, props.w)
+const page = { mirrored: true, props: { w: 1000 } }
+assert.equal(placed({ x: 100, w: 200 }, null), 100)
+assert.equal(placed({ x: 100, w: 200 }, { mirrored: false, props: { w: 1000 } }), 100)
+assert.equal(placed({ x: 100, w: 200 }, page), 700)
+assert.equal(placed({ x: 100, w: 200, mountX: 0.5 }, page), 900)
+assert.equal(placed({ x: 100, w: 200, pivotX: 0, scaleX: 0.5 }, page), 800)
+
 console.log('patch-renderer ok')

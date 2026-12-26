@@ -263,48 +263,31 @@ export const registerAppStateObserver = (onForeground, onBackground) => {
 	};
 };
 
+const setScreenSaver = (state) => {
+	try {
+		webapis.appcommon.setScreenSaver(webapis.appcommon.AppCommonScreenSaverState[state]);
+	} catch {
+		// Swallowed because suppressing the screen saver is best effort
+	}
+};
+
 let _keepScreenInterval = null;
 
-export const keepScreenOn = async (enable) => {
-	try {
-		if (enable) {
-			if (typeof window.tizen !== 'undefined' && window.tizen.power) {
-				window.tizen.power.request('SCREEN', 'SCREEN_NORMAL');
-			}
-			if (!_keepScreenInterval) {
-				const suppressScreenSaver = () => {
-					try {
-						if (typeof webapis !== 'undefined' && webapis.appcommon) {
-							webapis.appcommon.setScreenSaver(webapis.appcommon.AppCommonScreenSaverState.SCREEN_SAVER_OFF);
-						}
-					} catch {
-						// Swallowed because suppressing the screen saver is best effort
-					}
-				};
-				suppressScreenSaver();
-				_keepScreenInterval = setInterval(suppressScreenSaver, 30000);
-			}
-		} else {
-			if (_keepScreenInterval) {
-				clearInterval(_keepScreenInterval);
-				_keepScreenInterval = null;
-			}
-			try {
-				if (typeof webapis !== 'undefined' && webapis.appcommon) {
-					webapis.appcommon.setScreenSaver(webapis.appcommon.AppCommonScreenSaverState.SCREEN_SAVER_ON);
-				}
-			} catch {
-				// Swallowed so the power release below still runs
-			}
-			if (typeof window.tizen !== 'undefined' && window.tizen.power) {
-				window.tizen.power.release('SCREEN');
-			}
-		}
-	} catch (e) {
-		console.warn('[tizenVideo] keepScreenOn error:', e.message);
-	}
-	return true;
+const holdScreen = () => {
+	if (_keepScreenInterval) return;
+	const suppressScreenSaver = () => setScreenSaver('SCREEN_SAVER_OFF');
+	suppressScreenSaver();
+	_keepScreenInterval = setInterval(suppressScreenSaver, 30000);
 };
+
+const releaseScreen = () => {
+	if (!_keepScreenInterval) return;
+	clearInterval(_keepScreenInterval);
+	_keepScreenInterval = null;
+	setScreenSaver('SCREEN_SAVER_ON');
+};
+
+export const keepScreenOn = async () => true;
 
 export const avplayOpen = (url) => {
 	if (!isAVPlayAvailable) throw new Error('AVPlay not available');
@@ -916,7 +899,14 @@ export const setupTizenLifecycle = (onRelaunch) => {
 
 	document.addEventListener('tizenRelaunch', handleRelaunch, true);
 
+	const stopWatching = setupVisibilityHandler(releaseScreen, holdScreen);
+	window.addEventListener('pagehide', releaseScreen);
+	if (!(document.hidden || document.webkitHidden)) holdScreen();
+
 	return () => {
+		stopWatching();
+		window.removeEventListener('pagehide', releaseScreen);
+		releaseScreen();
 		document.removeEventListener('tizenRelaunch', handleRelaunch, true);
 	};
 }

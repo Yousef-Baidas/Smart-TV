@@ -125,7 +125,7 @@ export default function PlayerOsd(props) {
     return { on: !!b, label: (b && b.label) || ' ', x: x - w / 2, w }
   })
   const ring = createMemo(() =>
-    isLive() ? { fill: t().accentA(0.3), border: { width: 1, color: hex(t().focus) } } : { fill: '#ffffff38', border: { width: 3, color: hex('#ffffff') } }
+    t().ground ? { fill: t().buttonFocused, border: { width: 0, color: 0 } } : isLive() ? { fill: t().accentA(0.3), border: { width: 1, color: hex(t().focus) } } : { fill: '#ffffff38', border: { width: 3, color: hex('#ffffff') } }
   )
   const ringAlpha = () => {
     const b = focusBtn()
@@ -507,7 +507,7 @@ export default function PlayerOsd(props) {
               return (
                 <view x={b().x} width={size()} height={size()} alpha={b().alpha} onPointerOver={() => point('bottom', k)}>
                   <view alpha={b().chip ? 1 : 0} width={size()} height={size()} borderRadius={size() / 2} color="#ffffff24" border={CHIP_BORDER} />
-                  <view x={b().ix} y={b().ix} width={b().is} height={b().is} src={b().src} color={b().color} />
+                  <view x={b().ix} y={b().ix} width={b().is} height={b().is} src={b().src} color={t().ground && focusBtn() && focusBtn().id === k ? t().onButtonFocused : b().color} />
                 </view>
               )
             }}

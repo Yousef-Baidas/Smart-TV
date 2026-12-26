@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { RTL_CHARS } from '../src/ui/letterSpacing.js'
 
 const root = process.env.PATCH_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..')
 let failed = false
@@ -1235,6 +1236,17 @@ patch(
   )
 }
 
+// While anything animated the renderer uploaded one texture a frame, so Home's icons and pictures came
+// in over sixteen frames behind its 200 ms fade. Such a frame now uploads for 2 ms, which is one
+// picture or a run of icons.
+patch(
+  core + 'Stage.js',
+  '/* moonfin: animated frames upload by time */',
+  `                uploaded = this.txManager.processOne();`,
+  `                /* moonfin: animated frames upload by time */
+                uploaded = this.txManager.processUntil(2);`
+)
+
 // Canvas text named only its own face, so a glyph that face lacks (a channel's "ᴴᴰ") fell to the
 // browser's default font, a serif. The stack now ends in sans-serif, so Chrome takes such a glyph
 // from its sans face.
@@ -1657,6 +1669,30 @@ patch(
         let lastMemoryProbe = -Infinity;`
 )
 
+// A still scene looks for changes every 15 ms and then asks for a frame, so a press on a still screen
+// was drawn two vsyncs later. A key wakes the loop, and its move is drawn on the next one.
+patch(
+  core + 'platforms/web/WebPlatform.js',
+  '/* moonfin: a key wakes the still loop */',
+  `                    setTimeout(requestLoop, Math.max(targetFrameTime, 15));`,
+  `                    /* moonfin: a key wakes the still loop */
+                    stillTimer = setTimeout(leaveStill, Math.max(targetFrameTime, 15));`
+)
+patch(
+  core + 'platforms/web/WebPlatform.js',
+  'let stillTimer',
+  `        const requestLoop = () => requestAnimationFrame(runLoop);`,
+  `        const requestLoop = () => requestAnimationFrame(runLoop);
+        let stillTimer = 0;
+        const leaveStill = () => {
+            if (stillTimer === 0) return;
+            clearTimeout(stillTimer);
+            stillTimer = 0;
+            requestLoop();
+        };
+        window.addEventListener('keydown', leaveStill, true);`
+)
+
 // Every shader node built a getter and setter closure per prop with Object.defineProperty, which is
 // slow on V8 3.28 and took 243 ms of opening Settings on webOS 3. The accessors only differ by key,
 // so each shader type now defines them once on a shared prototype that finds its node through
@@ -1781,6 +1817,180 @@ patch(
         texture.on('loaded', this.onTextureLoaded);
         texture.on('failed', this.onTextureFailed);
         texture.on('freed', this.onTextureFreed);`
+)
+
+// Canvas text with right-to-left letters (Hebrew, Arabic, Syriac, Thaana, N'Ko) ignores
+// letterSpacing. Spaced text is drawn a character at a time from the left, which reverses it and
+// breaks Arabic's joined letters. The spacing is dropped before layout so the width matches what's
+// drawn, and the shadow takes the same value.
+patch(
+  core + 'text-rendering/CanvasTextRenderer.js',
+  '/* moonfin: rtl ignores letterSpacing */',
+  `    const letterSpacing = props.letterSpacing;`,
+  `    /* moonfin: rtl ignores letterSpacing */ const letterSpacing = props.letterSpacing !== 0 && /${RTL_CHARS.source}/.test(text) ? 0 : props.letterSpacing;`
+)
+patch(
+  core + 'text-rendering/CanvasTextRenderer.js',
+  '/* moonfin: canvas text keeps its letterSpacing */',
+  `        /* moonfin: canvas text keeps its lines */ lines,
+        font,`,
+  `        /* moonfin: canvas text keeps its lines */ lines,
+        font,
+        /* moonfin: canvas text keeps its letterSpacing */ letterSpacing,`
+)
+patch(
+  text,
+  '/* moonfin: canvas shadow keeps effective letterSpacing */',
+  `                runs.push([line[0], Math.ceil(line[3]), Math.ceil(line[4]), props.letterSpacing]);`,
+  `                /* moonfin: canvas shadow keeps effective letterSpacing */ runs.push([line[0], Math.ceil(line[3]), Math.ceil(line[4]), info.letterSpacing !== undefined ? info.letterSpacing : props.letterSpacing]);`
+)
+
+// A line whose first letter is right-to-left reads from the right, so its numbers, Latin names and full
+// stop land where a reader expects them. Canvas takes the page's direction otherwise, which is left to
+// right. The text is still placed by its left edge, so nothing moves.
+const RTL_FIRST = '/^[^A-Za-z\\u00c0-\\u024f\\u0370-\\u058f]*[\\u0590-\\u065f\\u066a-\\u06ef\\u06fa-\\u08ff\\u200f\\ufb1d-\\ufdff\\ufe70-\\ufefc]/'
+patch(
+  core + 'text-rendering/CanvasTextRenderer.js',
+  '/* moonfin: rtl text reads from the right */',
+  `    // Performance optimization for large fonts
+    if (fontSize >= 128) {`,
+  `    /* moonfin: rtl text reads from the right */
+    context.textAlign = 'left';
+    context.direction = ${RTL_FIRST}.test(text) ? 'rtl' : 'ltr';
+    // Performance optimization for large fonts
+    if (fontSize >= 128) {`
+)
+patch(
+  text,
+  '/* moonfin: rtl shadow reads from the right */',
+  `            ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#000';`,
+  `            ctx.textBaseline = 'alphabetic';
+            /* moonfin: rtl shadow reads from the right */
+            ctx.textAlign = 'left';
+            ctx.direction = ${RTL_FIRST}.test(this.textProps.text) ? 'rtl' : 'ltr';
+            ctx.fillStyle = '#000';`
+)
+
+const node = core + 'CoreNode.js'
+patch(
+  node,
+  '/* moonfin: mirrored pages */',
+  `    /* moonfin: held texture field */ attachedTexture = null;`,
+  `    /* moonfin: held texture field */ attachedTexture = null;
+    /* moonfin: mirrored pages */
+    _mirror = null;
+    mirrored = false;
+    get mirror() {
+        return this._mirror;
+    }
+    set mirror(value) {
+        this._mirror = value;
+        this.placeAgain();
+    }
+    placeAgain() {
+        this.setUpdateType(UpdateType.Local | UpdateType.PremultipliedColors);
+        for (let i = 0; i < this.children.length; i++)
+            this.children[i].placeAgain();
+    }
+    mirroredX(w) {
+        const p = this.props;
+        const parent = p.parent;
+        this.mirrored = this._mirror !== null ? this._mirror : parent !== null && parent.mirrored;
+        if (parent === null || parent.mirrored === false)
+            return p.x;
+        return parent.props.w - p.x - w + 2 * p.mountX * w + (1 - 2 * p.pivotX) * (1 - p.scaleX) * w;
+    }`
+)
+patch(
+  node,
+  '/* moonfin: mirrored place */',
+  `        const p = this.props;
+        const { x, y } = p;
+        if (this.isSimple) {`,
+  `        const p = this.props;
+        /* moonfin: mirrored place */
+        const x = this.mirroredX(p.w);
+        const y = p.y;
+        if (this.isSimple) {`
+)
+patch(
+  node,
+  '/* moonfin: a mirrored parent resized */',
+  `        const props = this.props;
+        props.w = w;
+        props.h = h;`,
+  `        const props = this.props;
+        /* moonfin: a mirrored parent resized */
+        if (this.mirrored === true && props.w !== w) {
+            for (let i = 0; i < this.children.length; i++)
+                this.children[i].setUpdateType(UpdateType.Local);
+        }
+        props.w = w;
+        props.h = h;`
+)
+patch(
+  node,
+  '/* moonfin: mirrored gradient */',
+  `                const tl = props.colorTl;
+                const tr = props.colorTr;
+                const bl = props.colorBl;
+                const br = props.colorBr;`,
+  `                /* moonfin: mirrored gradient */
+                const turned = parent.mirrored;
+                const tl = turned ? props.colorTr : props.colorTl;
+                const tr = turned ? props.colorTl : props.colorTr;
+                const bl = turned ? props.colorBr : props.colorBl;
+                const br = turned ? props.colorBl : props.colorBr;`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text place */',
+  `        const { textAlign, verticalAlign, maxWidth, maxHeight } = tProps;
+        const contain = this._containType;
+        const hasMaxWidth = maxWidth > 0;`,
+  `        const { verticalAlign, maxWidth, maxHeight } = tProps;
+        const contain = this._containType;
+        const hasMaxWidth = maxWidth > 0;
+        /* moonfin: mirrored text place */
+        const textAlign = this.sideAlign();
+        x = this.mirroredX(contain & TextConstraint.width && hasMaxWidth ? maxWidth : w);`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text lines */',
+  `                const resp = this.textRenderer.renderText(this.textProps);`,
+  `                /* moonfin: mirrored text lines */
+                const align = this.sideAlign();
+                const resp = this.textRenderer.renderText(align === this.textProps.textAlign ? this.textProps : { ...this.textProps, textAlign: align });`
+)
+patch(
+  text,
+  '/* moonfin: mirrored text side */',
+  `    /* moonfin: text shadow methods */`,
+  `    /* moonfin: mirrored text side */
+    sideAlign() {
+        const align = this.textProps.textAlign;
+        if (align === 'center' || this.props.parent.mirrored === false)
+            return align;
+        return align === 'left' ? 'right' : 'left';
+    }
+    /* moonfin: text shadow methods */`
+)
+patch(
+  'node_modules/@solidtv/solid/dist/src/core/focusManager.js',
+  '/* moonfin: mirrored arrows */',
+  `    const fp = focusPath();
+    if (fp.length === 0)
+        return false;
+    if (runCapturePhase`,
+  `    const fp = focusPath();
+    if (fp.length === 0)
+        return false;
+    /* moonfin: mirrored arrows */
+    if (fp[0].lng.mirrored === true)
+        mappedEvent = mappedEvent === 'Left' ? 'Right' : mappedEvent === 'Right' ? 'Left' : mappedEvent;
+    if (runCapturePhase`
 )
 
 if (failed) process.exit(1)

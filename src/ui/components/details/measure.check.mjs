@@ -13,7 +13,10 @@ registerHooks({
     return next(spec, ctx)
   },
 })
-const { overviewBox, taglineBlock, wrapLines } = await import('./measure.js')
+const { clampText, overviewBox, splitWideWords, taglineBlock, textWidth, wrapLines } = await import('./measure.js')
+
+assert.equal(textWidth('سلام', 20, 'regular', 4), 40, 'RTL text ignores letter spacing')
+assert.equal(textWidth('abcd', 20, 'regular', 4), 56, 'Latin text keeps letter spacing')
 
 const long = 'aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll'
 assert.deepEqual(wrapLines(long, 20, 'regular', 70), ['aaa bbb', 'ccc ddd', 'eee fff', 'ggg hhh', 'iii jjj', 'kkk lll'])
@@ -24,6 +27,14 @@ assert.ok(!globalThis.measured.some((s) => s.indexOf('fff') >= 0), 'only the wor
 assert.deepEqual(wrapLines('aaa bbb', 20, 'regular', 70, 2), ['aaa bbb'], 'text shorter than the cap keeps its one line')
 assert.deepEqual(wrapLines('aaa\nbbb\nccc', 20, 'regular', 70, 2), ['aaa', 'bbb'], 'hard breaks count toward the cap')
 assert.deepEqual(wrapLines('', 20, 'regular', 70, 2), [''])
+assert.deepEqual(wrapLines('aaa bbbb', 20, 'regular', 70, 2, -2), ['aaa bbbb'], 'tight letters fit more on a line')
+const split = (text) => clampText(splitWideWords(text, 20, 'regular', 70), 20, 'regular', 70, 4).split('\n')
+assert.deepEqual(split('aaa bbb ccc'), ['aaa bbb', 'ccc'], 'words that fit wrap as before')
+assert.deepEqual(split('The.Lord.of.2003'), ['The.', 'Lord.', 'of.2003'], 'a file name breaks after its dots')
+assert.deepEqual(split('Spider-Man-2'), ['Spider-', 'Man-2'])
+assert.deepEqual(split('abcdefghij kl'), ['abcdefg', 'hij kl'], 'a longer part breaks at any letter')
+assert.equal(split('a'.repeat(50)).length, 4)
+assert.ok(split('a'.repeat(50)).every((line) => line.length <= 7))
 // The overview box wraps cap+1 lines while shut, and the whole text only once it opens.
 globalThis.measured = []
 let box = overviewBox(long, 20, 70, 4, false)

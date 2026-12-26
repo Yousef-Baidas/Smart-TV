@@ -18,6 +18,8 @@ import { shuffled as shuffle } from '../../../utils/shuffled.js'
 import { activeSyncProfile } from '../../../state/settingsSync.js'
 import * as settings from '../../../state/settings.js'
 import { resolveOverlayColor } from '../../../theme/overlayColors.js'
+import { defaultSettings } from '../../../context/defaultSettings.js'
+import { isHorizon, rgba, theme } from '../../theme.js'
 import { mediaBarTree } from '../../../state/themeTrees.js'
 
 const POOL_SIZE = 40
@@ -32,19 +34,19 @@ export const overlayOpacity = (saved) => {
 
 // The info box takes the overlay color at three quarters of its opacity.
 export const panelColor = () => {
-  const hex = resolveOverlayColor(settings.get('mediaBarOverlayColor'))
-  const a = Math.round(overlayOpacity(settings.get('mediaBarOverlayOpacity')) * 0.75 * 255)
-  return hex + (a < 16 ? '0' : '') + a.toString(16)
+  const picked = settings.get('mediaBarOverlayColor')
+  const base = picked && picked !== defaultSettings.mediaBarOverlayColor ? resolveOverlayColor(picked) : theme().surface
+  return rgba(base, overlayOpacity(settings.get('mediaBarOverlayOpacity')) * 0.75)
 }
 
 // Kids Mode has no media bar, so Home leads with the My Shows, My Movies and My Games buttons.
-export const barEnabled = () => settings.get('featuredBarStyle') !== 'off' && !isKidsMode(settings.all())
+export const barEnabled = () => !isHorizon() && settings.get('featuredBarStyle') !== 'off' && !isKidsMode(settings.all())
 
 // The settings and blocked ratings that decide what the bar holds or how it draws. Home reloads the bar when one changes.
 export const featuredKey = () => {
   const s = settings.all()
   return JSON.stringify([
-    s.featuredBarStyle, s.useMoonfinPlugin === true, s.mediaBarSourceType || 'random', s.mediaBarSortOrder || 'default',
+    isHorizon(s), s.featuredBarStyle, s.useMoonfinPlugin === true, s.mediaBarSourceType || 'random', s.mediaBarSortOrder || 'default',
     s.featuredContentType, s.featuredItemCount,
     s.mediaBarNewReleaseDays, s.mediaBarNewMovieDays, s.recentlyReleasedSeriesType, s.hideWatchedInRecentRows === true,
     s.mediaBarLibraryIds || [], s.mediaBarCollectionIds || [], s.excludedGenres || [], s.mediaBarExternalLists || [],

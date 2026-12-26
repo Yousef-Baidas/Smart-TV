@@ -1,7 +1,7 @@
 import { createComputed, createMemo, createSignal, on } from 'solid-js'
 import { cssShift, fontFor } from '../../text.js'
 import { hex } from '../../color.js'
-import { shadowColor } from '../../theme.js'
+import { shadowColor, theme } from '../../theme.js'
 import { textWidth, wrapLines } from '../details/measure.js'
 import { Icons, Texts } from './draw.jsx'
 import { holdGuard } from './holdGuard.js'
@@ -71,17 +71,19 @@ export default function ItemMenu(props) {
   const focusButton = () => (confirm() ? laid().buttons[cur()] || null : null)
   createComputed(on(() => props.menu, () => setCur(0)))
   const guard = holdGuard(props.held)
+  const horizon = () => !!theme().ground
+  const inkOf = (k) => (horizon() && focusRow() && focusRow().k === k ? theme().onButtonFocused : t().onBackground)
 
   const titles = createMemo(() =>
     laid().titles.map((tl) => ({ k: tl.k, x: 30, y: tl.y, t: tl.text, font: tl.font, size: 23, lh: 33, color: t().onBackground })),
   )
-  const icons = createMemo(() => laid().rows.map((r) => ({ k: r.k, x: 31, y: r.y + 13.5, w: 32, h: 32, src: r.icon, color: t().onBackground })))
+  const icons = createMemo(() => laid().rows.map((r) => ({ k: r.k, x: 31, y: r.y + 13.5, w: 32, h: 32, src: r.icon, color: inkOf(r.k) })))
   const labels = createMemo(() =>
-    laid().rows.map((r) => ({ k: r.k, x: 86, y: r.labelY, t: r.label, font: r.font, size: 23, lh: 33, color: t().onBackground })),
+    laid().rows.map((r) => ({ k: r.k, x: 86, y: r.labelY, t: r.label, font: r.font, size: 23, lh: 33, color: inkOf(r.k) })),
   )
-  const lines = createMemo(() => laid().lines.map((ln) => ({ k: ln.k, x: 30, y: ln.y, t: ln.text, font: ln.font, size: 20, lh: 28, color: '#ffffffb3' })))
+  const lines = createMemo(() => laid().lines.map((ln) => ({ k: ln.k, x: 30, y: ln.y, t: ln.text, font: ln.font, size: 20, lh: 28, color: horizon() ? t().os(0.7) : '#ffffffb3' })))
   const buttonTexts = createMemo(() =>
-    laid().buttons.map((b) => ({ k: b.k, x: b.x + 28, y: b.labelY, t: b.label, font: b.font, size: 20, lh: 33, color: '#ffffffff' })),
+    laid().buttons.map((b) => ({ k: b.k, x: b.x + 28, y: b.labelY, t: b.label, font: b.font, size: 20, lh: 33, color: horizon() ? t().onBackground : '#ffffffff' })),
   )
 
   return (
@@ -146,8 +148,8 @@ export default function ItemMenu(props) {
           width={506}
           height={ROW_H}
           borderRadius={9}
-          color={t().os(0.1)}
-          border={{ width: 1, color: hex(t().focus) }}
+          color={horizon() ? theme().buttonFocused : t().os(0.1)}
+          border={{ width: horizon() ? 0 : 1, color: hex(t().focus) }}
         />
         <Texts list={titles()} />
         <Icons list={icons()} />
@@ -160,8 +162,8 @@ export default function ItemMenu(props) {
           width={focusButton() ? focusButton().w : 0}
           height={61}
           borderRadius={9}
-          color="#ffffff1a"
-          border={{ width: 2, color: hex('#ffffffff') }}
+          color={horizon() ? t().os(0.1) : '#ffffff1a'}
+          border={{ width: 2, color: hex(horizon() ? theme().focus : '#ffffffff') }}
         />
         <Texts list={buttonTexts()} />
       </view>

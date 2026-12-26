@@ -8,9 +8,14 @@ const waiting = (t) => {
   return (t.state === 'initial' || t.state === 'loading') && !!n && n.renderState === 8 && n.worldAlpha > 0 && n.props.w * n.props.h >= BACKDROP_AREA
 }
 
-// Resolves once no backdrop on screen has been waited on for two frames running. The font atlases go
-// up right after it, and the logo and icons a few frames later.
-export const whenBackdrop = (renderer) =>
+const waitingForAny = (t) => {
+  const n = t.shownBy
+  if (t.state !== 'initial' && t.state !== 'loading') return false
+  // No node shows a font's atlas. Its text holds it.
+  return n ? n.renderState === 8 && n.worldAlpha > 0 : t.renderableOwners.size > 0
+}
+
+const whenCalm = (renderer, waiting) =>
   new Promise((resolve) => {
     const tx = renderer.stage.txManager
     let calm = 0
@@ -23,3 +28,8 @@ export const whenBackdrop = (renderer) =>
     }
     afterDraw(renderer, check)
   })
+
+// Resolves once no backdrop on screen has been waited on for two frames running. The font atlases go
+// up right after it, and the logo and icons a few frames later.
+export const whenBackdrop = (renderer) => whenCalm(renderer, waiting)
+export const whenPicturesAndFonts = (renderer) => whenCalm(renderer, waitingForAny)

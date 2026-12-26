@@ -148,8 +148,8 @@ export default function SettingsList(props) {
         return true
       }}
       onDown={() => {
-        if (sid() === ACTION) focusFirst()
-        else move('down')
+        if (sid() !== ACTION) return move('down')
+        focusFirst()
         return true
       }}
       onLeft={() => {

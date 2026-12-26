@@ -54,6 +54,7 @@ const hiddenTerm = (s) => {
 export const rowConfigKey = (s) => {
   const released = s.recentlyReleasedSeriesType
   return (
+    (s.look ? `${s.look}:` : '') +
     (s.mergeRecentRowsByType ? 'merged-recent' : 'per-library') +
     (released && released !== 'series' ? `:${released}` : '') +
     (s.hideWatchedInRecentRows === true ? ':hide-watched' : '') +

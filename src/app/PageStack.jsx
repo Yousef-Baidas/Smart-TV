@@ -9,8 +9,10 @@ import { useLocation, useNavigate } from '@solidjs/router'
 import { activeElement, createComponent } from '@solidtv/solid'
 import { current, entries, router, setMirror } from './router.js'
 import { setActivePage } from '../state/pages.js'
-import { focusNavEntry } from './focus.js'
+import { focusNav, focusNavEntry } from './focus.js'
 import { shellApp } from '../state/shell/shellState.js'
+import { turnPage } from '../ui/horizon/mirror.js'
+import { keepDockAtFoot, standsOnDock } from '../ui/horizon/state.js'
 
 const PageContext = createContext(null)
 // An App overlay that's open keeps focus, and the page gets it back when the overlay closes.
@@ -60,6 +62,8 @@ const PageView = (props) => {
     else if (root) root.setFocus()
   }
   const page = { entry, active, focus, whenDrawn }
+  const docked = () => standsOnDock(entry.path)
+  keepDockAtFoot(() => active() && docked())
   createEffect(
     on(active, (on, was) => {
       if (!on) return
@@ -87,6 +91,8 @@ const PageView = (props) => {
       height={1080}
       alpha={drawn() ? 1 : 0}
       forwardFocus={0}
+      onCreate={turnPage(entry.path)}
+      onDown={() => docked() && focusNav()}
     >
       <PageContext.Provider value={page}>
         {createComponent(entry.route.component, { ...entry.params, ...entry.data, params: entry.params, page })}

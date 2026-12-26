@@ -17,7 +17,7 @@ export const palette = () => {
   // The renderer takes CSS's box-shadow values as they are (glowShadow), each as { key, shadow }.
   const glow = (t.focusGlow.length ? t.focusGlow : [{ color: withAlpha(t.accent, 0.22), x: 0, y: 0, blur: 28.7, spread: 0.83 }]).map(glowShadow)
   // The settings screens stack three layers of the background over the column's #161616.
-  const column = '#161616ff'
+  const column = t.ground ? withAlpha(t.background, 1) : '#161616ff'
   const page = over(t.background, column)
   const view = over(t.background, page)
   const bar = over(t.background, view)
@@ -61,6 +61,10 @@ export const palette = () => {
     rangeThumb: t.rangeThumb,
     tick: t.os(0.38),
     faint: t.os(0.38),
+    tabOn: t.ground ? t.surfaceVariant : t.accent,
+    tabOnInk: t.ground ? t.onSurface : t.onAccent,
+    tabFocus: t.ground ? t.buttonFocused : t.onSurface,
+    tabFocusInk: t.ground ? t.onButtonFocused : t.page,
     os45: t.os(0.45),
     os65: t.os(0.65),
     os55: t.os(0.55),
@@ -77,6 +81,7 @@ export const palette = () => {
     tone: { caption: t.os(0.7), error: t.error, muted: t.os(0.45), strong: t.onSurface },
     divider: t.os(0.12),
     dialog: withAlpha(t.surface, 1),
+    dialogInk: t.ground ? t.onSurface : '#e6e0e9',
     // Pickers take the theme's dialog shape: Glass rounds them to 20 units with a faint edge.
     dialogRadius: t.isGlass ? dp(20) : t.isPixel ? 0 : dp(16),
     dialogBorder: t.isGlass ? { w: DP, color: '#ffffff33' } : t.isPixel ? { w: 2 * DP, color: t.surfaceVariant } : null,

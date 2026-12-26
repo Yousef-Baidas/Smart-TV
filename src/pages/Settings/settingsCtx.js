@@ -182,8 +182,6 @@ export const loadCtx = (page) => {
   checkSeerr(false)
     .then((state) => {
       data.seerr = state
-      page.$store.seerrAvailable = !!state.available
-      page.$store.seerrName = state.displayName || 'Seerr'
       done()
       if (notificationCenterOn(data)) loadNotificationUnread(data).then(done)
     })

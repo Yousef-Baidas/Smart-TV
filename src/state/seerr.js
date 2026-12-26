@@ -2,6 +2,7 @@
 // token, so a user switch asks again.
 // shortcut: no Plex sign-in to Seerr, no settings stream and no useMoonfinPlugin gate (that
 // setting never turns itself on here yet), add them with the Moonbase settings sync.
+import { createSignal } from 'solid-js'
 import * as seerrApi from '../services/seerrApi.js'
 import { serverLogger } from '../services/serverLogger.js'
 import { getServerUrl, getApiKey, getServerType } from '../services/jellyfinApi.js'
@@ -16,14 +17,14 @@ const NONE = {
   pluginInfo: null,
 }
 
-let current = NONE
+const [current, setCurrent] = createSignal(NONE)
 let checkedFor = ''
 let pending = null
 let askedAt = 0
 // How long the answer launch asked for stays new enough for the sign-in to take.
 const RECENT_MS = 10000
 
-export const seerrState = () => current
+export const seerrState = current
 
 const probe = async (server, token) => {
   const [status, ping, config] = await Promise.all([
@@ -64,7 +65,7 @@ export const checkSeerr = (force = false) => {
   pending = probe(server, token).then(
     (result) => {
       if (checkedFor === key) {
-        current = result
+        setCurrent(result)
         if (!result.pluginInfo) askedAt = 0
         serverLogger.setClientLogSupported(!!(result.pluginInfo && result.pluginInfo.clientLogSupported === true))
       }

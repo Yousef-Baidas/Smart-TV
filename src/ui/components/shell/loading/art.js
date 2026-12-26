@@ -2,6 +2,7 @@
 // label), run once per size and kept as images, since the renderer can't run a canvas per frame
 // cheaply. The moon's phase is baked into MOON_FRAMES frames.
 import { normalLine } from '../../../text.js'
+import { RTL_CHARS, spacedLength } from '../../../letterSpacing.js'
 
 const canvasOf = (w, h) => {
   const c = document.createElement('canvas')
@@ -256,24 +257,26 @@ export const moonPhases = (size, paletteName) =>
   })
 
 // The label: bold capitals in the browser's Roboto with the letter spacing after
-// every character, filled with the Moonfin gradient across its own box, on a line-height: normal
-// line. `face` is a loaded Roboto Bold FontFace family.
-export const labelImage = (text, size, spacing, face) =>
-  once('label' + text + size + spacing + face, () => {
+// every character, filled with the Moonfin gradient across its own box, or with `ink`, on a line-height: normal
+// line. `face` is a loaded FontFace family.
+export const labelImage = (text, size, spacing, face, ink = '') =>
+  once('label' + text + size + spacing + face + ink, () => {
     const measure = canvasOf(1, 1).getContext('2d')
     measure.font = `${size}px ${face}, sans-serif`
-    const w = measure.measureText(text).width + spacing * text.length
+    const w = measure.measureText(text).width + spacing * spacedLength(text)
     const h = normalLine(size)
     const canvas = canvasOf(w, h)
     const ctx = canvas.getContext('2d')
     ctx.font = measure.font
     ctx.textBaseline = 'alphabetic'
     const fill = ctx.createLinearGradient(0, 0, w, 0)
-    fill.addColorStop(0, '#aa5cc3')
-    fill.addColorStop(1, '#00a4dc')
+    fill.addColorStop(0, ink || '#aa5cc3')
+    fill.addColorStop(1, ink || '#00a4dc')
     ctx.fillStyle = fill
     // Each letter at the width of the run before it, so kerning stays as CSS has it.
     const baseline = Math.round(0.927734 * size)
-    for (let i = 0; i < text.length; i++) ctx.fillText(text.charAt(i), measure.measureText(text.slice(0, i)).width + spacing * i, baseline)
+    // Right-to-left text goes in one piece, which the browser puts in order.
+    if (RTL_CHARS.test(text)) ctx.fillText(text, 0, baseline)
+    else for (let i = 0; i < text.length; i++) ctx.fillText(text.charAt(i), measure.measureText(text.slice(0, i)).width + spacing * i, baseline)
     return { src: canvas.toDataURL('image/png'), w, h }
   })

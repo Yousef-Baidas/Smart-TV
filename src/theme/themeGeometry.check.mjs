@@ -30,7 +30,7 @@ const { alphaHex } = await import('../ui/themeColor.js')
 const { previewPalette } = await import('../ui/components/previews/palette.js')
 
 const use = (id, extra) => {
-  settings.update({ visualTheme: 'moonfin', customThemeId: id, focusBorderColor: '', navbarColor: 'gray', navbarOpacity: 50, cardFocusZoom: true, ...extra })
+  settings.update({ look: 'theme', visualTheme: 'moonfin', customThemeId: id, focusBorderColor: '', navbarColor: 'gray', navbarOpacity: 50, cardFocusZoom: true, ...extra })
   return theme()
 }
 const BUILT_INS = ['moonfin', 'neon_pulse', 'glass', '8bit_hero']

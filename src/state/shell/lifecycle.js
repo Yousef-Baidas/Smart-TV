@@ -11,7 +11,7 @@ import { isTizen } from '../../platform.js'
 import { router } from '../../app/router.js'
 import * as settings from '../settings.js'
 import { getStore } from '../store.js'
-import { deepLinkItem } from './deepLink.js'
+import { deepLinkItem, deepLinkPlays } from './deepLink.js'
 
 const videos = () => Array.prototype.slice.call(document.querySelectorAll('video'))
 
@@ -23,7 +23,7 @@ export const releaseVideos = () => videos().forEach((v) => cleanupVideoElement(v
 const openDeepLink = (link) => {
   const item = deepLinkItem(link, getStore().user)
   if (!item) return
-  router.to(`/details/${item.Id}`, settings.get('continueWatchingDefaultAction') === 'play' ? { item, autoPlay: true } : { item })
+  router.to(`/details/${item.Id}`, deepLinkPlays(link, settings.get('continueWatchingDefaultAction')) ? { item, autoPlay: true } : { item })
 }
 
 // `ready()` says whether a title can open now: signed in, past the gates and not on Time's up.
@@ -37,7 +37,10 @@ export const startLifecycle = (ready) => {
     untrack(() => openDeepLink(l))
   })
   // After the listener, since a launch from a tile raises its link as soon as this runs.
-  if (isTizen()) import('@moonfin/platform-tizen/smarthub').then((m) => m.initSmartHub()).catch(() => {})
+  if (isTizen()) {
+    import('@moonfin/platform-tizen/smarthub').then((m) => m.initSmartHub()).catch(() => {})
+    import('@moonfin/platform-tizen/couchTv').then((m) => m.initCouchTv()).catch(() => {})
+  }
 
   window.addEventListener('beforeunload', releaseVideos)
   window.addEventListener('pagehide', (e) => e.persisted || releaseVideos())

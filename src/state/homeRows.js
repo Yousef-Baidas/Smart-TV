@@ -11,6 +11,7 @@ import { fetchSeasonalRow } from '../services/externalRowsApi.js'
 import { mergeHomeRows } from '../utils/homeLayout.js'
 import { isExternalRowAvailable, isRowEnabledBySetting } from '../utils/homeRowGates.js'
 import { isKidsMode, kidsModeRows, mergesContinueWatchingNextUp } from '../utils/kidsMode.js'
+import { isHorizon } from '../ui/theme.js'
 import { isLiveTvLibrary, librariesForNav } from '../utils/liveTvLibrary.js'
 import { isGameLibrary, refreshGameLibraries, resolveGameLibraryId } from '../utils/gameLibrary.js'
 import { gameHeadline } from '../utils/gameArt.js'
@@ -53,6 +54,8 @@ const RESUME_LIMIT = 12
 const NEXT_UP_LIMIT = 24
 const LATEST_LIMIT = 16
 const PICKED_ROW_LIMIT = 40
+const RECENT_COLLECTION_TYPES = ['movies', 'tvshows', '']
+const TWO_HOURS_TICKS = 120 * 60 * 1e7
 const EXCLUDED_COLLECTION_TYPES = ['boxsets', 'books', 'musicvideos', 'homevideos', 'photos']
 
 const FAVORITES = {
@@ -68,7 +71,7 @@ const FAVORITES = {
 
 // The settings the rows are built from. Home reloads its rows when any of them changes.
 const ROW_SETTINGS = [
-  'homeRows', 'mergeContinueWatchingNextUp', 'kidsModeEnabled', 'useMoonfinPlugin', 'uiLanguage',
+  'look', 'homeRows', 'mergeContinueWatchingNextUp', 'kidsModeEnabled', 'useMoonfinPlugin', 'uiLanguage',
   'displayFavoritesRows', 'displayCollectionsRows', 'displayGenresRows', 'displayPlaylistsRows', 'displayAudioRows',
   'hideWatchedInRecentRows', 'mergeRecentRowsByType', 'recentlyReleasedSeriesType', 'nextUpMaxDays',
   'hiddenContinueWatchingItems', 'hiddenNextUpSeries',
@@ -412,6 +415,32 @@ const LOADERS = {
       }))
     )
   },
+  'recently-added': async (ctx) => {
+    const hideWatched = ctx.s.hideWatchedInRecentRows === true
+    const libs = ctx.libs.filter((lib) => RECENT_COLLECTION_TYPES.indexOf(String(lib.CollectionType || '').toLowerCase()) >= 0 && !isGameLibrary(lib.Id, lib.CollectionType, lib.Name))
+    const read = await Promise.all(
+      libs.map((lib) =>
+        readLatest(lib, hideWatched)
+          .then((latest) => ({ items: normalizeLatestMediaItems(latest, { collectionType: lib.CollectionType, limit: LATEST_LIMIT, hideWatched }) }))
+          .catch(() => ({ items: [] }))
+      )
+    )
+    const [merged] = mergeRecentRows(read, latestAddedDate)
+    return merged ? [row('recently-added', $L('Recently Added'), await withSeriesUserData(merged.items, api.getItems))] : []
+  },
+  'short-films': async () => {
+    const readHead = (limit) =>
+      readFoldedHead(
+        async (size) =>
+          itemsOf(await scopedGetItems(api, { IncludeItemTypes: 'Movie', Recursive: true, SortBy: 'DateCreated', SortOrder: 'Descending', Limit: size, Fields: HOME_ROW_ITEM_FIELDS })),
+        (films) => films.filter((film) => film.RunTimeTicks > 0 && film.RunTimeTicks < TWO_HOURS_TICKS),
+        limit,
+        limit * 2,
+        FULL_ROW_READ
+      )
+    const first = await readHead(ROW_LIMIT)
+    return [pageable(row('short-films', $L('Films under two hours'), first.Items), first, ROW_LIMIT, readHead)]
+  },
   'recently-released': async (ctx) => {
     const types = { season: 'Movie,Season', episode: 'Movie,Episode' }[ctx.s.recentlyReleasedSeriesType] || 'Movie,Series'
     return recentRows(ctx, true, (lib) => headOf((limit) => api.getRecentlyReleased(lib.Id, limit, types, ctx.s.hideWatchedInRecentRows), LATEST_LIMIT))
@@ -700,6 +729,10 @@ const loadPicked = async (ctx, section) => {
 
 // The sections [s] puts on Home in the user's order, and which of them are the calendars.
 export const homeSections = (s) => {
+  if (isHorizon(s) && !isKidsMode(s)) {
+    const watching = mergesContinueWatchingNextUp(s) ? 'continue-nextup' : 'resume'
+    return { sections: [watching, 'recently-added', 'short-films'].map((id) => ({ id })), charts: [], calendarIds: [], calendarsMerged: false }
+  }
   const serverUrl = getServerUrl()
   const others = otherSavedServerKeys(serverUrl, getStore().servers)
   // A layout from a client that predates the seasonal or Watching Now row lacks it, so its own
@@ -821,6 +854,8 @@ const SECTION_TITLES = {
   resume: () => $L('Continue Watching'),
   'continue-nextup': () => $L('Continue Watching & Next Up'),
   nextup: () => $L('Next Up'),
+  'recently-added': () => $L('Recently Added'),
+  'short-films': () => $L('Films under two hours'),
   'library-tiles': () => $L('My Media'),
   librarybuttons: () => $L('Library Buttons'),
   collections: () => $L('Collections'),

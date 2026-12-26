@@ -1,6 +1,8 @@
 import { For, Show, createMemo } from 'solid-js'
 import { hex } from '../../color.js'
 import { shadowColor, theme } from '../../theme.js'
+import { turnedArrow } from '../../horizon/mirror.js'
+import { reDy } from './faces.js'
 import { rowFont } from './rowFont.js'
 import { ROW, TOGGLE, dp } from './look.js'
 import TileFocus from './TileFocus.jsx'
@@ -41,12 +43,12 @@ export default function SettingsRow(props) {
     return c.glyph
   }
   const titleColor = () => {
-    if (plain()) return '#e6e0e9ff'
+    if (plain()) return p().dialogInk
     if (m().dim) return on() ? p().soft : p().faint
     return on() ? p().strong : m().titleColor || p().onSurface
   }
   const subColor = () => {
-    if (plain()) return '#cac4d0ff'
+    if (plain()) return p().t.ground ? p().caption : '#cac4d0ff'
     if (m().subTone === 'desc') return on() ? p().strong : p().onSurface
     return on() ? p().soft : m().subColor || p().caption
   }
@@ -125,7 +127,7 @@ export default function SettingsRow(props) {
         fontSize={titleSize()}
         lineHeight={m().titleLH || 27.39}
         x={m().bodyX}
-        y={m().titleY + titleSize() * 0.085}
+        y={m().titleY + titleSize() * 0.085 + reDy(titleSize(), titleSize(), rowFont(m().title, 'bold'))}
         maxWidth={m().bodyW}
         color={titleColor()}
       >
@@ -136,7 +138,7 @@ export default function SettingsRow(props) {
         fontSize={m().subSize}
         lineHeight={m().subLH}
         x={m().bodyX}
-        y={m().subY + m().subSize * 0.085}
+        y={m().subY + m().subSize * 0.085 + reDy(m().subSize, m().subSize, rowFont(m().sub))}
         maxWidth={m().bodyW}
         maxLines={m().subMaxLines || 0}
         color={subColor()}
@@ -158,6 +160,7 @@ export default function SettingsRow(props) {
             width={33.39}
             height={33.39}
             src="icons/settings/chevron_right.webp"
+            rotation={turnedArrow()}
             color={on() ? p().soft : p().caption}
           />
         </Show>

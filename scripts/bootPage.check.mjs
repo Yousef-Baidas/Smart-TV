@@ -2,7 +2,7 @@
 //   node scripts/bootPage.check.mjs
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
-import { bootTags, combine, MODERN_PROBE } from './bootPage.mjs'
+import { bootTags, combine, MODERN_PROBE, TIZEN_PROBE } from './bootPage.mjs'
 
 const legacyHtml = `<!DOCTYPE html>
 <html>
@@ -60,6 +60,11 @@ assert.equal(
 const probe = {}
 vm.runInNewContext(MODERN_PROBE.replace(/<\/?script>/g, ''), { window: probe })
 assert.equal(probe.__moonfinModern, 1)
+const tizenProbe = {}
+vm.runInNewContext(TIZEN_PROBE.replace(/<\/?script>/g, ''), { window: tizenProbe })
+assert.equal(tizenProbe.__moonfinModern, 1)
+const tizenHtml = combine(legacyHtml, modernHtml, { probe: TIZEN_PROBE })
+assert.ok(tizenHtml.includes(TIZEN_PROBE) && !tizenHtml.includes(MODERN_PROBE))
 
 // A package with the update loader gets its stand-in instead of the boot script, and the same head.
 const withLoader = combine(legacyHtml, modernHtml, { boot: '<script src="ota-loader.js"></script>' })

@@ -25,14 +25,15 @@ const initIds = () => {
 	}
 };
 
-function getTileImageUrl (item) {
+const TILE = {fillHeight: 250, quality: 96};
+
+export function getTileImageUrl (item, size = TILE) {
 	if (!item) return null;
 	item = item.ProgramInfo || item;
 
 	const serverUrl = getServerUrl();
 	if (!serverUrl) return null;
 
-	const height = 250;
 	let imgTag = null;
 	let imgType = null;
 	let itemId = null;
@@ -83,14 +84,13 @@ function getTileImageUrl (item) {
 
 	if (imgTag && imgType) {
 		const params = new URLSearchParams({
-			fillHeight: height,
-			quality: 96,
+			...size,
 			tag: imgTag,
 			format: 'jpg'
 		});
 
 		const playedPercentage = item.UserData && item.UserData.PlayedPercentage;
-		if (playedPercentage !== null && playedPercentage !== undefined) {
+		if (size === TILE && playedPercentage !== null && playedPercentage !== undefined) {
 			params.set('percentPlayed', playedPercentage);
 		}
 
@@ -229,7 +229,7 @@ function delay (time) {
 	return new Promise(function (resolve) { setTimeout(resolve, time); });
 }
 
-async function apiRequest (endpoint) {
+export async function apiRequest (endpoint) {
 	const serverUrl = getServerUrl();
 	if (!serverUrl) throw new Error('No server URL configured');
 
@@ -333,7 +333,8 @@ function handleDeepLink () {
 							type: parsedActionData.type,
 							serverId: parsedActionData.serverid,
 							seasonId: parsedActionData.seasonid,
-							seriesId: parsedActionData.seriesid
+							seriesId: parsedActionData.seriesid,
+							open: parsedActionData.open
 						}
 					}));
 				}

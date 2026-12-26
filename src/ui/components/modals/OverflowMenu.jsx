@@ -1,6 +1,7 @@
 import $L from '../../../services/i18n.js'
 import { createMemo, createSignal } from 'solid-js'
 import { cssShift, uiFont, fontFor } from '../../text.js'
+import { theme } from '../../theme.js'
 import { hex } from '../../color.js'
 import { focusScroll } from '../nav/focusScroll.js'
 import { Icons, Rects, Texts } from './draw.jsx'
@@ -36,14 +37,16 @@ export default function OverflowMenu(props) {
   const rows = createMemo(() =>
     buttons().map((b, i) => {
       const on = i === cur()
+      if (theme().ground) return { k: `r-${b.id}`, x: ROW.x, y: rowY(i), w: ROW.w, h: ROW.h, r: 14, color: on ? theme().buttonFocused : theme().surfaceVariant }
       return { k: `r-${b.id}`, x: ROW.x, y: rowY(i), w: ROW.w, h: ROW.h, r: 12, color: on ? '#ffffff1a' : '#ffffff0f', bw: 1, bc: on ? t().focus : '#ffffff59' }
     }),
   )
+  const inkOf = (i) => (!theme().ground ? '#ffffffff' : i === cur() ? theme().onButtonFocused : theme().onSurface)
   const icons = createMemo(() =>
-    buttons().map((b, i) => ({ k: `i-${b.id}`, x: ROW.x + 11.5, y: rowY(i) + 16.5, w: 35, h: 35, src: `icons/d/${b.icon}.webp`, color: b.active ? '#ff4757ff' : '#ffffffff' })),
+    buttons().map((b, i) => ({ k: `i-${b.id}`, x: ROW.x + 11.5, y: rowY(i) + 16.5, w: 35, h: 35, src: `icons/d/${b.icon}.webp`, color: b.active ? '#ff4757ff' : inkOf(i) })),
   )
   const labels = createMemo(() =>
-    buttons().map((b, i) => ({ k: `l-${b.id}`, x: ROW.x + 61, y: rowY(i) + 23.5 + cssShift(19), t: b.label, font: fontFor(b.label, 'bold'), size: 19, lh: 20.9, color: '#ffffffff' })),
+    buttons().map((b, i) => ({ k: `l-${b.id}`, x: ROW.x + 61, y: rowY(i) + 23.5 + cssShift(19), t: b.label, font: fontFor(b.label, 'bold'), size: 19, lh: 20.9, color: inkOf(i) })),
   )
   const move = (d) => {
     const next = Math.max(0, Math.min(buttons().length - 1, cur() + d))
@@ -91,7 +94,7 @@ export default function OverflowMenu(props) {
               x={33}
               y={29 + cssShift(28)}
               lineHeight={33}
-              color="#ffffffff"
+              color={theme().ground ? theme().onSurface : '#ffffffff'}
               contain="width"
               maxWidth={W - 66}
               textAlign={f().center ? 'center' : 'left'}

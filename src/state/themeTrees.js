@@ -1,6 +1,6 @@
 // Which of the active theme's layout trees draw here. A tree needs its Use the Theme's Layout switch on,
 // one for the details and person pages and one for the media bar, and Kids Mode keeps its own simpler screens.
-import { activeThemeId } from '../ui/theme.js'
+import { activeThemeId, isHorizon } from '../ui/theme.js'
 import { resolveThemeById } from '../theme/themeRegistry.js'
 import { CATALOGS, screenTree, themeTree } from '../theme/screenLayout.js'
 import { isKidsMode } from '../utils/kidsMode.js'
@@ -57,4 +57,4 @@ export const drawnBarStyle = (s) => {
 }
 
 // The style the Details settings follow. A tree draws Stage's parts, so its settings are Stage's.
-export const detailSettingsStyle = (s) => (detailsTree(s) ? 'v6' : s.detailScreenStyle)
+export const detailSettingsStyle = (s) => (isHorizon(s) ? 'horizon' : detailsTree(s) ? 'v6' : s.detailScreenStyle)

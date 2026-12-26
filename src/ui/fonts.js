@@ -42,17 +42,32 @@ export const FONTS = [
   { family: 'moonfin-marks', type: 'web', file: 'fonts/MoonfinMarks.otf', webos: true },
 ]
 
+const JOST_METRICS = { ascender: 1070, descender: -375, lineGap: 0, unitsPerEm: 1000 }
+const JOST = [
+  { family: 'jost', type: 'msdf', file: 'fonts/Jost-Regular.ttf', font: 'Jost' },
+  { family: 'jost-medium', type: 'msdf', file: 'fonts/Jost-Medium.ttf', font: 'Jost' },
+  { family: 'jost-bold', type: 'msdf', file: 'fonts/Jost-SemiBold.ttf', font: 'Jost' },
+  { family: 'jost-web', type: 'web', file: 'fonts/Jost-Regular.ttf', metrics: JOST_METRICS },
+  { family: 'jost-medium-web', type: 'web', file: 'fonts/Jost-Medium.ttf', metrics: JOST_METRICS },
+  { family: 'jost-bold-web', type: 'web', file: 'fonts/Jost-SemiBold.ttf', metrics: JOST_METRICS },
+  { family: 'jost-light-web', type: 'web', file: 'fonts/Jost-Light.ttf', metrics: JOST_METRICS },
+  { family: 'jost-clock-web', type: 'web', file: 'fonts/Jost-Light-Clock.otf', metrics: JOST_METRICS },
+  { family: 'jost-medium-clock-web', type: 'web', file: 'fonts/Jost-Medium-Clock.otf', metrics: JOST_METRICS },
+]
+FONTS.push(...JOST)
+
 // A face as @solidtv/solid's loadFonts() takes it. An MSDF face loads the atlas scripts/fonts.mjs
 // wrote next to its TTF.
 const forRenderer = (f) =>
   f.type === 'msdf'
     ? { type: 'msdf', fontFamily: f.family, atlasUrl: assetUrl(f.file.replace(/\.ttf$/, '.msdf.webp')), atlasDataUrl: assetUrl(f.file.replace(/\.ttf$/, '.msdf.json')) }
-    : { fontFamily: f.family, fontUrl: assetUrl(f.file) }
+    : { fontFamily: f.family, fontUrl: assetUrl(f.file), metrics: f.metrics }
 const themeAtlas = (f) => f.type === 'msdf' && !!f.font
 
 // What launch loads. The theme atlases are 10 MB of the 27 MB of textures the atlases take, so each
 // waits until the active theme sets text in its font (themeFonts).
-export const rendererFonts = (webos) => FONTS.filter((f) => !themeAtlas(f) && !f.lazy && (!f.webos || webos)).map(forRenderer)
+export const rendererFonts = (webos, horizon) =>
+  FONTS.filter((f) => (themeAtlas(f) ? horizon && f.font === 'Jost' : !f.lazy && !(horizon && f.type === 'msdf')) && (!f.webos || webos)).map(forRenderer)
 
 // Finds a family's atlas, for the renderer to load when text first uses it.
 export const fontOnDemand = (family) => {

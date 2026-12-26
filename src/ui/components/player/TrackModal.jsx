@@ -1,5 +1,5 @@
 import { For, Index, createMemo, createSelector, createSignal, onCleanup } from 'solid-js'
-import { fontFor, fontProps, uiFont } from '../../text.js'
+import { faceDy, fontFor, fontProps, uiFont } from '../../text.js'
 import { rgba, shadowColor, theme } from '../../theme.js'
 import { hex } from '../../color.js'
 import { white } from './look.js'
@@ -174,6 +174,8 @@ export default function TrackModal(props) {
               <For each={rowList.keys()}>
                 {(k) => {
                   const row = rowList.item(k)
+                  const lit = () => isCur(row().i)
+                  const inked = () => lit() && !!t().ground
                   return (
                     <view
                       y={30 + row().y}
@@ -181,23 +183,23 @@ export default function TrackModal(props) {
                       height={row().h}
                       onPointerOver={() => !row().divider && cur() !== row().i && setCur(row().i)}
                       transition={{ color: { duration: 150, easing: 'ease-out' } }}
-                      color={row().divider ? t().os(0.08) : isCur(row().i) ? rgba(t().focus, 0.2) : '#00000000'}
+                      color={row().divider ? t().os(0.08) : lit() ? (t().ground ? t().buttonFocused : rgba(t().focus, 0.2)) : '#00000000'}
                     >
-                      <view alpha={row().divider ? 0 : 1} x={36} y={(row().h - 30) / 2} width={30} height={30} src={row().icon} color={row().iconColor} />
+                      <view alpha={row().divider ? 0 : 1} x={36} y={(row().h - 30) / 2} width={30} height={30} src={row().icon} color={inked() ? t().onButtonFocused : row().iconColor} />
                       <text
                         alpha={row().divider ? 0 : row().disabled ? 0.4 : 1}
                         fontFamily={row().labelFont}
                         fontSize={24}
                         x={84}
-                        y={row().detail ? 23 : 24}
+                        y={(row().detail ? 23 : 24) + faceDy(24, true, row().labelFont)}
                         maxWidth={540}
                         maxLines={1}
                         overflowSuffix=""
-                        color={t().onSurface}
+                        color={inked() ? t().onButtonFocused : t().onSurface}
                       >
                         {row().label || ' '}
                       </text>
-                      <text alpha={row().detail ? 1 : 0} fontFamily={row().detailFont} fontSize={20} x={84} y={51.28} maxWidth={540} maxLines={1} color={theme().os(0.7)}>
+                      <text alpha={row().detail ? 1 : 0} fontFamily={row().detailFont} fontSize={20} x={84} y={51.28 + faceDy(20, true, row().detailFont)} maxWidth={540} maxLines={1} color={inked() ? t().onButtonFocused : theme().os(0.7)}>
                         {row().detail || ' '}
                       </text>
                     </view>

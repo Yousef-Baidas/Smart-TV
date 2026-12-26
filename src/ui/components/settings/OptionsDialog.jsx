@@ -3,7 +3,7 @@ import { hex } from '../../color.js'
 import { theme } from '../../theme.js'
 import { fontScale } from '../../text.js'
 import { rowFont } from './rowFont.js'
-import { dialogTitleLook } from './faces.js'
+import { dialogTitleLook, reDy } from './faces.js'
 import { dp, textWidth } from './look.js'
 import { COLUMN_W } from './layoutRows.js'
 import { fx, EASE_OUT } from './fx.js'
@@ -135,7 +135,7 @@ export default function OptionsDialog(props) {
           maxLines={1}
           letterSpacing={look().spacing}
           textShadow={look().shadow}
-          color={look().color || '#e6e0e9'}
+          color={look().color || p().dialogInk}
         >
           {props.title || ' '}
         </text>
@@ -187,7 +187,7 @@ export default function OptionsDialog(props) {
                       fontSize={25.04}
                       lineHeight={29.3}
                       x={o.labelX}
-                      y={o.labelY + 2.13}
+                      y={o.labelY + 2.13 + reDy(25.04, 25.04, rowFont(String(o.label), 'bold'))}
                       maxWidth={innerW() - o.labelX - 23.37}
                       maxLines={1}
                       color={lit() ? p().strong : p().onSurface}

@@ -1,8 +1,10 @@
 import {parseThemeSpec} from './themeSpec.js';
 import builtInJson from './builtinThemes.js';
+import {HORIZON, horizonSpec} from './horizon.js';
 
 // The built-ins are pinned copies of the Themes repo's, in ./builtin.
 const builtInThemes = Object.freeze({
+	[HORIZON]: horizonSpec(),
 	moonfin: parseThemeSpec(builtInJson.moonfin),
 	neon_pulse: parseThemeSpec(builtInJson.neon_pulse),
 	glass: parseThemeSpec(builtInJson.glass),

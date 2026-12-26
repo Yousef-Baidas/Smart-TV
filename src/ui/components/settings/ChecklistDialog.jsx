@@ -3,7 +3,7 @@ import { For, createMemo, createSelector, createSignal } from 'solid-js'
 import { hex } from '../../color.js'
 import { theme } from '../../theme.js'
 import { rowFont, rowUiFont } from './rowFont.js'
-import { checklistTitleLook } from './faces.js'
+import { checklistTitleLook, reDy } from './faces.js'
 import { dp, textWidth } from './look.js'
 import { COLUMN_W } from './layoutRows.js'
 import { fx, EASE_OUT } from './fx.js'
@@ -159,7 +159,7 @@ export default function ChecklistDialog(props) {
           maxLines={1}
           letterSpacing={look().spacing}
           textShadow={look().shadow}
-          color={look().color || '#e6e0e9'}
+          color={look().color || p().dialogInk}
         >
           {props.title || ' '}
         </text>
@@ -171,7 +171,7 @@ export default function ChecklistDialog(props) {
                 width={b.w}
                 height={66.78}
                 borderRadius={sq(b.filled ? 13.36 : 33.39)}
-                color={b.filled ? '#ffffff1a' : p().accentTen}
+                color={b.filled ? p().os(0.1) : p().accentTen}
                 alpha={focusBtn(b.i) ? 1 : 0}
               />
               <text fontFamily={btnFont()} fontSize={23.37} lineHeight={27.39} x={b.w / 2} mountX={0.5} y={21.69} color={b.filled ? p().onButtonNormal : p().accent}>
@@ -212,7 +212,7 @@ export default function ChecklistDialog(props) {
                       fontSize={21.7}
                       lineHeight={25.39}
                       x={103.5}
-                      y={22.54}
+                      y={22.54 + reDy(21.7, 21.7, rowFont(r.label, 'bold'))}
                       maxWidth={innerW - 116}
                       maxLines={1}
                       alpha={full() && !on() ? 0.4 : 1}
